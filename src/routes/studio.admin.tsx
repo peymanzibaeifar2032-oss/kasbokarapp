@@ -18,6 +18,7 @@ import { ConsentBoard, drawConsentSheet, shrinkConsentSheet } from "@/components
 import { ReferralAdmin } from "@/components/studio/referral-admin";
 import { StudioJobForm } from "@/components/studio/job-form";
 import { StudioMonthFinance } from "@/components/studio/month-finance";
+import { RadarFinanceExportButton } from "@/components/studio/radar-finance-export";
 import { GoalsBoard } from "@/components/studio/goals-board";
 import { TattooPrepDesk } from "@/components/tattoo-prep/desk";
 import { SignedOutPanel } from "@/components/layout/auth-required";
@@ -657,6 +658,8 @@ function StudioAdminPage() {
       {!loading && !error && tab === "artists" && owner ? <StudioArtistBoard /> : null}
 
       {!loading && !error && tab === "money" ? (owner || ownPanel ? <StudioMonthFinance /> : <StudioChairShare />) : null}
+
+      {!loading && !error && tab === "money" && owner ? <RadarFinanceExportButton /> : null}
 
       {!loading && !error && tab === "requests" ? (
         <div className="mt-5">
