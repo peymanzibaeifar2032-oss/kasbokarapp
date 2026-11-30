@@ -1,7 +1,10 @@
 /**
  * Pluggable providers for RADAR Research. Keys come ONLY from env vars; nothing is hard-coded.
  *  - Search: RADAR_SEARCH_PROVIDER = "tavily" (TAVILY_API_KEY) | "brave" (BRAVE_SEARCH_API_KEY)
+ *    Tavily may go through a relay (for servers that cannot reach api.tavily.com): RADAR_SEARCH_BASE_URL (https)
+ *    + RADAR_SEARCH_RELAY_SECRET (sent as X-Relay-Secret). The relay holds the Tavily key, so TAVILY_API_KEY is optional then.
  *  - LLM: any OpenAI-compatible Chat Completions API: RADAR_LLM_BASE_URL, RADAR_LLM_API_KEY, RADAR_LLM_MODEL
+ *    (optional RADAR_LLM_TIMEOUT_MS, 10000..90000, default 45000)
  * No scraping: only official search APIs are called, and pages themselves are never fetched.
  */
 export type Env = Record<string, string | undefined>;
@@ -51,13 +54,19 @@ function signalWith(timeoutMs: number, outer?: AbortSignal) {
   return outer ? AbortSignal.any([t, outer]) : t;
 }
 
-export function tavily(apiKey: string, fetchImpl: Fetch = fetch): SearchProvider {
+export type TavilyOpts = { baseUrl?: string; relaySecret?: string };
+
+export function tavily(apiKey: string, fetchImpl: Fetch = fetch, opts: TavilyOpts = {}): SearchProvider {
+  const base = (opts.baseUrl || "https://api.tavily.com").replace(/\/+$/, "");
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+  if (opts.relaySecret) headers["X-Relay-Secret"] = opts.relaySecret;
   return {
-    name: "tavily",
+    name: opts.baseUrl ? "tavily-relay" : "tavily",
     async search(query, { max, signal }) {
-      const data = (await call(fetchImpl, "https://api.tavily.com/search", {
+      const data = (await call(fetchImpl, `${base}/search`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+        headers,
         body: JSON.stringify({ query, search_depth: "basic", max_results: max, include_answer: false, include_raw_content: false }),
         signal: signalWith(15000, signal),
       }, "search")) as { results?: Array<{ url?: string; title?: string; content?: string; published_date?: string }> };
@@ -83,7 +92,7 @@ export function brave(apiKey: string, fetchImpl: Fetch = fetch): SearchProvider 
   };
 }
 
-export function openAiCompatible(baseUrl: string, apiKey: string, model: string, fetchImpl: Fetch = fetch): LlmProvider {
+export function openAiCompatible(baseUrl: string, apiKey: string, model: string, fetchImpl: Fetch = fetch, timeoutMs = 45000): LlmProvider {
   const base = baseUrl.replace(/\/+$/, "");
   return {
     name: `llm:${model}`,
@@ -98,7 +107,7 @@ export function openAiCompatible(baseUrl: string, apiKey: string, model: string,
           response_format: { type: "json_object" },
           messages: [{ role: "system", content: system }, { role: "user", content: user }],
         }),
-        signal: signalWith(45000, signal),
+        signal: signalWith(timeoutMs, signal),
       }, "llm")) as { choices?: Array<{ message?: { content?: string } }> };
       const text = data.choices?.[0]?.message?.content ?? "";
       const start = text.indexOf("{");
@@ -126,7 +135,14 @@ export function configFromEnv(env: Env = process.env, fetchImpl: Fetch = fetch):
     if (env.BRAVE_SEARCH_API_KEY?.trim()) search = brave(env.BRAVE_SEARCH_API_KEY.trim(), fetchImpl);
     else missing.push("BRAVE_SEARCH_API_KEY");
   } else {
-    if (env.TAVILY_API_KEY?.trim()) search = tavily(env.TAVILY_API_KEY.trim(), fetchImpl);
+    const key = env.TAVILY_API_KEY?.trim() ?? "";
+    const relayBase = env.RADAR_SEARCH_BASE_URL?.trim() ?? "";
+    const relaySecret = env.RADAR_SEARCH_RELAY_SECRET?.trim() ?? "";
+    if (relayBase) {
+      if (!/^https:\/\//.test(relayBase)) missing.push("RADAR_SEARCH_BASE_URL (must be https)");
+      else if (!key && relaySecret.length < 16) missing.push("RADAR_SEARCH_RELAY_SECRET");
+      else search = tavily(key, fetchImpl, { baseUrl: relayBase, relaySecret: relaySecret || undefined });
+    } else if (key) search = tavily(key, fetchImpl);
     else missing.push("TAVILY_API_KEY");
   }
   const base = env.RADAR_LLM_BASE_URL?.trim();
@@ -135,7 +151,11 @@ export function configFromEnv(env: Env = process.env, fetchImpl: Fetch = fetch):
   let llm: LlmProvider | null = null;
   if (base && key && model) {
     if (!/^https:\/\//.test(base)) missing.push("RADAR_LLM_BASE_URL (must be https)");
-    else llm = openAiCompatible(base, key, model, fetchImpl);
+    else {
+      const t = Number(env.RADAR_LLM_TIMEOUT_MS);
+      const timeoutMs = Number.isFinite(t) && t > 0 ? Math.min(Math.max(t, 10000), 90000) : 45000;
+      llm = openAiCompatible(base, key, model, fetchImpl, timeoutMs);
+    }
   }
   if (missing.length || !search) return { config: null, missing };
   return { config: { search, llm, secret }, missing: [] };
