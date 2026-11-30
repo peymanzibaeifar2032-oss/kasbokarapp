@@ -1,0 +1,79 @@
+/**
+ * In-memory usage guard for RADAR Research (no DB). Per-token rate limit, per-day caps and a small search cache.
+ * Caps reset at Tehran midnight and on server restart; they are a cost brake, not billing.
+ */
+export type Caps = { perMinute: number; researchesPerDay: number; searchesPerDay: number };
+
+export function capsFromEnv(env: Record<string, string | undefined> = process.env): Caps {
+  const n = (v: string | undefined, d: number, max: number) => {
+    const x = Math.floor(Number(v));
+    return Number.isFinite(x) && x > 0 ? Math.min(x, max) : d;
+  };
+  return {
+    perMinute: n(env.RADAR_RESEARCH_PER_MINUTE, 3, 30),
+    researchesPerDay: n(env.RADAR_RESEARCH_DAILY_LIMIT, 30, 500),
+    searchesPerDay: n(env.RADAR_RESEARCH_DAILY_SEARCHES, 150, 5000),
+  };
+}
+
+const tehranDay = (now: number) => new Date(now + 3.5 * 3600 * 1000).toISOString().slice(0, 10);
+
+export class UsageGuard {
+  private minute = new Map<string, number[]>();
+  private day = { key: "", researches: 0, searches: 0 };
+  private running = new Set<string>();
+  private cache = new Map<string, { at: number; hits: unknown }>();
+
+  private caps: Caps;
+  private cacheMs: number;
+  private cacheMax: number;
+
+  constructor(caps: Caps, cacheMs = 24 * 3600 * 1000, cacheMax = 500) {
+    this.caps = caps;
+    this.cacheMs = cacheMs;
+    this.cacheMax = cacheMax;
+  }
+
+  private roll(now: number) {
+    const k = tehranDay(now);
+    if (this.day.key !== k) this.day = { key: k, researches: 0, searches: 0 };
+  }
+
+  /** Returns null when allowed (and records the start), otherwise the refusal reason. */
+  begin(tokenId: string, plannedSearches: number, now = Date.now()): null | { code: "rate_limited" | "daily_cap" | "busy"; retryAfterSec: number } {
+    this.roll(now);
+    if (this.running.has(tokenId)) return { code: "busy", retryAfterSec: 30 };
+    const recent = (this.minute.get(tokenId) ?? []).filter((t) => now - t < 60000);
+    if (recent.length >= this.caps.perMinute) return { code: "rate_limited", retryAfterSec: Math.ceil((60000 - (now - recent[0])) / 1000) };
+    if (this.day.researches >= this.caps.researchesPerDay || this.day.searches + plannedSearches > this.caps.searchesPerDay) {
+      const tomorrow = Date.parse(`${this.day.key}T00:00:00Z`) + 86400000 - 3.5 * 3600 * 1000;
+      return { code: "daily_cap", retryAfterSec: Math.max(60, Math.ceil((tomorrow - now) / 1000)) };
+    }
+    recent.push(now);
+    this.minute.set(tokenId, recent);
+    this.day.researches++;
+    this.running.add(tokenId);
+    return null;
+  }
+
+  end(tokenId: string, searchesUsed: number) {
+    this.running.delete(tokenId);
+    this.day.searches += Math.max(0, searchesUsed);
+  }
+
+  remainingToday(now = Date.now()) {
+    this.roll(now);
+    return { researches: Math.max(0, this.caps.researchesPerDay - this.day.researches), searches: Math.max(0, this.caps.searchesPerDay - this.day.searches) };
+  }
+
+  cacheGet<T>(q: string, now = Date.now()): T | undefined {
+    const hit = this.cache.get(q.toLowerCase());
+    if (!hit || now - hit.at > this.cacheMs) return undefined;
+    return hit.hits as T;
+  }
+
+  cacheSet(q: string, hits: unknown, now = Date.now()) {
+    if (this.cache.size >= this.cacheMax) this.cache.delete(this.cache.keys().next().value as string);
+    this.cache.set(q.toLowerCase(), { at: now, hits });
+  }
+}

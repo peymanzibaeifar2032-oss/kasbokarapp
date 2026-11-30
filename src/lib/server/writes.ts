@@ -1,5 +1,6 @@
 import { exportPocketTrainees } from "./pocket-trainees-export";
 import { exportPocketFinance } from "./pocket-finance-export";
+import { issueResearchToken, tokenSecret } from "./radar-research/token";
 import { exportPocketBookings, exportPocketPhotos, POCKET_PHOTO_MAX_IDS } from "./pocket-bookings-export";
 import { exportPocketReferrals } from "./pocket-referrals-export";
 import { z } from "zod";
@@ -3709,6 +3710,17 @@ async function performUpdateStudioPayment(userId: string, raw: unknown) {
   return { ok: true as const };
 }
 
+// RADAR Research: owner-only pairing code for one phone. HMAC-signed, nothing stored in the DB.
+async function performRadarResearchPairToken(userId: string, raw: unknown) {
+  const actor = await requireStudioStaff(userId);
+  if (actor.role !== "owner") throw new Error("کد اتصال رادار فقط برای صاحب استودیو است.");
+  const secret = tokenSecret();
+  if (!secret) throw new Error("تحقیق رادار روی سرور هنوز راه‌اندازی نشده است.");
+  const device = typeof (raw as { device?: unknown })?.device === "string" ? (raw as { device: string }).device : "phone";
+  const { token, payload } = issueResearchToken(secret, device);
+  return { token, id: payload.jti, device: payload.dev, expiresAt: new Date(payload.exp * 1000).toISOString() };
+}
+
 async function performStudioPocketExport(userId: string, options: { full?: boolean } = {}) {
   const actor = await requireStudioStaff(userId);
   // Pocket server sync is owner-email only (Peyman). Collaborating artists stay offline-only here.
@@ -5060,6 +5072,8 @@ export async function dispatchSave(userId: string, type: string, payload: unknow
       return performUpsertResource(userId, payload);
     case "deleteResource":
       return performDeleteResource(userId, payload);
+    case "radarResearchPairToken":
+      return performRadarResearchPairToken(userId, payload);
     case "studioMonthJobs":
       return performStudioMonthJobs(userId, payload);
     case "studioYearContacts":

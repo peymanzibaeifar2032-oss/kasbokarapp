@@ -36,6 +36,7 @@ import { Route as ApiMehrLoanLeadsRouteImport } from './routes/api/mehr-loan-lea
 import { Route as ApiPasswordResetRouteImport } from './routes/api/password-reset'
 import { Route as ApiPocketLicenseRouteImport } from './routes/api/pocket-license'
 import { Route as ApiPocketRequestRouteImport } from './routes/api/pocket-request'
+import { Route as ApiRadarResearchRouteImport } from './routes/api/radar-research'
 import { Route as ApiSaveRouteImport } from './routes/api/save'
 import { Route as ApiSearchEngineRouteImport } from './routes/api/search-engine'
 import { Route as ApiSearchTraceRouteImport } from './routes/api/search-trace'
@@ -203,6 +204,11 @@ const ApiPocketLicenseRoute = ApiPocketLicenseRouteImport.update({
 const ApiPocketRequestRoute = ApiPocketRequestRouteImport.update({
   id: '/api/pocket-request',
   path: '/api/pocket-request',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRadarResearchRoute = ApiRadarResearchRouteImport.update({
+  id: '/api/radar-research',
+  path: '/api/radar-research',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSaveRoute = ApiSaveRouteImport.update({
@@ -399,6 +405,7 @@ export interface FileRoutesByFullPath {
   '/api/password-reset': typeof ApiPasswordResetRoute
   '/api/pocket-license': typeof ApiPocketLicenseRoute
   '/api/pocket-request': typeof ApiPocketRequestRoute
+  '/api/radar-research': typeof ApiRadarResearchRoute
   '/api/save': typeof ApiSaveRoute
   '/api/search-engine': typeof ApiSearchEngineRoute
   '/api/search-trace': typeof ApiSearchTraceRoute
@@ -461,6 +468,7 @@ export interface FileRoutesByTo {
   '/api/password-reset': typeof ApiPasswordResetRoute
   '/api/pocket-license': typeof ApiPocketLicenseRoute
   '/api/pocket-request': typeof ApiPocketRequestRoute
+  '/api/radar-research': typeof ApiRadarResearchRoute
   '/api/save': typeof ApiSaveRoute
   '/api/search-engine': typeof ApiSearchEngineRoute
   '/api/search-trace': typeof ApiSearchTraceRoute
@@ -524,6 +532,7 @@ export interface FileRoutesById {
   '/api/password-reset': typeof ApiPasswordResetRoute
   '/api/pocket-license': typeof ApiPocketLicenseRoute
   '/api/pocket-request': typeof ApiPocketRequestRoute
+  '/api/radar-research': typeof ApiRadarResearchRoute
   '/api/save': typeof ApiSaveRoute
   '/api/search-engine': typeof ApiSearchEngineRoute
   '/api/search-trace': typeof ApiSearchTraceRoute
@@ -588,6 +597,7 @@ export interface FileRouteTypes {
     | '/api/password-reset'
     | '/api/pocket-license'
     | '/api/pocket-request'
+    | '/api/radar-research'
     | '/api/save'
     | '/api/search-engine'
     | '/api/search-trace'
@@ -650,6 +660,7 @@ export interface FileRouteTypes {
     | '/api/password-reset'
     | '/api/pocket-license'
     | '/api/pocket-request'
+    | '/api/radar-research'
     | '/api/save'
     | '/api/search-engine'
     | '/api/search-trace'
@@ -712,6 +723,7 @@ export interface FileRouteTypes {
     | '/api/password-reset'
     | '/api/pocket-license'
     | '/api/pocket-request'
+    | '/api/radar-research'
     | '/api/save'
     | '/api/search-engine'
     | '/api/search-trace'
@@ -775,6 +787,7 @@ export interface RootRouteChildren {
   ApiPasswordResetRoute: typeof ApiPasswordResetRoute
   ApiPocketLicenseRoute: typeof ApiPocketLicenseRoute
   ApiPocketRequestRoute: typeof ApiPocketRequestRoute
+  ApiRadarResearchRoute: typeof ApiRadarResearchRoute
   ApiSaveRoute: typeof ApiSaveRoute
   ApiSearchEngineRoute: typeof ApiSearchEngineRoute
   ApiSearchTraceRoute: typeof ApiSearchTraceRoute
@@ -983,6 +996,13 @@ declare module '@tanstack/react-router' {
       path: '/api/pocket-request'
       fullPath: '/api/pocket-request'
       preLoaderRoute: typeof ApiPocketRequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/radar-research': {
+      id: '/api/radar-research'
+      path: '/api/radar-research'
+      fullPath: '/api/radar-research'
+      preLoaderRoute: typeof ApiRadarResearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/save': {
@@ -1298,6 +1318,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPasswordResetRoute: ApiPasswordResetRoute,
   ApiPocketLicenseRoute: ApiPocketLicenseRoute,
   ApiPocketRequestRoute: ApiPocketRequestRoute,
+  ApiRadarResearchRoute: ApiRadarResearchRoute,
   ApiSaveRoute: ApiSaveRoute,
   ApiSearchEngineRoute: ApiSearchEngineRoute,
   ApiSearchTraceRoute: ApiSearchTraceRoute,
