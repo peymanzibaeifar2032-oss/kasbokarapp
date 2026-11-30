@@ -19,6 +19,7 @@ import { ReferralAdmin } from "@/components/studio/referral-admin";
 import { StudioJobForm } from "@/components/studio/job-form";
 import { StudioMonthFinance } from "@/components/studio/month-finance";
 import { RadarResearchPairCard } from "@/components/studio/radar-research-pair";
+import { RadarResearchAccessCard } from "@/components/studio/radar-research-access";
 import { RadarFinanceExportButton } from "@/components/studio/radar-finance-export";
 import { GoalsBoard } from "@/components/studio/goals-board";
 import { TattooPrepDesk } from "@/components/tattoo-prep/desk";
@@ -617,6 +618,7 @@ function StudioAdminPage() {
       ) : null}
 
       {tab === "goals" && owner ? <GoalsBoard /> : null}
+      {tab === "goals" && owner ? <RadarResearchAccessCard /> : null}
       {tab === "goals" && owner ? <RadarResearchPairCard /> : null}
       {tab === "messages" ? <ReadyMessages /> : null}
       {tab === "consent" ? <ConsentBoard /> : null}

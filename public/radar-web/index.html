@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>رادار — تحقیق</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="رادار">
+<link rel="manifest" href="/radar-web/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/radar-web/icon-192.png">
+<link rel="icon" href="/radar-web/icon-192.png">
+<style>
+@font-face{font-family:V;src:url(/radar/assets/vazirmatn_regular.ttf)}
+*{box-sizing:border-box}body{margin:0;font-family:V,Tahoma,sans-serif;background:#0B1026;color:#e9e9f5;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 24px)}
+main{max-width:640px;margin:auto}h1{font-size:22px;margin:4px 0 2px}.muted{color:#a9abc8;font-size:14px;line-height:1.9}
+.card{background:#151a36;border:1px solid #262c55;border-radius:18px;padding:14px;margin-top:12px}
+button,.btn{font:inherit;border:0;border-radius:14px;padding:13px 16px;background:#7c5cff;color:#fff;font-weight:700;width:100%;margin-top:10px;cursor:pointer;display:block;text-align:center;text-decoration:none}
+button.ghost{background:#232a52}button:disabled{opacity:.6}
+input,textarea,select{font:inherit;width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #2d3463;background:#0f1430;color:#fff}
+label{font-size:14px;color:#c9cbe6;display:block;margin-top:10px}
+.src{border-top:1px solid #262c55;padding-top:10px;margin-top:10px}.src a{color:#a99bff;word-break:break-all}.tag{font-size:12px;background:#232a52;border-radius:10px;padding:2px 8px;margin-left:6px}
+.row{display:flex;gap:8px}.row>*{flex:1}.err{color:#ff9db0}.ok{color:#8ff0bf}ul{padding-right:18px;line-height:1.9}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>📡 رادار — تحقیق</h1>
+  <div class="muted">نسخه وب برای آیفون و هر مرورگر. از Safari: «اشتراک‌گذاری» ← «Add to Home Screen» تا مثل اپ نصب شود.</div>
+
+  <section id="login" class="card hide">
+    <div id="loginMsg" class="muted">برای تحقیق با حساب گوگل وارد شو. بار اول، مدیر باید دسترسی‌ات را تأیید کند.</div>
+    <a class="btn" href="/api/radar-login?app=web">ورود با گوگل</a>
+  </section>
+
+  <section id="app" class="hide">
+    <div class="card">
+      <div id="who" class="muted"></div>
+      <label>موضوع تحقیق<input id="title" maxlength="160" placeholder="مثلاً: یادگیری طراحی تاتو با Procreate"></label>
+      <label>هدف (اختیاری)<input id="goal" maxlength="400" placeholder="به کجا می‌خواهی برسی؟"></label>
+      <label>سؤال یا تمرکز (اختیاری)<textarea id="focus" rows="2" maxlength="400"></textarea></label>
+      <label>نوع تحقیق<select id="type"><option value="question">تحقیق سریع (کم‌مصرف)</option><option value="initial">تحقیق اولیه کامل</option><option value="problem">حل مشکل</option><option value="similar">نمونه‌های مشابه</option></select></label>
+      <button id="go">شروع تحقیق</button>
+      <div id="state" class="muted" style="margin-top:8px"></div>
+    </div>
+    <div id="result"></div>
+    <div class="row"><button class="ghost" id="hist">تحقیق‌های قبلی</button><button class="ghost" id="out">خروج</button></div>
+    <div id="history"></div>
+  </section>
+</main>
+<script src="/radar-web/app.js"></script>
+</body>
+</html>

@@ -1,12 +1,14 @@
 /**
  * Framework-agnostic HTTP handler for RADAR Research (used by src/routes/api/radar-research.ts; can also be
- * mounted on a separate service outside Iran if the providers refuse the Iranian VPS). No DB access at all.
+ * mounted on a separate service outside Iran if the providers refuse the Iranian VPS). No DB access here: Google-login
+ * tokens are checked through the injected deps.access (the route wires it to the radar_research_access table).
  */
 import { ZodError } from "zod";
 import { configFromEnv, type Env, type Fetch, type SearchHit } from "./providers.ts";
 import { QUERY_BUDGET, ResearchError, requestSchema, runResearch } from "./engine.ts";
 import { UsageGuard, capsFromEnv } from "./guard.ts";
-import { bearer, verifyResearchToken } from "./token.ts";
+import { bearer, verifyResearchToken, type ResearchTokenPayload } from "./token.ts";
+import { accessIdFromDev } from "./access-id.ts";
 
 const MAX_BODY = 16 * 1024;
 let sharedGuard: UsageGuard | null = null;
@@ -18,7 +20,23 @@ function json(data: unknown, status = 200, extra: Record<string, string> = {}) {
   });
 }
 
-export type HandlerDeps = { env?: Env; fetchImpl?: Fetch; guard?: UsageGuard; now?: () => number };
+/** Access lookup for Google-login tokens (dev = "g.<id>"): returns the row's status/limit, or null if unknown. */
+export type AccessLookup = (id: string) => Promise<{ status: string; dailyLimit: number | null } | null>;
+export type HandlerDeps = { env?: Env; fetchImpl?: Fetch; guard?: UsageGuard; now?: () => number; access?: AccessLookup; onUsed?: (id: string) => void };
+
+type Who = { ok: true; key: string; cap: number | null | undefined } | { ok: false; status: string };
+/** Pairing tokens: per-token key, default cap. Google tokens: per-person key, DB-checked approval + optional own cap. */
+async function who(payload: ResearchTokenPayload, deps: HandlerDeps): Promise<Who> {
+  const id = accessIdFromDev(payload.dev);
+  if (!id) return { ok: true, key: payload.jti, cap: undefined };
+  const row = deps.access ? await deps.access(id).catch(() => null) : null;
+  if (!row) return { ok: false, status: "unknown" };
+  if (row.status !== "approved") return { ok: false, status: row.status };
+  return { ok: true, key: payload.dev, cap: row.dailyLimit };
+}
+const notApproved = (status: string) =>
+  json({ v: 1, error: "unauthorized", reason: status === "blocked" ? "blocked" : "not_approved", accessStatus: status,
+    message: status === "blocked" ? "دسترسی تحقیق شما بسته شده است." : "دسترسی تحقیق شما هنوز تأیید نشده؛ منتظر تأیید مدیر بمان." }, 401);
 
 export async function handleResearchStatus(request: Request, deps: HandlerDeps = {}) {
   const env = deps.env ?? process.env;
@@ -27,13 +45,15 @@ export async function handleResearchStatus(request: Request, deps: HandlerDeps =
   const token = bearer(request);
   const auth = token ? verifyResearchToken(token, config.secret, env, deps.now?.()) : null;
   const guard = deps.guard ?? (sharedGuard ??= new UsageGuard(capsFromEnv(env)));
+  const w = auth?.ok ? await who(auth.payload, deps) : null;
   return json({
     v: 1,
     configured: true,
     analysis: Boolean(config.llm),
     search: config.search.name,
-    paired: auth?.ok === true,
-    ...(auth?.ok ? { remainingToday: guard.remainingToday(deps.now?.(), auth.payload.jti) } : {}),
+    paired: w?.ok === true,
+    ...(w && !w.ok ? { accessStatus: w.status } : {}),
+    ...(w?.ok ? { remainingToday: guard.remainingToday(deps.now?.(), w.key, w.cap) } : {}),
   });
 }
 
@@ -43,6 +63,8 @@ export async function handleResearchRun(request: Request, deps: HandlerDeps = {}
   if (!config) return json({ v: 1, error: "not_configured", message: "تحقیق روی سرور هنوز راه‌اندازی نشده است." }, 503);
   const auth = verifyResearchToken(bearer(request), config.secret, env, deps.now?.());
   if (!auth.ok) return json({ v: 1, error: "unauthorized", reason: auth.reason, message: "کد اتصال نامعتبر یا منقضی است." }, 401);
+  const w = await who(auth.payload, deps);
+  if (!w.ok) return notApproved(w.status);
 
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json({ v: 1, error: "bad_request", message: "درخواست خیلی بزرگ است." }, 413);
@@ -54,7 +76,7 @@ export async function handleResearchRun(request: Request, deps: HandlerDeps = {}
   }
 
   const guard = deps.guard ?? (sharedGuard ??= new UsageGuard(capsFromEnv(env)));
-  const refusal = guard.begin(auth.payload.jti, QUERY_BUDGET[body.type], deps.now?.());
+  const refusal = guard.begin(w.key, QUERY_BUDGET[body.type], deps.now?.(), w.cap);
   if (refusal) {
     const msg = refusal.code === "daily_cap" ? "سقف تحقیق امروز پر شده است." : refusal.code === "device_cap" ? "سهم تحقیق امروزِ این گوشی تمام شده؛ فردا دوباره امتحان کن." : refusal.code === "busy" ? "یک تحقیق دیگر در حال انجام است." : "درخواست‌ها زیاد است؛ کمی صبر کن.";
     return json({ v: 1, error: refusal.code === "device_cap" ? "daily_cap" : refusal.code, scope: refusal.code === "device_cap" ? "device" : undefined, retryAfterSec: refusal.retryAfterSec, message: msg }, 429, { "Retry-After": String(refusal.retryAfterSec) });
@@ -68,7 +90,7 @@ export async function handleResearchRun(request: Request, deps: HandlerDeps = {}
       cacheGet: (q) => guard.cacheGet<SearchHit[]>(q),
       cacheSet: (q, h) => guard.cacheSet(q, h),
     });
-    return json({ ...result, remainingToday: guard.remainingToday(deps.now?.(), auth.payload.jti) });
+    return json({ ...result, remainingToday: guard.remainingToday(deps.now?.(), w.key, w.cap) });
   } catch (err) {
     if (err instanceof ResearchError) {
       if (err.code === "no_results") return json({ v: 1, error: "no_results", message: "نتیجه‌ای پیدا نشد." }, 200);
@@ -78,7 +100,9 @@ export async function handleResearchRun(request: Request, deps: HandlerDeps = {}
     console.error("[radar-research]", err instanceof Error ? err.message : "error");
     return json({ v: 1, error: "upstream", message: "سرویس جست‌وجو در دسترس نیست." }, 502);
   } finally {
-    guard.end(auth.payload.jti, used);
+    guard.end(w.key, used);
+    const aid = accessIdFromDev(auth.payload.dev);
+    if (aid) deps.onUsed?.(aid);
   }
 }
 
