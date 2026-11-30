@@ -1,0 +1,88 @@
+/**
+ * Framework-agnostic HTTP handler for RADAR Research (used by src/routes/api/radar-research.ts; can also be
+ * mounted on a separate service outside Iran if the providers refuse the Iranian VPS). No DB access at all.
+ */
+import { ZodError } from "zod";
+import { configFromEnv, type Env, type Fetch, type SearchHit } from "./providers.ts";
+import { QUERY_BUDGET, ResearchError, requestSchema, runResearch } from "./engine.ts";
+import { UsageGuard, capsFromEnv } from "./guard.ts";
+import { bearer, verifyResearchToken } from "./token.ts";
+
+const MAX_BODY = 16 * 1024;
+let sharedGuard: UsageGuard | null = null;
+
+function json(data: unknown, status = 200, extra: Record<string, string> = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra },
+  });
+}
+
+export type HandlerDeps = { env?: Env; fetchImpl?: Fetch; guard?: UsageGuard; now?: () => number };
+
+export async function handleResearchStatus(request: Request, deps: HandlerDeps = {}) {
+  const env = deps.env ?? process.env;
+  const { config, missing } = configFromEnv(env, deps.fetchImpl);
+  if (!config) return json({ v: 1, configured: false, error: "not_configured", missingCount: missing.length });
+  const token = bearer(request);
+  const auth = token ? verifyResearchToken(token, config.secret, env, deps.now?.()) : null;
+  const guard = deps.guard ?? (sharedGuard ??= new UsageGuard(capsFromEnv(env)));
+  return json({
+    v: 1,
+    configured: true,
+    analysis: Boolean(config.llm),
+    search: config.search.name,
+    paired: auth?.ok === true,
+    ...(auth?.ok ? { remainingToday: guard.remainingToday() } : {}),
+  });
+}
+
+export async function handleResearchRun(request: Request, deps: HandlerDeps = {}) {
+  const env = deps.env ?? process.env;
+  const { config } = configFromEnv(env, deps.fetchImpl);
+  if (!config) return json({ v: 1, error: "not_configured", message: "تحقیق روی سرور هنوز راه‌اندازی نشده است." }, 503);
+  const auth = verifyResearchToken(bearer(request), config.secret, env, deps.now?.());
+  if (!auth.ok) return json({ v: 1, error: "unauthorized", reason: auth.reason, message: "کد اتصال نامعتبر یا منقضی است." }, 401);
+
+  const raw = await request.text();
+  if (raw.length > MAX_BODY) return json({ v: 1, error: "bad_request", message: "درخواست خیلی بزرگ است." }, 413);
+  let body: ReturnType<typeof requestSchema.parse>;
+  try {
+    body = requestSchema.parse(JSON.parse(raw));
+  } catch (err) {
+    return json({ v: 1, error: "bad_request", message: err instanceof ZodError ? "اطلاعات درخواست نامعتبر است." : "JSON نامعتبر است." }, 400);
+  }
+
+  const guard = deps.guard ?? (sharedGuard ??= new UsageGuard(capsFromEnv(env)));
+  const refusal = guard.begin(auth.payload.jti, QUERY_BUDGET[body.type], deps.now?.());
+  if (refusal) {
+    const msg = refusal.code === "daily_cap" ? "سقف تحقیق امروز پر شده است." : refusal.code === "busy" ? "یک تحقیق دیگر در حال انجام است." : "درخواست‌ها زیاد است؛ کمی صبر کن.";
+    return json({ v: 1, error: refusal.code, retryAfterSec: refusal.retryAfterSec, message: msg }, 429, { "Retry-After": String(refusal.retryAfterSec) });
+  }
+  let used = 0;
+  try {
+    const result = await runResearch(body, {
+      search: { name: config.search.name, search: async (q, o) => { used++; return config.search.search(q, o); } },
+      llm: config.llm,
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(110000)]),
+      cacheGet: (q) => guard.cacheGet<SearchHit[]>(q),
+      cacheSet: (q, h) => guard.cacheSet(q, h),
+    });
+    return json({ ...result, remainingToday: guard.remainingToday() });
+  } catch (err) {
+    if (err instanceof ResearchError) {
+      if (err.code === "no_results") return json({ v: 1, error: "no_results", message: "نتیجه‌ای پیدا نشد." }, 200);
+      if (err.code === "rate") return json({ v: 1, error: "upstream_rate", retryAfterSec: 60, message: "سرویس جست‌وجو محدودیت گذاشته؛ بعداً تلاش کن." }, 429, { "Retry-After": "60" });
+      if (err.code === "timeout") return json({ v: 1, error: "timeout", message: "سرویس جست‌وجو دیر جواب داد." }, 504);
+    }
+    console.error("[radar-research]", err instanceof Error ? err.message : "error");
+    return json({ v: 1, error: "upstream", message: "سرویس جست‌وجو در دسترس نیست." }, 502);
+  } finally {
+    guard.end(auth.payload.jti, used);
+  }
+}
+
+/** Test hook. */
+export function resetSharedGuard() {
+  sharedGuard = null;
+}
