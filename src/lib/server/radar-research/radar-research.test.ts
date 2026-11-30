@@ -86,6 +86,28 @@ describe("radar research config", () => {
     assert.equal(configFromEnv({ ...ENV, RADAR_LLM_BASE_URL: "http://llm.test" }).config, null);
     assert.equal(configFromEnv({ RADAR_RESEARCH_TOKEN_SECRET: SECRET, RADAR_SEARCH_PROVIDER: "brave", BRAVE_SEARCH_API_KEY: "b" }).config?.search.name, "brave");
   });
+  it("accepts a Tavily relay (no Tavily key on the server) and sends the relay header, not a bearer key", async () => {
+    const RELAY = { RADAR_RESEARCH_TOKEN_SECRET: SECRET, RADAR_SEARCH_BASE_URL: "https://relay.test/", RADAR_SEARCH_RELAY_SECRET: "relay-secret-0123456789" };
+    const seen: { url: string; headers: Record<string, string>; body: { query: string } }[] = [];
+    const f: Fetch = async (url, init) => {
+      seen.push({ url, headers: init?.headers as Record<string, string>, body: JSON.parse(String(init?.body)) });
+      return Response.json({ results: [{ url: "https://example.org/a", title: "A", content: "c" }] });
+    };
+    const { config, missing } = configFromEnv(RELAY, f);
+    assert.deepEqual(missing, []);
+    assert.equal(config?.search.name, "tavily-relay");
+    const hits = await config!.search.search("q1", { max: 3, lang: "en" });
+    assert.equal(hits[0].url, "https://example.org/a");
+    assert.equal(seen[0].url, "https://relay.test/search");
+    assert.equal(seen[0].headers["X-Relay-Secret"], "relay-secret-0123456789");
+    assert.equal(seen[0].headers.Authorization, undefined);
+    assert.equal(seen[0].body.query, "q1");
+    assert.equal(configFromEnv({ ...RELAY, RADAR_SEARCH_RELAY_SECRET: "" }).config, null);
+    assert.ok(configFromEnv({ ...RELAY, RADAR_SEARCH_RELAY_SECRET: "" }).missing.includes("RADAR_SEARCH_RELAY_SECRET"));
+    assert.equal(configFromEnv({ ...RELAY, RADAR_SEARCH_BASE_URL: "http://relay.test" }).config, null);
+    const st = await (await handleResearchStatus(new Request("https://x/api/radar-research"), { env: RELAY })).json();
+    assert.equal(st.configured, true);
+  });
 });
 
 describe("radar research engine via handler (mock providers)", () => {
