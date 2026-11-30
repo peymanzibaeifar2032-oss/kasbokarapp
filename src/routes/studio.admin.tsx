@@ -407,22 +407,7 @@ function StudioAdminPage() {
         );
       return true;
     });
-    return [...rows].sort((a, b) => {
-      const rank = (request: TattooRequest) => {
-        const stage = tattooStage(request);
-        if (stage === "receipt_overdue") return 0;
-        if (stage === "receipt_review") return 1;
-        if (stage === "receipt_fix") return 2;
-        if (request.status === "submitted") return 3;
-        if (request.status === "needs_info") return 4;
-        if (stage === "expired") return 5;
-        if (stage === "awaiting_payment") return 6;
-        if (stage === "proposal_sent") return 7;
-        if (stage === "booked") return 8;
-        return 9;
-      };
-      return rank(a) - rank(b) || +new Date(b.createdAt) - +new Date(a.createdAt);
-    });
+    return [...rows].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
   }, [filter, query, requests]);
 
   if (!user)
@@ -1288,10 +1273,7 @@ function TattooAdminCard({
   }
 
   async function removeRequest() {
-    if (!confirmDelete) {
-      setConfirmDelete(true);
-      return;
-    }
+    if (!window.confirm("این درخواست پاک شود؟")) return;
     setBusy(true);
     try {
       await saveAction("deleteTattooRequest", { id: request.id });
@@ -1299,7 +1281,6 @@ function TattooAdminCard({
       onChange();
     } catch (err) {
       toast.error(friendlyError(err));
-      setConfirmDelete(false);
     } finally {
       setBusy(false);
     }
@@ -1578,10 +1559,10 @@ function TattooAdminCard({
           <Button
             disabled={busy}
             variant="outline"
-            className={confirmDelete ? "border-destructive text-destructive" : ""}
+            className="border-destructive text-destructive"
             onClick={() => void removeRequest()}
           >
-            {confirmDelete ? "مطمئنی؟ این درخواست پاک شود" : "حذف درخواست"}
+            حذف درخواست
           </Button>
         </div>
       ) : null}
