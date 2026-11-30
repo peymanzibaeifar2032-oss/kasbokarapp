@@ -1,5 +1,6 @@
 import { exportPocketTrainees } from "./pocket-trainees-export";
 import { exportPocketFinance } from "./pocket-finance-export";
+import { exportRadarFinance, parseRadarDay } from "./radar-finance-export";
 import { exportPocketBookings, exportPocketPhotos, POCKET_PHOTO_MAX_IDS } from "./pocket-bookings-export";
 import { exportPocketReferrals } from "./pocket-referrals-export";
 import { z } from "zod";
@@ -3709,6 +3710,19 @@ async function performUpdateStudioPayment(userId: string, raw: unknown) {
   return { ok: true as const };
 }
 
+// RADAR finance file: owner-only, read-only (SELECT only, no template materialization), no customer data.
+async function performRadarFinanceExport(userId: string, raw: unknown) {
+  const actor = await requireStudioStaff(userId);
+  // Authorization happens BEFORE any data query; nothing from the request body selects whose data is read.
+  if (actor.role !== "owner") throw new Error("خروجی رادار فقط برای صاحب استودیو فعال است.");
+  const body = (raw && typeof raw === "object" ? raw : {}) as { from?: unknown; to?: unknown };
+  const from = parseRadarDay(body.from);
+  const to = parseRadarDay(body.to);
+  if (from && to && from > to) throw new Error("ابتدای بازه بعد از انتهای آن است.");
+  const sql = await getSql();
+  return exportRadarFinance(sql, userId, { from, to });
+}
+
 async function performStudioPocketExport(userId: string, options: { full?: boolean } = {}) {
   const actor = await requireStudioStaff(userId);
   // Pocket server sync is owner-email only (Peyman). Collaborating artists stay offline-only here.
@@ -5060,6 +5074,8 @@ export async function dispatchSave(userId: string, type: string, payload: unknow
       return performUpsertResource(userId, payload);
     case "deleteResource":
       return performDeleteResource(userId, payload);
+    case "radarFinanceExport":
+      return performRadarFinanceExport(userId, payload);
     case "studioMonthJobs":
       return performStudioMonthJobs(userId, payload);
     case "studioYearContacts":
