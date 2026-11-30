@@ -208,3 +208,24 @@ describe("radar research helpers", () => {
     assert.ok(templateQueries(req({ type: "question", context: { title: "x app", question: "which database?" } }))[0].includes("which database"));
   });
 });
+
+describe("radar research multi-device", () => {
+  it("caps each device per day, reports per-device remaining, and revokes by device name", async () => {
+    const { f } = mockFetch();
+    const guard = new UsageGuard({ perMinute: 10, researchesPerDay: 10, searchesPerDay: 500, researchesPerDevicePerDay: 2 });
+    const a = issueResearchToken(SECRET, "mom").token;
+    const b = issueResearchToken(SECRET, "dad").token;
+    for (let i = 0; i < 2; i++) assert.equal((await handleResearchRun(post(a, req()), { env: ENV, fetchImpl: f, guard })).status, 200);
+    const third = await handleResearchRun(post(a, req()), { env: ENV, fetchImpl: f, guard });
+    assert.equal(third.status, 429);
+    const j = await third.json();
+    assert.equal(j.error, "daily_cap");
+    assert.equal(j.scope, "device");
+    assert.equal((await handleResearchRun(post(b, req()), { env: ENV, fetchImpl: f, guard })).status, 200);
+    const st = await (await handleResearchStatus(new Request("https://x/api/radar-research", { headers: { Authorization: `Bearer ${b}` } }), { env: ENV, guard })).json();
+    assert.equal(st.remainingToday.researches, 1);
+    const rev = await handleResearchRun(post(a, req()), { env: { ...ENV, RADAR_RESEARCH_REVOKED: "x,dev:mom" }, fetchImpl: f, guard });
+    assert.equal(rev.status, 401);
+  });
+});
+

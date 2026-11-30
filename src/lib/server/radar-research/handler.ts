@@ -33,7 +33,7 @@ export async function handleResearchStatus(request: Request, deps: HandlerDeps =
     analysis: Boolean(config.llm),
     search: config.search.name,
     paired: auth?.ok === true,
-    ...(auth?.ok ? { remainingToday: guard.remainingToday() } : {}),
+    ...(auth?.ok ? { remainingToday: guard.remainingToday(deps.now?.(), auth.payload.jti) } : {}),
   });
 }
 
@@ -56,8 +56,8 @@ export async function handleResearchRun(request: Request, deps: HandlerDeps = {}
   const guard = deps.guard ?? (sharedGuard ??= new UsageGuard(capsFromEnv(env)));
   const refusal = guard.begin(auth.payload.jti, QUERY_BUDGET[body.type], deps.now?.());
   if (refusal) {
-    const msg = refusal.code === "daily_cap" ? "سقف تحقیق امروز پر شده است." : refusal.code === "busy" ? "یک تحقیق دیگر در حال انجام است." : "درخواست‌ها زیاد است؛ کمی صبر کن.";
-    return json({ v: 1, error: refusal.code, retryAfterSec: refusal.retryAfterSec, message: msg }, 429, { "Retry-After": String(refusal.retryAfterSec) });
+    const msg = refusal.code === "daily_cap" ? "سقف تحقیق امروز پر شده است." : refusal.code === "device_cap" ? "سهم تحقیق امروزِ این گوشی تمام شده؛ فردا دوباره امتحان کن." : refusal.code === "busy" ? "یک تحقیق دیگر در حال انجام است." : "درخواست‌ها زیاد است؛ کمی صبر کن.";
+    return json({ v: 1, error: refusal.code === "device_cap" ? "daily_cap" : refusal.code, scope: refusal.code === "device_cap" ? "device" : undefined, retryAfterSec: refusal.retryAfterSec, message: msg }, 429, { "Retry-After": String(refusal.retryAfterSec) });
   }
   let used = 0;
   try {
@@ -68,7 +68,7 @@ export async function handleResearchRun(request: Request, deps: HandlerDeps = {}
       cacheGet: (q) => guard.cacheGet<SearchHit[]>(q),
       cacheSet: (q, h) => guard.cacheSet(q, h),
     });
-    return json({ ...result, remainingToday: guard.remainingToday() });
+    return json({ ...result, remainingToday: guard.remainingToday(deps.now?.(), auth.payload.jti) });
   } catch (err) {
     if (err instanceof ResearchError) {
       if (err.code === "no_results") return json({ v: 1, error: "no_results", message: "نتیجه‌ای پیدا نشد." }, 200);

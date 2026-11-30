@@ -4,7 +4,7 @@
  * Format: "rr1.<base64url(payload JSON)>.<base64url(HMAC-SHA256)>". The HMAC key is derived (HKDF) from
  * RADAR_RESEARCH_TOKEN_SECRET (>= 32 chars, env only). The APK never contains any secret: the owner creates a
  * per-device token in the admin panel and pastes it into the phone, where it is stored Keystore-encrypted.
- * Revocation without a DB: RADAR_RESEARCH_REVOKED (comma-separated token ids) or RADAR_RESEARCH_NOT_BEFORE
+ * Revocation without a DB: RADAR_RESEARCH_REVOKED (comma-separated token ids, or "dev:<device name>") or RADAR_RESEARCH_NOT_BEFORE
  * (unix seconds; every token issued earlier is rejected), or rotating the secret.
  */
 import { createHmac, hkdfSync, randomBytes, timingSafeEqual } from "node:crypto";
@@ -60,7 +60,7 @@ export function verifyResearchToken(
   const sec = Math.floor(now / 1000);
   if (!(payload.exp > sec)) return { ok: false, reason: "expired" };
   const revoked = (env.RADAR_RESEARCH_REVOKED ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (revoked.includes(payload.jti)) return { ok: false, reason: "revoked" };
+  if (revoked.includes(payload.jti) || (typeof payload.dev === "string" && revoked.includes(`dev:${payload.dev}`))) return { ok: false, reason: "revoked" };
   const notBefore = Number(env.RADAR_RESEARCH_NOT_BEFORE ?? 0);
   if (Number.isFinite(notBefore) && notBefore > 0 && payload.iat < notBefore) return { ok: false, reason: "revoked" };
   return { ok: true, payload };
