@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4.0",
-  "apkUrl": "https://kasbokarapp.com/radar/RADAR-1.4.0.apk",
-  "notes": "ورود با گوگل برای تحقیق رادار (بعد از تأیید مدیر)؛ کد اتصال هم مثل قبل کار می‌کند."
+  "versionCode": 6,
+  "versionName": "1.4.1",
+  "apkUrl": "https://kasbokarapp.com/radar/RADAR-1.4.1.apk",
+  "notes": "دکمهٔ «ورود با گوگل» مستقیم در صفحهٔ تحقیق؛ مستقیم به گوگل می‌رود."
 }
