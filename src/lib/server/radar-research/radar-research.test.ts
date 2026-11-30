@@ -229,3 +229,33 @@ describe("radar research multi-device", () => {
   });
 });
 
+
+describe("radar research google access", () => {
+  it("requires an approved access row for g.<id> tokens, uses the per-person limit, and blocks immediately", async () => {
+    const { f } = mockFetch();
+    const guard = new UsageGuard({ perMinute: 10, researchesPerDay: 10, searchesPerDay: 500, researchesPerDevicePerDay: 5 });
+    const rows: Record<string, { status: string; dailyLimit: number | null }> = { p1: { status: "pending", dailyLimit: null }, a1: { status: "approved", dailyLimit: 1 } };
+    const used: string[] = [];
+    const deps = { env: ENV, fetchImpl: f, guard, access: async (id: string) => rows[id] ?? null, onUsed: (id: string) => void used.push(id) };
+    const pending = await handleResearchRun(post(issueResearchToken(SECRET, "g.p1").token, req()), deps);
+    assert.equal(pending.status, 401);
+    assert.equal((await pending.json()).reason, "not_approved");
+    assert.equal((await handleResearchRun(post(issueResearchToken(SECRET, "g.zz").token, req()), deps)).status, 401);
+    const tok = issueResearchToken(SECRET, "g.a1").token;
+    assert.equal((await handleResearchRun(post(tok, req()), deps)).status, 200);
+    assert.deepEqual(used, ["a1"]);
+    // limit 1 is per person (a second token for the same person shares it)
+    const again = await handleResearchRun(post(issueResearchToken(SECRET, "g.a1").token, req()), deps);
+    assert.equal(again.status, 429);
+    const st = await (await handleResearchStatus(new Request("https://x/api/radar-research", { headers: { Authorization: `Bearer ${tok}` } }), deps)).json();
+    assert.equal(st.paired, true);
+    assert.equal(st.remainingToday.researches, 0);
+    rows.a1.status = "blocked";
+    const blocked = await handleResearchRun(post(tok, req()), deps);
+    assert.equal(blocked.status, 401);
+    assert.equal((await blocked.json()).reason, "blocked");
+    // no access lookup wired -> google tokens refused, pairing tokens unaffected
+    assert.equal((await handleResearchRun(post(tok, req()), { env: ENV, fetchImpl: f, guard })).status, 401);
+    assert.equal((await handleResearchRun(post(issueResearchToken(SECRET, "phone").token, req()), { env: ENV, fetchImpl: f, guard })).status, 200);
+  });
+});

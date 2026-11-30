@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3.0",
-  "apkUrl": "https://kasbokarapp.com/radar/RADAR-1.3.0.apk",
-  "notes": "تحقیق رادار: پیدا کردن منابع واقعی، نمونه‌ها، ابزارها و قدم‌های بعدی برای هر پروژه (نیاز به راه‌اندازی یک‌باره روی سرور)."
+  "versionCode": 5,
+  "versionName": "1.4.0",
+  "apkUrl": "https://kasbokarapp.com/radar/RADAR-1.4.0.apk",
+  "notes": "ورود با گوگل برای تحقیق رادار (بعد از تأیید مدیر)؛ کد اتصال هم مثل قبل کار می‌کند."
 }

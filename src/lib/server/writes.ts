@@ -3722,6 +3722,29 @@ async function performRadarResearchPairToken(userId: string, raw: unknown) {
   return { token, id: payload.jti, device: payload.dev, expiresAt: new Date(payload.exp * 1000).toISOString() };
 }
 
+// RADAR Research access (Google login list): owner-only; reads/writes ONLY the new radar_research_access table.
+async function performRadarAccessList(userId: string) {
+  const actor = await requireStudioStaff(userId);
+  if (actor.role !== "owner") throw new Error("فقط صاحب استودیو.");
+  const { listAccess } = await import("./radar-research/access");
+  return { people: await listAccess(await getSql()) };
+}
+
+async function performRadarAccessSet(userId: string, raw: unknown) {
+  const actor = await requireStudioStaff(userId);
+  if (actor.role !== "owner") throw new Error("فقط صاحب استودیو.");
+  const body = (raw && typeof raw === "object" ? raw : {}) as { id?: unknown; status?: unknown; dailyLimit?: unknown };
+  const id = typeof body.id === "string" ? body.id.slice(0, 40) : "";
+  const status = body.status === "approved" || body.status === "blocked" || body.status === "pending" ? body.status : null;
+  if (!id || !status) throw new Error("درخواست نامعتبر است.");
+  const n = body.dailyLimit === null || body.dailyLimit === "" || body.dailyLimit === undefined ? null : Math.round(Number(body.dailyLimit));
+  if (n !== null && (!Number.isFinite(n) || n < 0 || n > 500)) throw new Error("سقف روزانه باید بین ۰ تا ۵۰۰ باشد.");
+  const { setAccess } = await import("./radar-research/access");
+  const row = await setAccess(await getSql(), id, status, n);
+  if (!row) throw new Error("پیدا نشد.");
+  return row;
+}
+
 // RADAR finance file: owner-only, read-only (SELECT only, no template materialization), no customer data.
 async function performRadarFinanceExport(userId: string, raw: unknown) {
   const actor = await requireStudioStaff(userId);
@@ -5090,6 +5113,10 @@ export async function dispatchSave(userId: string, type: string, payload: unknow
       return performRadarResearchPairToken(userId, payload);
     case "radarFinanceExport":
       return performRadarFinanceExport(userId, payload);
+    case "radarAccessList":
+      return performRadarAccessList(userId);
+    case "radarAccessSet":
+      return performRadarAccessSet(userId, payload);
     case "studioMonthJobs":
       return performStudioMonthJobs(userId, payload);
     case "studioYearContacts":

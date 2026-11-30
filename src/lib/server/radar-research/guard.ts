@@ -46,7 +46,7 @@ export class UsageGuard {
   }
 
   /** Returns null when allowed (and records the start), otherwise the refusal reason. */
-  begin(tokenId: string, plannedSearches: number, now = Date.now()): null | { code: "rate_limited" | "daily_cap" | "device_cap" | "busy"; retryAfterSec: number } {
+  begin(tokenId: string, plannedSearches: number, now = Date.now(), capOverride?: number | null): null | { code: "rate_limited" | "daily_cap" | "device_cap" | "busy"; retryAfterSec: number } {
     this.roll(now);
     if (this.running.has(tokenId)) return { code: "busy", retryAfterSec: 30 };
     const recent = (this.minute.get(tokenId) ?? []).filter((t) => now - t < 60000);
@@ -55,7 +55,7 @@ export class UsageGuard {
       const tomorrow = Date.parse(`${this.day.key}T00:00:00Z`) + 86400000 - 3.5 * 3600 * 1000;
       return { code: "daily_cap", retryAfterSec: Math.max(60, Math.ceil((tomorrow - now) / 1000)) };
     }
-    const deviceCap = this.caps.researchesPerDevicePerDay ?? Infinity;
+    const deviceCap = capOverride ?? this.caps.researchesPerDevicePerDay ?? Infinity;
     if ((this.perDevice.get(tokenId) ?? 0) >= deviceCap) {
       const tomorrow = Date.parse(`${this.day.key}T00:00:00Z`) + 86400000 - 3.5 * 3600 * 1000;
       return { code: "device_cap", retryAfterSec: Math.max(60, Math.ceil((tomorrow - now) / 1000)) };
@@ -74,11 +74,11 @@ export class UsageGuard {
   }
 
   /** With a tokenId, "researches" is what THIS device can still run today (min of its own cap and the global cap). */
-  remainingToday(now = Date.now(), tokenId?: string) {
+  remainingToday(now = Date.now(), tokenId?: string, capOverride?: number | null) {
     this.roll(now);
     const global = Math.max(0, this.caps.researchesPerDay - this.day.researches);
-    const deviceCap = this.caps.researchesPerDevicePerDay;
-    const device = tokenId && deviceCap ? Math.max(0, deviceCap - (this.perDevice.get(tokenId) ?? 0)) : global;
+    const deviceCap = capOverride ?? this.caps.researchesPerDevicePerDay;
+    const device = tokenId && deviceCap != null ? Math.max(0, deviceCap - (this.perDevice.get(tokenId) ?? 0)) : global;
     return { researches: Math.min(global, device), searches: Math.max(0, this.caps.searchesPerDay - this.day.searches) };
   }
 
