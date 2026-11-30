@@ -119,6 +119,17 @@ describe("radar research engine via handler (mock providers)", () => {
     assert.equal((await handleResearchRun(post(token, { v: 1, type: "nope" }), { env: ENV, fetchImpl: f, guard: caps() })).status, 400);
   });
 
+  it("gives a Persian line to English sources the analysis skipped", async () => {
+    const { f } = mockFetch({ llm: (body) => body.messages[0].content.startsWith("Translate")
+      ? { items: [{ id: "S2", fa: "یک مخزن کد نمونه" }, { id: "S1", fa: "should not overwrite" }] }
+      : defaultLlm(body) });
+    const out = await (await handleResearchRun(post(token, req()), { env: ENV, fetchImpl: f, guard: caps() })).json();
+    const byTitle = new Map(out.sources.map((s: { title: string; takeaway: string }) => [s.title, s.takeaway]));
+    assert.equal(byTitle.get("repo"), "یک مخزن کد نمونه");
+    const lines = out.sources.map((s: { takeaway: string }) => s.takeaway);
+    assert.ok(lines.includes("نکته") && !lines.includes("should not overwrite"));
+  });
+
   it("returns only https URLs that came from search; strips invented links and unknown source ids", async () => {
     const { f, calls } = mockFetch();
     const res = await handleResearchRun(post(token, req()), { env: ENV, fetchImpl: f, guard: caps() });
