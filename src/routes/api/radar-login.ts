@@ -8,7 +8,7 @@ import { issueResearchToken, tokenSecret } from "@/lib/server/radar-research/tok
  * "ورود با گوگل" for RADAR Research. Uses the site's existing sign-in (/login, Google). Only the signed-in
  * person's email/name is used (stored in radar_research_access); nothing else from the site is read.
  * GET /api/radar-login?app=android|web
- *   - not signed in  -> /login?next=<this url>
+ *   - not signed in  -> straight to Google (POST /api/auth/sign-in/social), fallback /login?next=<this url>
  *   - signed in      -> records the login; approved -> short-lived research token handed back to the app
  *                       (android: radar://research-login?token=..., web: /radar-web/#token=...); else "pending".
  */
@@ -33,7 +33,15 @@ async function handle(request: Request) {
   if (!secret || !authConfigured) return page("تحقیق رادار آماده نیست", "<p>ورود روی سرور هنوز فعال نشده است.</p>");
   const session = await auth.api.getSession({ headers: request.headers }).catch(() => null);
   const email = session?.user?.email;
-  if (!email) return new Response(null, { status: 302, headers: { Location: `/login?next=${encodeURIComponent(self)}`, "Cache-Control": "no-store" } });
+  if (!email) {
+    // Go straight to Google (same call the site's /login "ادامه با حساب گوگل" button makes); /login is only the fallback.
+    const fallback = `/login?next=${encodeURIComponent(self)}`;
+    return page(
+      "ورود با گوگل…",
+      `<p>در حال باز کردن ورود گوگل…</p><a class="b" href="${esc(fallback)}">اگر باز نشد، اینجا را بزن</a>`,
+      `fetch("/api/auth/sign-in/social",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:"google",callbackURL:${JSON.stringify(self)},errorCallbackURL:${JSON.stringify(fallback)}})}).then(function(r){return r.json()}).then(function(d){location.replace(d&&d.url?d.url:${JSON.stringify(fallback)})}).catch(function(){location.replace(${JSON.stringify(fallback)})})`,
+    );
+  }
 
   const row = await recordLogin(await getSql(), email, session.user.name ?? null);
   if (row.status !== "approved") {
