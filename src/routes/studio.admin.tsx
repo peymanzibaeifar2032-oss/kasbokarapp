@@ -1277,7 +1277,7 @@ function TattooAdminCard({
     setBusy(true);
     try {
       await saveAction("deleteTattooRequest", { id: request.id });
-      toast.success("درخواست از لیست حذف شد.");
+      toast.success("درخواست حذف شد.");
       onChange();
     } catch (err) {
       toast.error(friendlyError(err));

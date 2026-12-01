@@ -975,11 +975,11 @@ async function performDeleteTattooRequest(userId: string, raw: unknown) {
   const row = rows[0];
   if (!row) throw new Error("درخواست پیدا نشد.");
   assertOwnArtistJob(actor, row.artist_id);
-  if (row.status === "booked" || row.payment_status === "approved") {
+  if (row.status === "booked") {
     throw new Error("نوبت قطعی حذف نمی‌شود. اگر باید از تقویم برداشته شود، همان‌جا حذف کن.");
   }
   if (row.booking_id) {
-    await sql.query(`update bookings set status='cancelled' where id=$1 and status='requested'`, [row.booking_id]);
+    await sql.query(`update bookings set status='cancelled' where id=$1`, [row.booking_id]);
   }
   await sql.query(`delete from tattoo_request_files where request_id=$1`, [data.id]);
   await sql.query(`delete from tattoo_price_feedback where request_id=$1`, [data.id]);
