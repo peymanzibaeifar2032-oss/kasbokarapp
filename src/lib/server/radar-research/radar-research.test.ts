@@ -5,6 +5,7 @@ import { configFromEnv, type Fetch } from "./providers.ts";
 import { normalizeUrl, templateQueries, type ResearchRequest } from "./engine.ts";
 import { UsageGuard } from "./guard.ts";
 import { handleResearchRun, handleResearchStatus } from "./handler.ts";
+import { handleResearchSync, MemorySyncStore } from "./sync.ts";
 import { Router } from "./router.ts";
 import { CLAUDE_ENABLED } from "./catalog.ts";
 import { MemoryJobStore } from "./jobs.ts";
@@ -348,5 +349,66 @@ describe("radar research follow-up and direct answer", () => {
     assert.equal(out.directAnswer, "با ساخت یک نمونه شروع کن.");
     assert.equal(out.confidence, "متوسط");
     assert.ok(Array.isArray(out.followUps) && out.followUps.length >= 3);
+  });
+});
+
+
+describe("radar research sync", () => {
+  const store = () => new MemorySyncStore();
+  const access = async (id: string) =>
+    id === "ok" ? { status: "approved", email: "a@example.com" } :
+    id === "pending" ? { status: "pending", email: "p@example.com" } : null;
+  const gtok = issueResearchToken(SECRET, "g.ok").token;
+  const pair = issueResearchToken(SECRET, "phone").token;
+  const postSync = (token: string | null, body: unknown) =>
+    new Request("https://kasbokarapp.com/api/radar-research/sync", { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+  const getSync = (token: string) =>
+    new Request("https://kasbokarapp.com/api/radar-research/sync", { headers: { Authorization: `Bearer ${token}` } });
+  const item = (id: string, title = "موضوع") => ({ id, updatedAt: 1_000, payload: { v: 1, type: "quick", question: title, summary: "خلاصه", sources: [{ url: "https://example.com/a", title: "A" }] } });
+
+  it("refuses pairing-code tokens with a Persian Google-login note", async () => {
+    const res = await handleResearchSync(postSync(pair, { v: 1, items: [item("abcd1234")] }), { env: ENV, store: store(), access });
+    assert.equal(res.status, 403);
+    assert.equal((await res.json()).message, "برای همگام‌سازی با گوگل وارد شو");
+  });
+
+  it("refuses pending Google access", async () => {
+    const tok = issueResearchToken(SECRET, "g.pending").token;
+    assert.equal((await handleResearchSync(getSync(tok), { env: ENV, store: store(), access })).status, 401);
+  });
+
+  it("pushes and pulls only that account's research, never mixing users", async () => {
+    const s = store();
+    const push = await handleResearchSync(postSync(gtok, { v: 1, items: [item("itemAAAA")] }), { env: ENV, store: s, access });
+    assert.equal(push.status, 200);
+    const got = await (await handleResearchSync(getSync(gtok), { env: ENV, store: s, access })).json() as { items: { id: string; payload: { question: string } }[] };
+    assert.equal(got.items.length, 1);
+    assert.equal(got.items[0].id, "itemAAAA");
+    assert.equal(got.items[0].payload.question, "موضوع");
+    const other = issueResearchToken(SECRET, "g.ok").token; // same access id / email
+    assert.equal(((await (await handleResearchSync(getSync(other), { env: ENV, store: s, access })).json()) as { items: unknown[] }).items.length, 1);
+    const stranger = issueResearchToken(SECRET, "g.ok2").token;
+    const acc2: typeof access = async (id) => id === "ok2" ? { status: "approved", email: "b@example.com" } : access(id);
+    assert.equal(((await (await handleResearchSync(getSync(stranger), { env: ENV, store: s, access: acc2 })).json()) as { items: unknown[] }).items.length, 0);
+  });
+
+  it("does not overwrite a newer copy, and rejects oversize or cap", async () => {
+    const s = store();
+    assert.equal((await handleResearchSync(postSync(gtok, { v: 1, items: [{ id: "itemBBBB", updatedAt: 2000, payload: { v: 1, summary: "جدید" } }] }), { env: ENV, store: s, access })).status, 200);
+    await handleResearchSync(postSync(gtok, { v: 1, items: [{ id: "itemBBBB", updatedAt: 1000, payload: { v: 1, summary: "قدیمی" } }] }), { env: ENV, store: s, access });
+    const got = await (await handleResearchSync(getSync(gtok), { env: ENV, store: s, access })).json() as { items: { payload: { summary: string } }[] };
+    assert.equal(got.items[0].payload.summary, "جدید");
+    const big = { id: "itemCCCC", updatedAt: 3, payload: { v: 1, blob: "x".repeat(200 * 1024) } };
+    const over = await (await handleResearchSync(postSync(gtok, { v: 1, items: [big] }), { env: ENV, store: s, access })).json() as { results: { reason: string }[] };
+    assert.equal(over.results[0].reason, "too_large");
+  });
+
+  it("status.sync is true only for approved Google tokens", async () => {
+    const accessStatus = async (id: string) => id === "ok" ? { status: "approved", dailyLimit: null } : null;
+    const g = await (await handleResearchStatus(new Request("https://x/api/radar-research", { headers: { Authorization: `Bearer ${gtok}` } }), { env: ENV, access: accessStatus })).json();
+    assert.equal(g.sync, true);
+    const p = await (await handleResearchStatus(new Request("https://x/api/radar-research", { headers: { Authorization: `Bearer ${pair}` } }), { env: ENV, access: accessStatus })).json();
+    assert.equal(p.sync, false);
+    assert.equal(p.paired, true);
   });
 });

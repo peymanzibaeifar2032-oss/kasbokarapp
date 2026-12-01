@@ -38,6 +38,7 @@ import { Route as ApiPocketLicenseRouteImport } from './routes/api/pocket-licens
 import { Route as ApiPocketRequestRouteImport } from './routes/api/pocket-request'
 import { Route as ApiRadarLoginRouteImport } from './routes/api/radar-login'
 import { Route as ApiRadarResearchRouteImport } from './routes/api/radar-research'
+import { Route as ApiRadarResearchSyncRouteImport } from './routes/api/radar-research/sync'
 import { Route as ApiSaveRouteImport } from './routes/api/save'
 import { Route as ApiSearchEngineRouteImport } from './routes/api/search-engine'
 import { Route as ApiSearchTraceRouteImport } from './routes/api/search-trace'
@@ -215,6 +216,11 @@ const ApiRadarLoginRoute = ApiRadarLoginRouteImport.update({
 const ApiRadarResearchRoute = ApiRadarResearchRouteImport.update({
   id: '/api/radar-research',
   path: '/api/radar-research',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRadarResearchSyncRoute = ApiRadarResearchSyncRouteImport.update({
+  id: '/api/radar-research/sync',
+  path: '/api/radar-research/sync',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSaveRoute = ApiSaveRouteImport.update({
@@ -413,6 +419,7 @@ export interface FileRoutesByFullPath {
   '/api/pocket-request': typeof ApiPocketRequestRoute
   '/api/radar-login': typeof ApiRadarLoginRoute
   '/api/radar-research': typeof ApiRadarResearchRoute
+  '/api/radar-research/sync': typeof ApiRadarResearchSyncRoute
   '/api/save': typeof ApiSaveRoute
   '/api/search-engine': typeof ApiSearchEngineRoute
   '/api/search-trace': typeof ApiSearchTraceRoute
@@ -477,6 +484,7 @@ export interface FileRoutesByTo {
   '/api/pocket-request': typeof ApiPocketRequestRoute
   '/api/radar-login': typeof ApiRadarLoginRoute
   '/api/radar-research': typeof ApiRadarResearchRoute
+  '/api/radar-research/sync': typeof ApiRadarResearchSyncRoute
   '/api/save': typeof ApiSaveRoute
   '/api/search-engine': typeof ApiSearchEngineRoute
   '/api/search-trace': typeof ApiSearchTraceRoute
@@ -542,6 +550,7 @@ export interface FileRoutesById {
   '/api/pocket-request': typeof ApiPocketRequestRoute
   '/api/radar-login': typeof ApiRadarLoginRoute
   '/api/radar-research': typeof ApiRadarResearchRoute
+  '/api/radar-research/sync': typeof ApiRadarResearchSyncRoute
   '/api/save': typeof ApiSaveRoute
   '/api/search-engine': typeof ApiSearchEngineRoute
   '/api/search-trace': typeof ApiSearchTraceRoute
@@ -608,6 +617,7 @@ export interface FileRouteTypes {
     | '/api/pocket-request'
     | '/api/radar-login'
     | '/api/radar-research'
+    | '/api/radar-research/sync'
     | '/api/save'
     | '/api/search-engine'
     | '/api/search-trace'
@@ -672,6 +682,7 @@ export interface FileRouteTypes {
     | '/api/pocket-request'
     | '/api/radar-login'
     | '/api/radar-research'
+    | '/api/radar-research/sync'
     | '/api/save'
     | '/api/search-engine'
     | '/api/search-trace'
@@ -736,6 +747,7 @@ export interface FileRouteTypes {
     | '/api/pocket-request'
     | '/api/radar-login'
     | '/api/radar-research'
+    | '/api/radar-research/sync'
     | '/api/save'
     | '/api/search-engine'
     | '/api/search-trace'
@@ -801,6 +813,7 @@ export interface RootRouteChildren {
   ApiPocketRequestRoute: typeof ApiPocketRequestRoute
   ApiRadarLoginRoute: typeof ApiRadarLoginRoute
   ApiRadarResearchRoute: typeof ApiRadarResearchRoute
+  ApiRadarResearchSyncRoute: typeof ApiRadarResearchSyncRoute
   ApiSaveRoute: typeof ApiSaveRoute
   ApiSearchEngineRoute: typeof ApiSearchEngineRoute
   ApiSearchTraceRoute: typeof ApiSearchTraceRoute
@@ -1023,6 +1036,13 @@ declare module '@tanstack/react-router' {
       path: '/api/radar-research'
       fullPath: '/api/radar-research'
       preLoaderRoute: typeof ApiRadarResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/radar-research/sync': {
+      id: '/api/radar-research/sync'
+      path: '/api/radar-research/sync'
+      fullPath: '/api/radar-research/sync'
+      preLoaderRoute: typeof ApiRadarResearchSyncRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/save': {
@@ -1340,6 +1360,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPocketRequestRoute: ApiPocketRequestRoute,
   ApiRadarLoginRoute: ApiRadarLoginRoute,
   ApiRadarResearchRoute: ApiRadarResearchRoute,
+  ApiRadarResearchSyncRoute: ApiRadarResearchSyncRoute,
   ApiSaveRoute: ApiSaveRoute,
   ApiSearchEngineRoute: ApiSearchEngineRoute,
   ApiSearchTraceRoute: ApiSearchTraceRoute,

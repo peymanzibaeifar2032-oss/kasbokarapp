@@ -27,7 +27,9 @@
       if (!s.configured) { show("login", true); $("loginMsg").textContent = "تحقیق روی سرور فعلاً آماده نیست."; return; }
       if (!s.paired) return loggedOut(s.accessStatus === "blocked" ? "دسترسی تحقیق برای این حساب بسته شده است." : s.accessStatus === "pending" ? "هنوز منتظر تأیید مدیر هستی. بعد از تأیید دوباره وارد شو." : "دوباره وارد شو.");
       show("login", false); show("app", true);
-      $("who").textContent = "وصل هستی ✅ — تحقیق باقی‌ماندهٔ امروز: " + (s.remainingToday ? s.remainingToday.researches : "؟");
+      $("who").textContent = "وصل هستی ✅ — تحقیق باقی‌ماندهٔ امروز: " + (s.remainingToday ? s.remainingToday.researches : "؟")
+        + (s.sync ? " — همگام با گوشی‌های همین حساب." : " — برای همگام‌سازی با گوگل وارد شو");
+      if (s.sync) doSync(t);
     }).catch(function () { show("app", true); $("who").textContent = "اتصال به سرور برقرار نشد؛ اینترنت را بررسی کن."; });
   }
 
@@ -67,7 +69,7 @@
         if (x.j.error) { $("state").innerHTML = '<span class="err">' + esc(x.j.message || "خطا") + "</span>"; return; }
         $("state").innerHTML = '<span class="ok">انجام شد ✅</span>' + (x.j.remainingToday ? " — باقی‌ماندهٔ امروز: " + x.j.remainingToday.researches : "");
         render(x.j);
-        try { var hs = JSON.parse(localStorage.getItem(HKEY) || "[]"); hs.unshift({ at: Date.now(), title: title, r: x.j }); localStorage.setItem(HKEY, JSON.stringify(hs.slice(0, 15))); } catch (e) {}
+        try { var hs = JSON.parse(localStorage.getItem(HKEY) || "[]"); hs.unshift({ id: nid(), at: Date.now(), title: title, r: x.j }); localStorage.setItem(HKEY, JSON.stringify(hs.slice(0, 80))); } catch (e) {} doSync(t);
       })
       .catch(function () { $("state").innerHTML = '<span class="err">اتصال قطع شد؛ دوباره امتحان کن.</span>'; })
       .then(function () { $("go").disabled = false; });
@@ -78,6 +80,34 @@
     Array.prototype.forEach.call($("history").querySelectorAll("button"), function (b) { b.onclick = function () { render(hs[+b.getAttribute("data-i")].r); window.scrollTo(0, 0); }; });
   };
   $("out").onclick = function () { loggedOut("خارج شدی."); };
+  function nid() { return "w" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+  function loadHist() { try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch (e) { return []; } }
+  function pack(h) {
+    var r = h.r || {};
+    return { id: h.id, updatedAt: h.at || Date.now(), payload: { v: 1, type: r.type || "question", question: h.title || r.question || "", focus: r.focus || "", status: r.status || "ok", summary: r.summary || "", directAnswer: r.directAnswer || "", confidence: r.confidence || "", confidenceReason: r.confidenceReason || "", path: r.path || [], queries: r.queries || [], sources: (r.sources || []).slice(0, 40).map(function (s) { return { url: s.url, title: s.title, snippet: s.snippet, takeaway: s.takeaway, sourceType: s.type, why: s.why, ref: s.id, category: s.category }; }), findings: (r.findings || []).slice(0, 30).map(function (f) { return { category: f.category, title: f.title, detail: f.detail, action: f.action }; }), createdAt: h.at, finishedAt: h.at } };
+  }
+  function doSync(t) {
+    if (!t) t = token(); if (!t) return;
+    fetch("/api/radar-research/sync", { headers: { Authorization: "Bearer " + t }, cache: "no-store" }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); }).then(function (x) {
+      if (x.s === 403 || (x.j && x.j.error === "need_google")) { $("who").textContent = ($("who").textContent || "") + " — برای همگام‌سازی با گوگل وارد شو"; return; }
+      if (x.s !== 200 || !x.j || !x.j.items) return;
+      var hs = loadHist();
+      var have = {};
+      hs.forEach(function (h) { if (h.id) have[h.id] = h; });
+      (x.j.items || []).forEach(function (it) {
+        if (!it.id || have[it.id]) return;
+        var p = it.payload || {};
+        hs.unshift({ id: it.id, at: it.updatedAt || Date.now(), title: p.question || "تحقیق", r: p });
+        have[it.id] = true;
+      });
+      hs.forEach(function (h) { if (!h.id) h.id = nid(); });
+      try { localStorage.setItem(HKEY, JSON.stringify(hs.slice(0, 80))); } catch (e) {}
+      var remote = {};
+      (x.j.items || []).forEach(function (it) { if (it.id) remote[it.id] = it.updatedAt || 0; });
+      var push = hs.filter(function (h) { return h.id && (!remote[h.id] || (h.at || 0) > remote[h.id]); }).slice(0, 40).map(pack);
+      if (push.length) fetch("/api/radar-research/sync", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ v: 1, items: push }) }).catch(function () {});
+    }).catch(function () {});
+  }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/radar-web/sw.js", { scope: "/radar-web/" }).catch(function () {});
   status();
 })();
