@@ -51,12 +51,14 @@ export async function handleResearchStatus(request: Request, deps: HandlerDeps =
   const auth = token ? verifyResearchToken(token, config.secret, env, deps.now?.()) : null;
   const guard = deps.guard ?? (sharedGuard ??= new UsageGuard(capsFromEnv(env)));
   const w = auth?.ok ? await who(auth.payload, deps) : null;
+  const google = Boolean(auth?.ok && accessIdFromDev(auth.payload.dev));
   return json({
     v: 1,
     configured: true,
     analysis: Boolean(config.llm),
     search: config.search.name,
     paired: w?.ok === true,
+    sync: Boolean(w?.ok && google),
     ...(w && !w.ok ? { accessStatus: w.status } : {}),
     ...(w?.ok ? { remainingToday: guard.remainingToday(deps.now?.(), w.key, w.cap) } : {}),
   });
