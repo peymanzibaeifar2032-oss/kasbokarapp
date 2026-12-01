@@ -5,7 +5,7 @@
  */
 import { ZodError } from "zod";
 import { configFromEnv, type Env, type Fetch, type SearchHit } from "./providers.ts";
-import { QUERY_BUDGET, ResearchError, requestSchema, runResearch } from "./engine.ts";
+import { QUERY_BUDGET, ResearchError, requestSchema, runResearch, followupSchema, runFollowup } from "./engine.ts";
 import { UsageGuard, capsFromEnv } from "./guard.ts";
 import { bearer, verifyResearchToken, type ResearchTokenPayload } from "./token.ts";
 import { officialSearch } from "./official.ts";
@@ -73,9 +73,29 @@ export async function handleResearchRun(request: Request, deps: HandlerDeps = {}
 
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json({ v: 1, error: "bad_request", message: "درخواست خیلی بزرگ است." }, 413);
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch { return json({ v: 1, error: "bad_request", message: "JSON نامعتبر است." }, 400); }
+  if (parsed && typeof parsed === "object" && (parsed as { type?: string }).type === "followup") {
+    let req: ReturnType<typeof followupSchema.parse>;
+    try { req = followupSchema.parse(parsed); } catch (err) {
+      return json({ v: 1, error: "bad_request", message: err instanceof ZodError ? "اطلاعات درخواست نامعتبر است." : "JSON نامعتبر است." }, 400);
+    }
+    if (!config.llm) return json({ v: 1, error: "not_configured", message: "تحلیل هوشمند روی سرور تنظیم نشده است." }, 503);
+    const guard = deps.guard ?? (sharedGuard ??= new UsageGuard(capsFromEnv(env)));
+    const refusal = guard.beginFollowup(w.key, deps.now?.());
+    if (refusal) return json({ v: 1, error: "daily_cap", scope: "followup", retryAfterSec: refusal.retryAfterSec, message: "سقف پرسش‌های امروز پر شده است." }, 429, { "Retry-After": String(refusal.retryAfterSec) });
+    try {
+      const result = await runFollowup(req, config.llm, AbortSignal.any([request.signal, AbortSignal.timeout(45000)]));
+      return json({ ...result, remainingToday: guard.remainingToday(deps.now?.(), w.key, w.cap) });
+    } catch (err) {
+      if (err instanceof ResearchError && err.code === "rate") return json({ v: 1, error: "upstream_rate", message: "سهمیه موقتاً تمام شده؛ کمی بعد دوباره بپرس." }, 429, { "Retry-After": "60" });
+      return json({ v: 1, error: "upstream", message: "الان نشد جواب بدهم؛ کمی بعد دوباره بپرس." }, 502);
+    }
+  }
+
   let body: ReturnType<typeof requestSchema.parse>;
   try {
-    body = requestSchema.parse(JSON.parse(raw));
+    body = requestSchema.parse(parsed);
   } catch (err) {
     return json({ v: 1, error: "bad_request", message: err instanceof ZodError ? "اطلاعات درخواست نامعتبر است." : "JSON نامعتبر است." }, 400);
   }

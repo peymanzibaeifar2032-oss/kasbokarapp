@@ -34,12 +34,21 @@
   function render(r) {
     var out = "";
     if (r.status === "paused" || (r.message && String(r.message).indexOf("سهمیه") >= 0)) out += '<div class="card"><b>' + esc(r.message || "سهمیه موقتاً تمام شده؛ تحقیق ادامه می‌یابد") + "</b></div>";
+    if (r.directAnswer) out += '<div class="card"><b>جواب مستقیم</b> ' + (r.confidence ? '<span class="tag">' + esc(r.confidence) + '</span>' : '') + '<p>' + esc(r.directAnswer) + '</p>' + (r.confidenceReason ? '<div class="muted">' + esc(r.confidenceReason) + '</div>' : '') + '</div>';
     if (r.summary) out += '<div class="card"><b>خلاصه</b><p class="muted">' + esc(r.summary) + "</p>" + (r.path && r.path.length ? "<b>مسیر پیشنهادی</b><ul>" + r.path.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
     if (r.findings && r.findings.length) out += '<div class="card"><b>یافته‌ها</b>' + r.findings.map(function (f) { return '<div class="src"><span class="tag">' + esc(CAT[f.category] || f.category) + "</span><b>" + esc(f.title) + '</b><div class="muted">' + esc(f.detail) + (f.action ? "<br>👉 " + esc(f.action) : "") + "</div></div>"; }).join("") + "</div>";
     if (r.contradictions && r.contradictions.length) out += '<div class="card"><b>تناقض‌ها</b><ul>' + r.contradictions.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul></div>";
     if (r.sources && r.sources.length) out += '<div class="card"><b>منابع (' + r.sources.length + ")</b>" + r.sources.map(function (s) { var u = safeUrl(s.url); return '<div class="src"><span class="tag">' + esc(CAT[s.category] || s.category) + "</span>" + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + "</a>" : esc(s.title)) + '<div class="muted">' + (s.takeaway ? "🇮🇷 " + esc(s.takeaway) : esc(s.snippet) + (s.lang === "en" ? ' <span class="tag">متن انگلیسی</span>' : "")) + (s.takeaway && s.lang && s.lang !== "fa" ? ' <span class="tag">ترجمه‌شده</span><details><summary>نمایش متن اصلی</summary><span class="muted">' + esc(s.snippet || "") + "</span></details>" : "") + (s.why ? "<br>چرا مهم است: " + esc(s.why) : "") + (s.howToUse ? "<br>💡 " + esc(s.howToUse) : "") + "</div></div>"; }).join("") + "</div>";
     if (r.warnings && r.warnings.length) out += '<div class="card muted">' + r.warnings.map(esc).join("<br>") + "</div>";
+    if (r.sources && r.sources.length) {
+      out += '<div class="card" id="fu"><b>سؤال بعدی بپرس</b><div id="fuhist"></div><textarea id="fuq" rows="2" maxlength="500" placeholder="سؤال بعدی را بنویس"></textarea>';
+      (r.followUps || []).forEach(function (c) { out += '<button type="button" class="ghost fu-chip" style="width:auto;display:inline-block;margin:6px 6px 0 0">' + esc(c) + "</button>"; });
+      out += '<button type="button" id="fugo">بپرس</button><div id="fustate" class="muted"></div></div>';
+    }
     $("result").innerHTML = out || '<div class="card muted">نتیجه‌ای نبود.</div>';
+    window.__lastReport = r;
+    Array.prototype.forEach.call(document.querySelectorAll(".fu-chip"), function (b) { b.onclick = function () { $("fuq").value = b.textContent; }; });
+    if ($("fugo")) $("fugo").onclick = function () { askFollowup(); };
   }
 
   $("go").onclick = function () {
@@ -72,3 +81,25 @@
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/radar-web/sw.js", { scope: "/radar-web/" }).catch(function () {});
   status();
 })();
+
+  function askFollowup() {
+    var q = ($("fuq") && $("fuq").value || "").trim();
+    var r = window.__lastReport;
+    if (!q || q.length < 3 || !r || !TOKEN) return;
+    $("fugo").disabled = true; $("fustate").textContent = "در حال پاسخ…";
+    var body = { v: 1, type: "followup", question: q, report: { title: ($("title") && $("title").value) || "", summary: r.summary || "", directAnswer: r.directAnswer || "", sources: (r.sources || []).slice(0, 16).map(function (s, i) { return { id: s.id || ("S" + (i + 1)), title: s.title, takeaway: s.takeaway, snippet: s.snippet }; }), findings: (r.findings || []).slice(0, 8).map(function (f) { return { title: f.title, detail: f.detail }; }) } };
+    api("POST", "/api/radar-research", body).then(function (x) {
+      $("fugo").disabled = false;
+      if (x.j.error) { $("fustate").innerHTML = '<span class="err">' + esc(x.j.message || "خطا") + "</span>"; return; }
+      $("fustate").textContent = "";
+      $("fuhist").innerHTML += '<div class="src"><div class="muted">پرسیدی: ' + esc(q) + "</div>" + esc(x.j.answer || "") + "</div>";
+      $("fuq").value = "";
+      if (x.j.suggestions && x.j.suggestions.length) {
+        var chips = "";
+        x.j.suggestions.forEach(function (c) { chips += '<button type="button" class="ghost fu-chip" style="width:auto;display:inline-block;margin:6px 6px 0 0">' + esc(c) + "</button>"; });
+        Array.prototype.forEach.call(document.getElementById("fu").querySelectorAll(".fu-chip"), function (b) { b.remove(); });
+        $("fugo").insertAdjacentHTML("beforebegin", chips);
+        Array.prototype.forEach.call(document.querySelectorAll(".fu-chip"), function (b) { b.onclick = function () { $("fuq").value = b.textContent; }; });
+      }
+    }).catch(function () { $("fugo").disabled = false; $("fustate").innerHTML = '<span class="err">اتصال قطع شد.</span>'; });
+  }
