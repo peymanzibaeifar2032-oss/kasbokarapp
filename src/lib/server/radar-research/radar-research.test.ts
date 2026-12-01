@@ -51,7 +51,9 @@ const defaultHits = (q: string): Hit[] => [
 ];
 function defaultLlm(body: { messages: { content: string }[] }) {
   if (body.messages[0].content.startsWith("You plan")) return { queries: [{ q: "android task manager app how to build", lang: "en" }] };
+  if (body.messages[0].content.startsWith("You answer a follow-up")) return { answer: "از S1 مشخص است که راهنما کافی است.", sourceIds: ["S1", "S99"], suggestions: ["قدم بعدی چیست؟", "چه ابزاری لازم است؟", "چقدر طول می‌کشد؟"] };
   return {
+    directAnswer: "با ساخت یک نمونه شروع کن.", confidence: "متوسط", confidenceReason: "دو منبع اصلی هم‌خوان‌اند.", followUps: ["قدم بعدی چیست؟", "چه ابزاری لازم است؟", "چقدر هزینه دارد؟"],
     summary: "خلاصه. منبع جعلی https://fake.example/x را ببین",
     path: ["قدم اول"],
     sources: [{ id: "S1", category: "learning", relevance: 90, why: "چون", takeaway: "نکته", howToUse: "استفاده" }, { id: "S99", category: "tools" }],
@@ -322,5 +324,29 @@ describe("radar research router and checkpoint", () => {
     assert.equal(CLAUDE_ENABLED({}), false);
     assert.equal(CLAUDE_ENABLED({ ANTHROPIC_API_KEY: "sk-ant-x", RADAR_ANTHROPIC_ENABLED: "0" }), false);
     assert.equal(CLAUDE_ENABLED({ ANTHROPIC_API_KEY: "sk-ant-x", RADAR_ANTHROPIC_ENABLED: "1", RADAR_ANTHROPIC_MONTHLY_USD: "0" }), false);
+  });
+});
+
+describe("radar research follow-up and direct answer", () => {
+  const token = issueResearchToken(SECRET, "test").token;
+  it("answers only from the given report and drops unknown source ids", async () => {
+    const { f } = mockFetch();
+    const res = await handleResearchRun(post(token, {
+      v: 1, type: "followup", question: "قدم اول چیست؟",
+      report: { summary: "خلاصه", sources: [{ id: "S1", title: "Guide", takeaway: "راهنما" }] },
+    }), { env: ENV, fetchImpl: f, guard: caps() });
+    assert.equal(res.status, 200);
+    const out = await res.json();
+    assert.match(out.answer, /راهنما|S1|شروع/);
+    assert.deepEqual(out.sourceIds, ["S1"]);
+    assert.ok(out.suggestions.length >= 3);
+    assert.ok(out.remainingToday.followups <= 30);
+  });
+  it("puts a direct answer and confidence on a normal research result", async () => {
+    const { f } = mockFetch();
+    const out = await (await handleResearchRun(post(token, req()), { env: ENV, fetchImpl: f, guard: caps() })).json();
+    assert.equal(out.directAnswer, "با ساخت یک نمونه شروع کن.");
+    assert.equal(out.confidence, "متوسط");
+    assert.ok(Array.isArray(out.followUps) && out.followUps.length >= 3);
   });
 });
