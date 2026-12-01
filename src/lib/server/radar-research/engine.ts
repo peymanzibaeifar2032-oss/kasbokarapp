@@ -10,7 +10,8 @@
  *    (real sources with heuristic categories) instead of failing.
  */
 import { z } from "zod";
-import { ProviderError, type LlmProvider, type SearchHit, type SearchProvider } from "./providers.ts";
+import { ProviderError, type LlmProvider, type SearchHit, type SearchProvider, type Fetch } from "./providers.ts";
+import { officialSearch } from "./official.ts";
 
 export const CATEGORIES = ["path", "similar", "methods", "learning", "tools", "github", "experience", "risks", "costs", "ideas", "actions"] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -50,7 +51,9 @@ export type ResearchSource = {
 export type ResearchFinding = { category: Category; title: string; detail: string; action: string; sourceIds: string[] };
 export type ResearchResult = {
   v: 1;
-  status: "ok" | "partial";
+  status: "ok" | "partial" | "paused";
+  message?: string;
+  resumeAt?: number;
   type: ResearchType;
   queries: string[];
   summary: string;
@@ -240,7 +243,7 @@ function sanitizeUntrusted(s: string, n: number) {
   return noCtl.replace(/<\/?(sources|system|instructions?)[^>]*>/gi, " ").slice(0, n);
 }
 
-export type Deps = { search: SearchProvider; llm: LlmProvider | null; signal?: AbortSignal; cacheGet?: (q: string) => SearchHit[] | undefined; cacheSet?: (q: string, hits: SearchHit[]) => void };
+export type Deps = { search: SearchProvider; llm: LlmProvider | null; signal?: AbortSignal; cacheGet?: (q: string) => SearchHit[] | undefined; cacheSet?: (q: string, hits: SearchHit[]) => void; officialSearch?: typeof officialSearch; fetchImpl?: Fetch };
 
 export async function runResearch(req: ResearchRequest, deps: Deps): Promise<ResearchResult> {
   const warnings: string[] = [];
@@ -276,14 +279,30 @@ export async function runResearch(req: ResearchRequest, deps: Deps): Promise<Res
       byUrl.set(url, { ...h, url });
     }
   }
-  if (failed === queries.length) {
-    if (rateLimited) throw new ResearchError("rate", "search provider rate limit");
-    if (timeouts) throw new ResearchError("timeout", "search timed out");
-    throw new ResearchError("upstream", "all searches failed");
-  }
   if (failed) warnings.push(`${failed} جست‌وجو از ${queries.length} ناموفق بود؛ نتیجه ناقص است.`);
+  if (!byUrl.size && (deps.officialSearch || officialSearch)) {
+    try {
+      const q0 = queries[0] || req.context.title;
+      const extra = await (deps.officialSearch ?? officialSearch)(q0, { max: 8, lang: isFa(q0) ? "fa" : "en", signal: deps.signal, fetchImpl: deps.fetchImpl });
+      for (const h of extra) {
+        const url = normalizeUrl(h.url);
+        if (!url || byUrl.has(url)) continue;
+        byUrl.set(url, { ...h, url });
+      }
+      if (byUrl.size) warnings.push("جست‌وجوی اصلی در دسترس نبود؛ از منابع رسمی رایگان استفاده شد.");
+    } catch { /* keep going */ }
+  }
+  if (!byUrl.size) {
+    if (rateLimited) {
+      const resumeAt = Date.now() + 10 * 60_000;
+      warnings.push("سهمیه موقتاً تمام شده؛ تحقیق ادامه می‌یابد");
+      return { v: 1, status: "paused", type: req.type, queries, summary: "", path: [], sources: [], findings: [], contradictions: [], warnings, message: "سهمیه موقتاً تمام شده؛ تحقیق ادامه می‌یابد", resumeAt, usage: { searches, llmCalls, estCostUsd: 0 } };
+    }
+    if (timeouts) throw new ResearchError("timeout", "search timed out");
+    if (failed === queries.length) throw new ResearchError("upstream", "all searches failed");
+    throw new ResearchError("no_results", "no results");
+  }
   const hits = [...byUrl.values()].slice(0, MAX_SOURCES);
-  if (!hits.length) throw new ResearchError("no_results", "no results");
 
   const ids = hits.map((_, i) => `S${i + 1}`);
   const base: ResearchSource[] = hits.map((h, i) => {

@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "1.4.3",
-  "apkUrl": "https://kasbokarapp.com/radar/RADAR-1.4.3.apk",
-  "notes": "دکمهٔ دانلود و ورود با گوگل حالا با کروم باز می‌شوند."
+  "versionCode": 9,
+  "versionName": "1.5.0",
+  "apkUrl": "https://kasbokarapp.com/radar/RADAR-1.5.0.apk",
+  "notes": "تحقیق وقتی سهمیه یک سرویس تمام شود خودکار با سرویس بعدی ادامه می‌یابد؛ ترجمهٔ فارسی با برچسب «ترجمه‌شده» و «نمایش متن اصلی»؛ لینک یوتیوب در اپ یوتیوب و بقیه در کروم باز می‌شود."
 }
