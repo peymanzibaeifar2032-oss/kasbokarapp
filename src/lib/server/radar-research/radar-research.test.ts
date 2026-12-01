@@ -5,6 +5,11 @@ import { configFromEnv, type Fetch } from "./providers.ts";
 import { normalizeUrl, templateQueries, type ResearchRequest } from "./engine.ts";
 import { UsageGuard } from "./guard.ts";
 import { handleResearchRun, handleResearchStatus } from "./handler.ts";
+import { Router } from "./router.ts";
+import { CLAUDE_ENABLED } from "./catalog.ts";
+import { MemoryJobStore } from "./jobs.ts";
+import { runResearch } from "./engine.ts";
+import { ProviderError } from "./providers.ts";
 
 // Mock providers only. No network, no real keys (values below are obviously fake test strings).
 const SECRET = "test-secret-test-secret-test-secret-0123";
@@ -167,7 +172,9 @@ describe("radar research engine via handler (mock providers)", () => {
     const down = mockFetch({ searchStatus: () => 500 });
     assert.equal((await handleResearchRun(post(token, req()), { env: ENV, fetchImpl: down.f, guard: caps() })).status, 502);
     const rate = mockFetch({ searchStatus: () => 429 });
-    assert.equal((await handleResearchRun(post(token, req()), { env: ENV, fetchImpl: rate.f, guard: caps() })).status, 429);
+    const paused = await handleResearchRun(post(token, req()), { env: ENV, fetchImpl: rate.f, guard: caps(), official: false });
+    assert.equal(paused.status, 200);
+    assert.equal((await paused.json()).status, "paused");
   });
 
   it("answers no_results honestly", async () => {
@@ -268,5 +275,52 @@ describe("radar research google access", () => {
     // no access lookup wired -> google tokens refused, pairing tokens unaffected
     assert.equal((await handleResearchRun(post(tok, req()), { env: ENV, fetchImpl: f, guard })).status, 401);
     assert.equal((await handleResearchRun(post(issueResearchToken(SECRET, "phone").token, req()), { env: ENV, fetchImpl: f, guard })).status, 200);
+  });
+});
+
+describe("radar research router and checkpoint", () => {
+  const token = issueResearchToken(SECRET, "test").token;
+  it("falls back to the next provider on 429 and does not throw", async () => {
+    const r = new Router();
+    const seen: string[] = [];
+    const out = await r.firstOk(["a", "b"], async (name) => {
+      seen.push(name);
+      if (name === "a") throw new ProviderError("rate", "429 quota");
+      return "ok-" + name;
+    });
+    assert.equal(out.ok, true);
+    if (out.ok) assert.equal(out.value, "ok-b");
+    assert.deepEqual(seen, ["a", "b"]);
+    assert.equal(r.stats.fallbacks, 1);
+    assert.equal(r.available("a"), false);
+  });
+
+  it("checkpoints when every provider and official fallback are exhausted", async () => {
+    const jobs = new MemoryJobStore();
+    const { f } = mockFetch({ searchStatus: () => 429 });
+    const res = await handleResearchRun(post(token, req()), { env: ENV, fetchImpl: f, guard: caps(), jobs, official: false });
+    // official disabled + all 429 still 429 from handler's ResearchError path... engine now returns paused even without official
+    const out = await res.json();
+    assert.equal(out.status, "paused");
+    assert.match(out.message, /سهمیه موقتاً تمام شده/);
+    const due = await jobs.due(Date.now() + 11 * 60_000);
+    assert.equal(due.length, 1);
+    await jobs.mark(due[0].id, "done", { ...out, status: "ok" });
+    assert.equal((await jobs.get(due[0].id))?.status, "done");
+  });
+
+  it("uses official fallback hits when the main search is rate-limited", async () => {
+    const search = { name: "tavily", search: async () => { throw new ProviderError("rate", "429"); } };
+    const result = await runResearch(req(), {
+      search, llm: null, officialSearch: async () => [{ url: "https://en.wikipedia.org/wiki/Test", title: "Test", snippet: "ok" }],
+    });
+    assert.ok(result.sources.some((s) => s.url.includes("wikipedia.org")));
+    assert.notEqual(result.status, "paused");
+  });
+
+  it("ignores Claude when no key is enabled", () => {
+    assert.equal(CLAUDE_ENABLED({}), false);
+    assert.equal(CLAUDE_ENABLED({ ANTHROPIC_API_KEY: "sk-ant-x", RADAR_ANTHROPIC_ENABLED: "0" }), false);
+    assert.equal(CLAUDE_ENABLED({ ANTHROPIC_API_KEY: "sk-ant-x", RADAR_ANTHROPIC_ENABLED: "1", RADAR_ANTHROPIC_MONTHLY_USD: "0" }), false);
   });
 });

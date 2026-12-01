@@ -8,6 +8,9 @@ import { configFromEnv, type Env, type Fetch, type SearchHit } from "./providers
 import { QUERY_BUDGET, ResearchError, requestSchema, runResearch } from "./engine.ts";
 import { UsageGuard, capsFromEnv } from "./guard.ts";
 import { bearer, verifyResearchToken, type ResearchTokenPayload } from "./token.ts";
+import { officialSearch } from "./official.ts";
+import { MemoryJobStore, newJob, type JobStore } from "./jobs.ts";
+import { Router } from "./router.ts";
 import { accessIdFromDev } from "./access-id.ts";
 
 const MAX_BODY = 16 * 1024;
@@ -22,7 +25,9 @@ function json(data: unknown, status = 200, extra: Record<string, string> = {}) {
 
 /** Access lookup for Google-login tokens (dev = "g.<id>"): returns the row's status/limit, or null if unknown. */
 export type AccessLookup = (id: string) => Promise<{ status: string; dailyLimit: number | null } | null>;
-export type HandlerDeps = { env?: Env; fetchImpl?: Fetch; guard?: UsageGuard; now?: () => number; access?: AccessLookup; onUsed?: (id: string) => void };
+export type HandlerDeps = { env?: Env; fetchImpl?: Fetch; guard?: UsageGuard; now?: () => number; access?: AccessLookup; onUsed?: (id: string) => void; jobs?: JobStore; official?: boolean };
+const sharedJobs = new MemoryJobStore();
+export const sharedRouter = new Router();
 
 type Who = { ok: true; key: string; cap: number | null | undefined } | { ok: false; status: string };
 /** Pairing tokens: per-token key, default cap. Google tokens: per-person key, DB-checked approval + optional own cap. */
@@ -87,9 +92,15 @@ export async function handleResearchRun(request: Request, deps: HandlerDeps = {}
       search: { name: config.search.name, search: async (q, o) => { used++; return config.search.search(q, o); } },
       llm: config.llm,
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(110000)]),
-      cacheGet: (q) => guard.cacheGet<SearchHit[]>(q),
+      cacheGet: (q) => { const hit = guard.cacheGet<SearchHit[]>(q); if (hit) sharedRouter.stats.cacheHits++; return hit; },
       cacheSet: (q, h) => guard.cacheSet(q, h),
+      officialSearch: deps.official === false ? undefined : officialSearch,
+      fetchImpl: deps.fetchImpl,
     });
+    if (result.status === "paused") {
+      const job = newJob(w.key, "search", body, result, result.resumeAt ?? Date.now() + 600_000);
+      await (deps.jobs ?? sharedJobs).put(job);
+    }
     return json({ ...result, remainingToday: guard.remainingToday(deps.now?.(), w.key, w.cap) });
   } catch (err) {
     if (err instanceof ResearchError) {
