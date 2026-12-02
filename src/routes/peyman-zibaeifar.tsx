@@ -233,6 +233,15 @@ function PeymanBio() {
               3rd Place in Minimal Category at Cleopatra Ink Life Tattoo Gallery 2021, Alanya, Turkey.
             </p>
           </div>
+          <div className="mt-4 rounded-2xl border border-teal-400/40 bg-gradient-to-br from-teal-50 to-cyan-50 p-6 dark:from-teal-950/40 dark:to-cyan-950/30">
+            <h3 className="text-lg font-bold">شرکت در سومین جشنواره بین‌المللی تاتوی مارماریس ۲۰۲۳</h3>
+            <p className="mt-2 text-sm leading-7 text-muted">
+              مارماریس، ترکیه – ۶ تا ۸ اکتبر ۲۰۲۳. حضور در سومین جشنوارهٔ بین‌المللی تاتوی مارماریس، برگزارشده در هتل گرین نیچر دایموند (Green Nature Diamond Hotel).
+            </p>
+            <p className="mt-1 text-sm leading-7 text-muted" dir="ltr">
+              Marmaris, Turkey – 6–8 October 2023. Participant at the 3rd Marmaris International Tattoo Festival, held at Green Nature Diamond Hotel.
+            </p>
+          </div>
           <ul className="mt-4 space-y-2 text-sm text-fg/80">
             <li>• سابقه اجرا در استودیوهای حرفه‌ای ترکیه</li>
             <li>• حضور در مسابقات بین‌المللی تاتو مارماریس</li>
