@@ -249,6 +249,50 @@ function PeymanBio() {
           </ul>
         </section>
 
+        {/* Event photos */}
+        <section className="mt-10">
+          <h2 className="text-2xl font-bold">تصاویر</h2>
+          <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:items-start">
+            <figure className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+              <img
+                src="/bio/festival-photo.webp"
+                alt="پیمان زیبائی‌فر در جشنواره تاتو"
+                width={447}
+                height={447}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full"
+              />
+              <figcaption className="px-3 py-3">
+                <p className="text-sm leading-7 text-fg/90">پیمان زیبائی‌فر در جشنواره تاتو</p>
+                <p className="mt-1 break-words text-xs leading-6 text-muted" dir="ltr">
+                  Peyman Zibaeifar at a tattoo festival
+                </p>
+              </figcaption>
+            </figure>
+            <figure className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+              <img
+                src="/bio/alanya-2021-stage.webp"
+                alt="پیمان زیبائی‌فر (شماره ۱۴) در جشنواره آلانیا ۲۰۲۱، همراه تندیس مقام سوم"
+                width={1280}
+                height={1552}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full"
+              />
+              <figcaption className="px-3 py-3">
+                <p className="text-sm leading-7 text-fg/90">
+                  پیمان زیبائی‌فر (شماره ۱۴) در جشنواره آلانیا ۲۰۲۱ — همراه تندیس مقام سوم
+                </p>
+                <p className="mt-1 break-words text-xs leading-6 text-muted" dir="ltr">
+                  Peyman Zibaeifar (badge 14) at the 2021 Alanya festival,
+                  with the 3rd-place Life Tattoo Gallery trophy
+                </p>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
         {/* Styles */}
         <section className="mt-10">
           <h2 className="text-2xl font-bold">سبک‌های تخصصی</h2>
