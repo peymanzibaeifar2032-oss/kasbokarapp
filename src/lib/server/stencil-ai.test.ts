@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { appKeyOk, convertWithFallback, corsHeaders, enabledProviders, parseDataUrl, STENCIL_PROMPT } from "./stencil-ai.ts";
+import { appKeyOk, convertWithFallback, corsHeaders, enabledProviders, mergeStencilEnv, parseDataUrl, sealSecret, unsealSecret, unpackStoredRow, STENCIL_PROMPT } from "./stencil-ai.ts";
 
 const PNG_1PX = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const img = parseDataUrl(`data:image/png;base64,${PNG_1PX}`, 10_000)!;
@@ -61,5 +61,38 @@ describe("stencil ai proxy", () => {
 
   it("prompt asks for lines + stipple + white background", () => {
     for (const word of ["contour", "stippling", "white", "solid-black"]) assert.ok(STENCIL_PROMPT.includes(word));
+  });
+});
+
+
+describe("stencil secret store", () => {
+  const secret = "test-better-auth-secret";
+  it("seals and unseals a value and rejects tampering", () => {
+    const packed = sealSecret("hello-token", secret);
+    assert.equal(packed.startsWith("v1:"), true);
+    assert.equal(packed.includes("hello-token"), false);
+    assert.equal(unsealSecret(packed, secret), "hello-token");
+    assert.equal(unsealSecret(packed, "other-secret"), "");
+    assert.equal(unsealSecret(packed.slice(0, -2) + "xx", secret), "");
+  });
+
+  it("lets process env override stored values", () => {
+    const stored = { appKey: "stored-app-key-1", cfAccountId: "a".repeat(32), cfApiToken: "stored-token" };
+    const merged = mergeStencilEnv({ STENCIL_APP_KEY: "env-app-key-123" }, stored);
+    assert.equal(merged.STENCIL_APP_KEY, "env-app-key-123");
+    assert.equal(merged.STENCIL_CF_API_TOKEN, "stored-token");
+    assert.equal(merged.STENCIL_CF_ACCOUNT_ID, "a".repeat(32));
+  });
+
+  it("unpacks an encrypted row without exposing plaintext in the packed fields", () => {
+    const row = {
+      app_key_enc: sealSecret("stored-app-key-1", secret),
+      cf_account_id_enc: sealSecret("b".repeat(32), secret),
+      cf_api_token_enc: sealSecret("cf-token-value", secret),
+    };
+    const got = unpackStoredRow(row, secret);
+    assert.equal(got?.appKey, "stored-app-key-1");
+    assert.equal(got?.cfApiToken, "cf-token-value");
+    assert.equal(JSON.stringify(row).includes("cf-token-value"), false);
   });
 });

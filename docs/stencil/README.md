@@ -9,3 +9,5 @@
 - Limits: 20 conversions / hour / IP, 150 / day total (in memory).
 - No database access, nothing stored. Photos are forwarded to the chosen provider only.
 - The app converts fully offline without this endpoint; AI is an optional second version.
+
+If SSH access to the VPS is unavailable, the studio owner can POST /api/stencil-ai?op=configure (signed-in owner only). Values are encrypted with the server secret and stored in the `stencil_ai_secrets` table. Environment variables still take precedence when set.
