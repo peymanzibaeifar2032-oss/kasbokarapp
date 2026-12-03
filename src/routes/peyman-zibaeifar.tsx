@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Award, Calendar, Download, ExternalLink, Instagram, MessageCircle, Phone, Send, Sparkles } from "lucide-react";
 import { Shell } from "@/components/layout/shell";
@@ -11,12 +12,12 @@ export const Route = createFileRoute("/peyman-zibaeifar")({
       {
         name: "description",
         content:
-          "پیمان زیبائی فر – تاتو آرتیست حرفه‌ای کرمانشاه. بیش از یک دهه تجربه، مقام سوم مسابقات بین‌المللی تاتو آلانیا ۲۰۲۱ (Cleopatra Ink). سازنده اپلیکیشن‌های تقویم نوبت و آموزش تاتو. طراحی رئال، بلک‌اندگری، کاور و مینیمال. رزرو نوبت و مشاوره.",
+          "پیمان زیبائی فر – تاتو آرتیست حرفه‌ای کرمانشاه. بیش از یک دهه تجربه، مقام سوم مسابقات بین‌المللی تاتو آلانیا ۲۰۲۱ (Cleopatra Ink). سازنده اپلیکیشن‌های نقطه‌خط، رادار، تقویم نوبت و آموزش تاتو. طراحی رئال، بلک‌اندگری، کاور و مینیمال. رزرو نوبت و مشاوره.",
       },
       { property: "og:title", content: "پیمان زیبائی فر | تاتو آرتیست کرمانشاه" },
       {
         property: "og:description",
-        content: "تاتو آرتیست کرمانشاه با بیش از یک دهه تجربه. مقام سوم آلانیا ۲۰۲۱. سازنده اپ‌های تخصصی تاتو.",
+        content: "تاتو آرتیست کرمانشاه با بیش از یک دهه تجربه. مقام سوم آلانیا ۲۰۲۱. سازنده اپ‌های نقطه‌خط، رادار و ابزارهای تخصصی تاتو.",
       },
       { property: "og:type", content: "profile" },
       { property: "og:url", content: "https://kasbokarapp.com/peyman-zibaeifar" },
@@ -316,8 +317,93 @@ function PeymanBio() {
         <section className="mt-12">
           <h2 className="flex items-center gap-2 text-2xl font-bold">
             <Calendar className="size-6 text-blue-600" />
-            اپلیکیشن‌های ساخته‌شده برای تاتو
+            اپلیکیشن‌ها
           </h2>
+          <p className="mt-1 text-sm font-medium text-fg/80" dir="ltr">
+            Apps by Peyman Zibaeifar
+          </p>
+          <p className="mt-3 text-sm leading-7 text-fg/90">
+            ابزارهایی که پیمان طراحی و منتشر کرده — هم برای هنرمندان تاتو، هم یک فضای کاری شخصی و آفلاین.
+          </p>
+          <p className="mt-2 text-sm leading-7 text-muted" dir="ltr">
+            Apps designed and published by Peyman — tools for tattoo artists, and a personal offline workspace.
+          </p>
+
+          <div className="mt-6 space-y-6">
+            <FeaturedApp
+              title="نقطه‌خط"
+              titleEn="Noghte-Khat"
+              icon="/bio/apps/noghte-khat-icon.webp"
+              iconAlt="آیکون اپ نقطه‌خط"
+              color="from-violet-600 to-fuchsia-500"
+              descFa="نقطه‌خط عکس را بدون نوشتن پرامپت به اسکیچ استنسیل تاتو تبدیل می‌کند: خط‌های دور واضح و سایه‌های نقطه‌چین، آمادهٔ پرینتر حرارتی. تبدیل به‌صورت آفلاین روی گوشی انجام می‌شود و در صورت تمایل می‌توان هوش مصنوعی اختیاری را هم روشن کرد. خروجی PNG سیاه‌وسفید است؛ عرض را به سانتی‌متر، کیفیت را با DPI یا برگه A4 انتخاب می‌کنی. حالت آینه‌ای برای انتقال روی پوست دارد و پیش‌نمایش هنگام تنظیم خط و سایه جلوی چشم می‌ماند."
+              descEn="Noghte-Khat turns a photo into a tattoo stencil without writing a prompt: clean outlines and stipple shading, ready for a thermal printer. Conversion runs offline on the phone, with optional AI if you choose to connect it. The export is a pure black-and-white PNG — pick a width in centimetres, a DPI, or an A4 sheet. A mirror option helps with skin transfer, and the live preview stays on screen while you adjust lines and shade."
+              chips={[
+                "آفلاین / Offline",
+                "هوش مصنوعی اختیاری / Optional AI",
+                "پرینتر حرارتی / Thermal printer",
+                "پیش‌نمایش زنده / Live preview",
+                "آینه‌ای / Mirror",
+              ]}
+              shots={[
+                { src: "/bio/apps/noghte-khat-home.webp", w: 780, h: 1688, fa: "صفحهٔ آغاز", en: "Home" },
+                { src: "/bio/apps/noghte-khat-editor.webp", w: 780, h: 1688, fa: "پیش‌نمایش زنده و تنظیمات", en: "Live preview and controls" },
+              ]}
+              extra={
+                <figure className="mt-4 overflow-hidden rounded-2xl border border-border bg-white">
+                  <img
+                    src="/bio/apps/noghte-khat-lion.webp"
+                    alt="نمونه تبدیل نقطه‌خط: عکس آزمایشی شیر در کنار استنسیل با خط واضح و سایه نقطه‌چین"
+                    width={1200}
+                    height={446}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-auto w-full"
+                  />
+                  <figcaption className="px-3 py-2">
+                    <p className="text-xs leading-6 text-fg/80">نمونه تبدیل (عکس آزمایشی شیر) — عکس اصلی و استنسیل</p>
+                    <p className="text-xs leading-6 text-muted" dir="ltr">Sample conversion (test photo of a lion) — original and stencil</p>
+                  </figcaption>
+                </figure>
+              }
+              href="https://kasbokarapp.netlify.app/downloads/noghte-khat-latest.apk"
+              versionFa="نسخه ۰.۳.۰ · ۶۰۱ کیلوبایت"
+              versionEn="Version 0.3.0 · 601 KB"
+            />
+
+            <FeaturedApp
+              title="رادار"
+              titleEn="RADAR"
+              icon="/bio/apps/radar-icon.webp"
+              iconAlt="آیکون اپ رادار"
+              color="from-slate-900 to-cyan-700"
+              descFa="رادار یک اپ اندروید شخصی و آفلاین است که پیمان برای سازمان‌دادن کار و ایده‌های روزمره ساخته. به اینترنت وصل نمی‌شود و هیچ داده‌ای به سرور یا این سایت فرستاده نمی‌شود؛ همه چیز روی همان گوشی می‌ماند. محیطش شامل داشبورد روزانه، ثبت سریع (ایده، یادداشت، کار، فرصت، درآمد و هزینه)، پروژه‌ها، رادار فرصت‌ها، حافظهٔ دیجیتال با جست‌وجو و برچسب، بخش مالی، و پشتیبان‌گیری و بازیابی فایل JSON است. ظاهر تیره و رنگی دارد."
+              descEn="RADAR is Peyman's personal, offline-first Android app for organizing everyday work and ideas. It does not connect to the internet, and nothing is sent to a server or to this website — your data stays on the phone. Its workspace includes a daily dashboard, quick capture (ideas, notes, tasks, opportunities, income and expenses), projects, an Opportunity Radar, digital memory with search and tags, personal finances, and JSON backup and restore. The interface is dark and colorful."
+              chips={[
+                "آفلاین / Offline-first",
+                "داشبورد / Dashboard",
+                "ثبت سریع / Quick capture",
+                "پروژه‌ها / Projects",
+                "رادار فرصت‌ها / Opportunity Radar",
+                "حافظه دیجیتال / Digital memory",
+                "مالی / Finances",
+                "پشتیبان و بازیابی / Backup & restore",
+              ]}
+              shots={[
+                { src: "/bio/apps/radar-dashboard.webp", w: 780, h: 1688, fa: "داشبورد", en: "Dashboard" },
+                { src: "/bio/apps/radar-capture.webp", w: 780, h: 1600, fa: "ثبت سریع و مالی", en: "Quick capture and finances" },
+                { src: "/bio/apps/radar-projects.webp", w: 780, h: 1600, fa: "پروژه‌ها", en: "Projects" },
+                { src: "/bio/apps/radar-settings.webp", w: 780, h: 1688, fa: "پشتیبان‌گیری؛ داده روی گوشی می‌ماند", en: "Backup; data stays on the phone" },
+              ]}
+              shotNoteFa="تصویرها از دادهٔ نمونهٔ آزمایشی گرفته شده‌اند، نه از اطلاعات شخصی."
+              shotNoteEn="Screenshots use sample test data, not personal records."
+              href="https://kasbokarapp.netlify.app/downloads/radar-0.1.0.apk"
+              versionFa="نسخه ۰.۱.۰ · ۷۸۲ کیلوبایت"
+              versionEn="Version 0.1.0 · 782 KB"
+            />
+          </div>
+
+          <h3 className="mt-10 text-lg font-bold">اپلیکیشن‌های ساخته‌شده برای تاتو</h3>
           <p className="mt-2 text-sm text-muted">
             ابزارهای تخصصی که پیمان برای هنرمندان و هنرجویان تاتو طراحی و منتشر کرده است.
           </p>
@@ -372,9 +458,112 @@ function PeymanBio() {
           </div>
         </section>
 
-        <p className="mt-10 text-center text-xs text-muted">آخرین به‌روزرسانی: نوامبر ۲۰۲۶</p>
+        <p className="mt-10 text-center text-xs text-muted">آخرین به‌روزرسانی: دسامبر ۲۰۲۶</p>
       </div>
     </Shell>
+  );
+}
+
+type AppShot = { src: string; w: number; h: number; fa: string; en: string };
+
+function FeaturedApp({
+  title,
+  titleEn,
+  icon,
+  iconAlt,
+  color,
+  descFa,
+  descEn,
+  chips,
+  shots,
+  extra,
+  shotNoteFa,
+  shotNoteEn,
+  href,
+  versionFa,
+  versionEn,
+}: {
+  title: string;
+  titleEn: string;
+  icon: string;
+  iconAlt: string;
+  color: string;
+  descFa: string;
+  descEn: string;
+  chips: string[];
+  shots: AppShot[];
+  extra?: ReactNode;
+  shotNoteFa?: string;
+  shotNoteEn?: string;
+  href: string;
+  versionFa: string;
+  versionEn: string;
+}) {
+  return (
+    <article className="overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">
+      <div className={`flex items-center gap-3 bg-gradient-to-r ${color} px-5 py-4 text-white`}>
+        <img src={icon} alt={iconAlt} width={56} height={56} className="size-14 rounded-2xl bg-white/10 shadow-md" />
+        <div>
+          <h3 className="text-xl font-black">{title}</h3>
+          <p className="text-sm text-white/85" dir="ltr">{titleEn}</p>
+        </div>
+      </div>
+      <div className="p-5">
+        <p className="text-sm leading-7 text-fg/90">{descFa}</p>
+        <p className="mt-3 text-sm leading-7 text-muted" dir="ltr">{descEn}</p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {chips.map((chip) => (
+            <li
+              key={chip}
+              className="rounded-full border border-border bg-muted/20 px-3 py-1 text-xs leading-6 text-fg/80"
+            >
+              {chip}
+            </li>
+          ))}
+        </ul>
+        <div className="-mx-5 mt-5 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:thin]">
+          {shots.map((shot) => (
+            <figure key={shot.src} className="w-36 shrink-0 sm:w-44">
+              <img
+                src={shot.src}
+                alt={`${shot.fa} — ${shot.en}`}
+                width={shot.w}
+                height={shot.h}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-full rounded-2xl border border-border bg-black/5 shadow-sm"
+              />
+              <figcaption className="mt-2 px-0.5 text-right">
+                <p className="text-xs leading-5 text-fg/80">{shot.fa}</p>
+                <p className="text-xs leading-5 text-muted" dir="ltr">{shot.en}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        {shotNoteFa ? (
+          <div className="mt-3 space-y-1">
+            <p className="text-xs leading-6 text-muted">{shotNoteFa}</p>
+            <p className="text-xs leading-6 text-muted" dir="ltr">{shotNoteEn}</p>
+          </div>
+        ) : null}
+        {extra}
+        <a
+          href={href}
+          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-fg"
+        >
+          <Download className="size-4" />
+          دانلود اندروید
+        </a>
+        <p className="mt-3 text-sm font-medium text-fg/80">{versionFa}</p>
+        <p className="text-xs text-muted" dir="ltr">{versionEn}</p>
+        <p className="mt-3 text-xs leading-6 text-muted">
+          برای نصب روی اندروید، فایل APK را باز کن. اگر پیام «منبع ناشناس» آمد، در تنظیمات اجازهٔ نصب از این منبع را بده.
+        </p>
+        <p className="text-xs leading-6 text-muted" dir="ltr">
+          To install on Android, open the APK. If you are asked to allow installs from unknown sources, permit this source in Settings.
+        </p>
+      </div>
+    </article>
   );
 }
 
