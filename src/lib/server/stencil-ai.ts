@@ -9,15 +9,67 @@
  */
 import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
-export const STENCIL_PROMPT = [
-  "Redraw this exact photo as a black-and-white tattoo stencil illustration on a pure white background.",
-  "Crisp, confident pure-black contour lines for every major form, edge and clothing fold.",
-  "All shading done ONLY with fine stippling dots: dense dots in shadows, sparse dots in mid-tones, pure white highlights.",
-  "Dark patterns (checks, zigzags, prints) become bold solid-black graphic shapes; hair becomes flowing line strands with solid black in the darkest parts.",
-  "Remove the background completely so the subject stands isolated on clean white.",
-  "Keep the exact pose, proportions, composition, details and identity of the original.",
-  "No grey wash, no gradients, no colour, no text, no signature, no watermark, no frame.",
+export const STENCIL_NEGATIVE_PROMPT = [
+  "color, colour, full-color photograph, grayscale wash, gray gradients, grey tones, soft airbrush shading, blur, out of focus, painterly color,",
+  "solid black blobs, filled black silhouettes, ink floods, smudges, muddy blacks,",
+  "extra limbs, extra fingers, deformed hands, mutated anatomy,",
+  "changed hairstyle, short hair instead of a long braid, haircut, bob cut,",
+  "invented objects, extra weapons, added accessories that are not in the photo,",
+  "text, letters, typography, signature, watermark, logo, frame, border, caption,",
+  "background scenery, landscape, room, floor, sky, ground shadow, backdrop",
 ].join(" ");
+
+/** Built-in English prompt. The app user never types a prompt; this is not a secret. */
+export const STENCIL_PROMPT_FAITHFUL = [
+  "Faithfully redraw the exact subject of the input photograph as a professional tattoo stencil and pen-and-ink illustration.",
+  "Preserve the exact pose, proportions, silhouette, clothing, and every distinctive feature of the original subject.",
+  "Do not invent, omit, or alter anatomy. Keep long hair as a long braid or the same real hairstyle shown in the photo.",
+  "Keep tools, weapons, or props as their real silhouettes (for example, keep a rifle as the same real rifle shape, not a generic or decorated replacement).",
+  "Style: high-detail black-ink tattoo stencil ready for a thermal stencil printer.",
+  "Crisp, confident, continuous pure-black contour lines that trace every major form, edge, facial feature, clothing fold, and object outline.",
+  "All shading must be fine, dense stipple dot shading only: very dense tiny dots in the darkest shadows, medium density in midtones, and pure white in highlights.",
+  "Dots should be small, even, and closely packed in shadow, never a gray wash and never a solid black blob on dark objects.",
+  "Textile patterns (checks, keffiyeh, zigzags, prints) become bold graphic black patterns that follow the real fabric design, not smudged fills.",
+  "Hair is drawn as flowing individual strands and clumps of lines, with dense stipple only in the darkest hair masses, never a short bob unless the photo shows short hair.",
+  "The subject is isolated on a pure white background. No scenery, floor, or backdrop.",
+  "Medium: pure black ink on pure white paper. No gray, no gradients, no color, no text, no signature, no watermark, no frame.",
+].join(" ");
+
+/** Variant B: lightbox-tracing emphasis, still a faithful redraw of the same photo. */
+export const STENCIL_PROMPT_TRACING = [
+  "Trace the input photograph as a line-for-line tattoo stencil. This is a faithful technical redraw, not a stylized reinterpretation.",
+  "Copy the exact outline of the person and every object in the photo.",
+  "The contour of the head, the real length and fall of the hair (including a long braid if present), the real shape of any rifle or tool, the hands, and the clothing must match the photo exactly.",
+  "Draw crisp black contour lines as if inking over a lightbox tracing of the photo.",
+  "Shade only with very fine dense stipple dots (pen-and-ink / newspaper engraving): dense in shadows, sparse in midtones, pure white highlights.",
+  "Turn fabric patterns into bold graphic black-and-white pattern, following the real checks and stripes.",
+  "Pure black ink, pure white background, isolated subject, thermal-printer ready, high detail.",
+  "No reimagining of the face, hair, or props.",
+].join(" ");
+
+/** Variant C: used when a second edge-guide image is also sent (FLUX input_image_1). */
+export const STENCIL_PROMPT_GUIDED = [
+  "Image 0 is the original photograph. Image 1 is a black-and-white edge-and-stipple guide derived from that same photograph.",
+  "Redraw image 0 as a professional tattoo stencil, using image 1 only as a contour and shading guide.",
+  "Preserve the exact pose, proportions, silhouette, long hair or braid if present, and the real shape of any rifle or object from image 0.",
+  "Crisp black contour lines, fine dense stipple shading (dense shadows, sparse midtones, white highlights),",
+  "bold graphic black textile patterns, pure black ink on a pure white background, isolated subject,",
+  "no gray, no color, no text, high detail, thermal printer ready.",
+].join(" ");
+
+export const STENCIL_PROMPT = STENCIL_PROMPT_FAITHFUL;
+
+export const STENCIL_PROMPT_VARIANTS = {
+  faithful: STENCIL_PROMPT_FAITHFUL,
+  tracing: STENCIL_PROMPT_TRACING,
+  guided: STENCIL_PROMPT_GUIDED,
+} as const;
+
+export function promptWithAvoid(prompt: string, negative = STENCIL_NEGATIVE_PROMPT) {
+  return `${prompt}
+
+Avoid the following: ${negative}`;
+}
 
 export type StencilEnv = Record<string, string | undefined>;
 
@@ -157,16 +209,21 @@ function outputSize(aspect: number) {
   return { w: Math.max(256, w), h: Math.max(256, h) };
 }
 
-type CallInput = { image: ParsedImage; small: ParsedImage; aspect: number; prompt: string };
+type CallInput = { image: ParsedImage; small: ParsedImage; aspect: number; prompt: string; guide?: ParsedImage };
 
 async function callProvider(id: ProviderId, input: CallInput, env: StencilEnv, f: Fetcher, signal: AbortSignal): Promise<string> {
   const { w, h } = outputSize(input.aspect);
   if (id === "cloudflare") {
     const form = new FormData();
-    form.append("prompt", input.prompt);
+    form.append("prompt", promptWithAvoid(input.prompt));
     form.append("input_image_0", new Blob([new Uint8Array(input.small.bytes)], { type: input.small.mime }), "photo.jpg");
+    if (input.guide) {
+      form.append("input_image_1", new Blob([new Uint8Array(input.guide.bytes)], { type: input.guide.mime }), "guide.jpg");
+    }
     form.append("width", String(w));
     form.append("height", String(h));
+    const guidance = Number(env.STENCIL_CF_GUIDANCE);
+    form.append("guidance", String(Number.isFinite(guidance) && guidance > 0 ? guidance : 4));
     const res = await f(
       `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.STENCIL_CF_ACCOUNT_ID!.trim())}/ai/run/@cf/black-forest-labs/flux-2-klein-4b`,
       { method: "POST", headers: { Authorization: `Bearer ${env.STENCIL_CF_API_TOKEN!.trim()}` }, body: form, signal },
@@ -177,11 +234,12 @@ async function callProvider(id: ProviderId, input: CallInput, env: StencilEnv, f
   }
   if (id === "pollinations") {
     const form = new FormData();
-    form.append("prompt", input.prompt);
+    form.append("prompt", promptWithAvoid(input.prompt));
     form.append("model", env.STENCIL_POLLINATIONS_MODEL?.trim() || "klein");
     form.append("image", new Blob([new Uint8Array(input.image.bytes)], { type: input.image.mime }), "photo.jpg");
     form.append("size", `${w}x${h}`);
     form.append("response_format", "b64_json");
+    form.append("negative_prompt", STENCIL_NEGATIVE_PROMPT);
     const res = await f("https://gen.pollinations.ai/v1/images/edits", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.STENCIL_POLLINATIONS_KEY!.trim()}` },
@@ -198,7 +256,7 @@ async function callProvider(id: ProviderId, input: CallInput, env: StencilEnv, f
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": env.STENCIL_GEMINI_API_KEY!.trim() },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: input.prompt }, { inline_data: { mime_type: input.image.mime, data: input.image.b64 } }] }],
+        contents: [{ parts: [{ text: promptWithAvoid(input.prompt) }, { inline_data: { mime_type: input.image.mime, data: input.image.b64 } }] }],
         generationConfig: { responseModalities: ["IMAGE"] },
       }),
       signal,
@@ -211,7 +269,7 @@ async function callProvider(id: ProviderId, input: CallInput, env: StencilEnv, f
   if (id === "openai") {
     const form = new FormData();
     form.append("model", env.STENCIL_OPENAI_MODEL?.trim() || "gpt-image-1-mini");
-    form.append("prompt", input.prompt);
+    form.append("prompt", promptWithAvoid(input.prompt));
     form.append("image", new Blob([new Uint8Array(input.image.bytes)], { type: input.image.mime }), "photo.jpg");
     form.append("size", "auto");
     const res = await f("https://api.openai.com/v1/images/edits", {
@@ -230,7 +288,7 @@ async function callProvider(id: ProviderId, input: CallInput, env: StencilEnv, f
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.STENCIL_XAI_API_KEY!.trim()}` },
     body: JSON.stringify({
       model: env.STENCIL_XAI_MODEL?.trim() || "grok-imagine-image",
-      prompt: input.prompt,
+      prompt: promptWithAvoid(input.prompt),
       image: { url: input.image.dataUrl, type: "image_url" },
       response_format: "b64_json",
     }),
@@ -352,4 +410,77 @@ export function unpackStoredRow(
     openaiKey: unsealSecret(row.openai_key_enc, serverSecret) || undefined,
     xaiKey: unsealSecret(row.xai_key_enc, serverSecret) || undefined,
   };
+}
+
+
+export type ConfigFlags = {
+  appKey: boolean;
+  cloudflareAccount: boolean;
+  cloudflareToken: boolean;
+};
+
+export function configFlags(env: StencilEnv, stored: StoredStencilSecrets | null): { stored: ConfigFlags; fromEnv: ConfigFlags } {
+  return {
+    stored: {
+      appKey: Boolean(stored?.appKey?.trim()),
+      cloudflareAccount: Boolean(stored?.cfAccountId?.trim()),
+      cloudflareToken: Boolean(stored?.cfApiToken?.trim()),
+    },
+    fromEnv: {
+      appKey: Boolean(env.STENCIL_APP_KEY?.trim()),
+      cloudflareAccount: Boolean(env.STENCIL_CF_ACCOUNT_ID?.trim()),
+      cloudflareToken: Boolean(env.STENCIL_CF_API_TOKEN?.trim()),
+    },
+  };
+}
+
+export type CloudflareTest = {
+  ok: boolean;
+  reachable: boolean;
+  tokenOk: boolean;
+  accountOk: boolean;
+  ms: number;
+  reason?: string;
+};
+
+/** Tiny reachability + token check. Does not generate an image and never returns secret values. */
+export async function testCloudflare(env: StencilEnv, f: typeof fetch = fetch, timeoutMs = 12_000): Promise<CloudflareTest> {
+  const token = env.STENCIL_CF_API_TOKEN?.trim() ?? "";
+  const account = env.STENCIL_CF_ACCOUNT_ID?.trim() ?? "";
+  if (!token || !account) {
+    return { ok: false, reachable: false, tokenOk: false, accountOk: false, ms: 0, reason: "not-configured" };
+  }
+  const t0 = Date.now();
+  const headers = { Authorization: `Bearer ${token}` };
+  const ms = () => Date.now() - t0;
+  try {
+    const verify = await f("https://api.cloudflare.com/client/v4/user/tokens/verify", {
+      headers,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    void verify.arrayBuffer().catch(() => undefined);
+    if (verify.status === 401 || verify.status === 403) {
+      return { ok: false, reachable: true, tokenOk: false, accountOk: false, ms: ms(), reason: "auth" };
+    }
+    if (!verify.ok) {
+      return { ok: false, reachable: true, tokenOk: false, accountOk: false, ms: ms(), reason: `http-${verify.status}` };
+    }
+    const models = await f(
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/models/search?per_page=1`,
+      { headers, signal: AbortSignal.timeout(timeoutMs) },
+    );
+    void models.arrayBuffer().catch(() => undefined);
+    if (models.status === 401 || models.status === 403) {
+      return { ok: false, reachable: true, tokenOk: true, accountOk: false, ms: ms(), reason: "account-or-permission" };
+    }
+    if (models.status === 404) {
+      return { ok: false, reachable: true, tokenOk: true, accountOk: false, ms: ms(), reason: "account" };
+    }
+    if (!models.ok) {
+      return { ok: false, reachable: true, tokenOk: true, accountOk: false, ms: ms(), reason: `http-${models.status}` };
+    }
+    return { ok: true, reachable: true, tokenOk: true, accountOk: true, ms: ms() };
+  } catch {
+    return { ok: false, reachable: false, tokenOk: false, accountOk: false, ms: ms(), reason: "network" };
+  }
 }
