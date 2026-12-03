@@ -533,7 +533,7 @@ function FeaturedApp({
                 decoding="async"
                 className="h-auto w-full rounded-2xl border border-border bg-black/5 shadow-sm"
               />
-              <figcaption className="mt-2 px-0.5">
+              <figcaption className="mt-2 px-0.5 text-right">
                 <p className="text-xs leading-5 text-fg/80">{shot.fa}</p>
                 <p className="text-xs leading-5 text-muted" dir="ltr">{shot.en}</p>
               </figcaption>
@@ -541,10 +541,10 @@ function FeaturedApp({
           ))}
         </div>
         {shotNoteFa ? (
-          <p className="mt-3 text-xs leading-6 text-muted">
-            {shotNoteFa}{" "}
-            <span dir="ltr">{shotNoteEn}</span>
-          </p>
+          <div className="mt-3 space-y-1">
+            <p className="text-xs leading-6 text-muted">{shotNoteFa}</p>
+            <p className="text-xs leading-6 text-muted" dir="ltr">{shotNoteEn}</p>
+          </div>
         ) : null}
         {extra}
         <a
