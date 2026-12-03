@@ -13,6 +13,8 @@ import {
   parseDataUrl,
   providerEnabled,
   sealSecret,
+  configFlags,
+  testCloudflare,
   type StencilEnv,
 } from "@/lib/server/stencil-ai";
 
@@ -86,6 +88,58 @@ async function convert(request: Request) {
   return json(request, { ok: true, image: result.image, provider: result.providerName, attempts });
 }
 
+
+const TEST_REASON_FA: Record<string, string> = {
+  "not-configured": "هنوز توکن و شناسه حساب ذخیره نشده.",
+  auth: "توکن کلادفلر قبول نشد. یک توکن تازه با دسترسی Workers AI بساز.",
+  account: "شناسه حساب کلادفلر پیدا نشد.",
+  "account-or-permission": "توکن درست است، ولی به این حساب یا Workers AI دسترسی ندارد.",
+  network: "از سرور به کلادفلر وصل نشد. ممکن است از این آی‌پی در دسترس نباشد.",
+};
+
+async function ownerStatus(request: Request) {
+  if (!(await ownerRequest(request))) {
+    return json(request, { ok: false, error: "فقط مدیر استودیو می‌تواند این صفحه را ببیند." }, 401);
+  }
+  const base = process.env;
+  const secret = base.BETTER_AUTH_SECRET?.trim() || "";
+  const stored = secret ? await loadStoredSecrets(secret) : null;
+  const flags = configFlags(base, stored);
+  return json(request, {
+    ok: true,
+    stored: flags.stored,
+    fromEnv: flags.fromEnv,
+    ready: Boolean(
+      (flags.stored.appKey || flags.fromEnv.appKey) &&
+        (flags.stored.cloudflareAccount || flags.fromEnv.cloudflareAccount) &&
+        (flags.stored.cloudflareToken || flags.fromEnv.cloudflareToken),
+    ),
+  });
+}
+
+async function testConnection(request: Request) {
+  if (!(await ownerRequest(request))) {
+    return json(request, { ok: false, error: "فقط مدیر استودیو می‌تواند اتصال را آزمایش کند." }, 401);
+  }
+  if (!allowRate(`stencil-ai-test:${clientKey(request)}`, 8, 60 * 60 * 1000)) {
+    return json(request, { ok: false, error: "چند بار پشت‌سرهم آزمایش شد. کمی بعد دوباره بزن." }, 429);
+  }
+  const env = await liveEnv();
+  const result = await testCloudflare(env);
+  const message =
+    result.ok
+      ? "کلادفلر از همین سرور در دسترس است و توکن کار می‌کند."
+      : TEST_REASON_FA[result.reason ?? ""] || "آزمایش اتصال انجام نشد.";
+  return json(request, {
+    ok: result.ok,
+    reachable: result.reachable,
+    tokenOk: result.tokenOk,
+    accountOk: result.accountOk,
+    ms: result.ms,
+    message,
+  });
+}
+
 async function configure(request: Request) {
   if (!(await ownerRequest(request))) {
     return json(request, { ok: false, error: "فقط مدیر استودیو می‌تواند این تنظیمات را ذخیره کند." }, 401);
@@ -101,34 +155,43 @@ async function configure(request: Request) {
     openaiKey?: unknown;
     xaiKey?: unknown;
   } | null;
-  const appKey = typeof body?.appKey === "string" ? body.appKey.trim() : "";
-  const cfAccountId = typeof body?.cfAccountId === "string" ? body.cfAccountId.trim() : "";
-  const cfApiToken = typeof body?.cfApiToken === "string" ? body.cfApiToken.trim() : "";
+  const existing = await loadStoredSecrets(secret);
+  const take = (v: unknown, prev: string) => (typeof v === "string" && v.trim() ? v.trim() : prev);
+  const appKey = take(body?.appKey, existing?.appKey ?? "");
+  const cfAccountId = take(body?.cfAccountId, existing?.cfAccountId ?? "");
+  const cfApiToken = take(body?.cfApiToken, existing?.cfApiToken ?? "");
   if (appKey.length < 12) return json(request, { ok: false, error: "رمز اپ باید حداقل ۱۲ حرف باشد." }, 400);
   if (!/^[a-fA-F0-9]{32}$/.test(cfAccountId)) return json(request, { ok: false, error: "شناسه حساب کلادفلر درست نیست." }, 400);
   if (cfApiToken.length < 20) return json(request, { ok: false, error: "توکن کلادفلر کامل نیست." }, 400);
-  const opt = (v: unknown) => (typeof v === "string" && v.trim() ? sealSecret(v, secret) : "");
+  const opt = (v: unknown, prev: string) =>
+    typeof v === "string" && v.trim() ? sealSecret(v, secret) : prev ? sealSecret(prev, secret) : "";
   await saveStoredSecrets({
     app_key_enc: sealSecret(appKey, secret),
     cf_account_id_enc: sealSecret(cfAccountId, secret),
     cf_api_token_enc: sealSecret(cfApiToken, secret),
-    pollinations_key_enc: opt(body?.pollinationsKey),
-    gemini_key_enc: opt(body?.geminiKey),
-    openai_key_enc: opt(body?.openaiKey),
-    xai_key_enc: opt(body?.xaiKey),
+    pollinations_key_enc: opt(body?.pollinationsKey, existing?.pollinationsKey ?? ""),
+    gemini_key_enc: opt(body?.geminiKey, existing?.geminiKey ?? ""),
+    openai_key_enc: opt(body?.openaiKey, existing?.openaiKey ?? ""),
+    xai_key_enc: opt(body?.xaiKey, existing?.xaiKey ?? ""),
   });
-  return json(request, { ok: true, stored: { appKey: true, cloudflare: true } });
+  return json(request, { ok: true, stored: { appKey: true, cloudflareAccount: true, cloudflareToken: true } });
 }
 
 export const Route = createFileRoute("/api/stencil-ai")({
   server: {
     handlers: {
       OPTIONS: ({ request }) => new Response(null, { status: 204, headers: corsHeaders(request.headers.get("origin")) }),
-      GET: ({ request }) => status(request),
+      GET: async ({ request }) => {
+        const op = new URL(request.url).searchParams.get("op");
+        if (op === "owner-status") return ownerStatus(request);
+        return status(request);
+      },
       POST: async ({ request }) => {
         try {
           const op = new URL(request.url).searchParams.get("op");
           if (op === "configure") return await configure(request);
+          if (op === "test") return await testConnection(request);
+          if (op === "owner-status") return await ownerStatus(request);
           return await convert(request);
         } catch {
           return json(request, { ok: false, error: "انجام نشد." }, 400);

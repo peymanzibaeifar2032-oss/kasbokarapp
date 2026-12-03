@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { appKeyOk, convertWithFallback, corsHeaders, enabledProviders, mergeStencilEnv, parseDataUrl, sealSecret, unsealSecret, unpackStoredRow, STENCIL_PROMPT } from "./stencil-ai.ts";
+import { appKeyOk, convertWithFallback, corsHeaders, enabledProviders, mergeStencilEnv, parseDataUrl, sealSecret, unsealSecret, unpackStoredRow, STENCIL_PROMPT, STENCIL_NEGATIVE_PROMPT, STENCIL_PROMPT_TRACING, STENCIL_PROMPT_GUIDED, promptWithAvoid, configFlags, testCloudflare } from "./stencil-ai.ts";
 
 const PNG_1PX = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const img = parseDataUrl(`data:image/png;base64,${PNG_1PX}`, 10_000)!;
@@ -59,8 +59,21 @@ describe("stencil ai proxy", () => {
     assert.equal(r.attempts[0]!.reason, "billing");
   });
 
-  it("prompt asks for lines + stipple + white background", () => {
-    for (const word of ["contour", "stippling", "white", "solid-black"]) assert.ok(STENCIL_PROMPT.includes(word));
+  it("built-in prompt is a detailed faithful stencil brief, not just the word sketch", () => {
+    assert.equal(/\bsketch\b/i.test(STENCIL_PROMPT) && STENCIL_PROMPT.trim().toLowerCase() === "sketch", false);
+    assert.ok(STENCIL_PROMPT.length > 400);
+    for (const word of ["Faithfully", "silhouette", "stipple", "thermal", "contour", "braid", "rifle", "white"]) {
+      assert.ok(STENCIL_PROMPT.includes(word), word);
+    }
+    assert.ok(STENCIL_PROMPT_TRACING.includes("lightbox"));
+    assert.ok(STENCIL_PROMPT_GUIDED.includes("Image 0"));
+    for (const word of ["watermark", "solid black blobs", "changed hairstyle", "invented objects", "gray"]) {
+      assert.ok(STENCIL_NEGATIVE_PROMPT.includes(word), word);
+    }
+    const combined = promptWithAvoid(STENCIL_PROMPT);
+    assert.ok(combined.includes("Avoid the following"));
+    assert.ok(combined.includes("watermark"));
+    assert.ok(!combined.includes("sk-"));
   });
 });
 
@@ -94,5 +107,59 @@ describe("stencil secret store", () => {
     assert.equal(got?.appKey, "stored-app-key-1");
     assert.equal(got?.cfApiToken, "cf-token-value");
     assert.equal(JSON.stringify(row).includes("cf-token-value"), false);
+  });
+});
+
+describe("owner config flags and cloudflare test", () => {
+  it("reports only booleans and never copies secret values into the flags object", () => {
+    const stored = { appKey: "stored-app-key-1", cfAccountId: "a".repeat(32), cfApiToken: "cf-token-value" };
+    const flags = configFlags({ STENCIL_APP_KEY: "env-app-key-123" }, stored);
+    assert.deepEqual(flags.stored, { appKey: true, cloudflareAccount: true, cloudflareToken: true });
+    assert.equal(flags.fromEnv.appKey, true);
+    assert.equal(flags.fromEnv.cloudflareToken, false);
+    const dumped = JSON.stringify(flags);
+    assert.equal(dumped.includes("stored-app-key-1"), false);
+    assert.equal(dumped.includes("cf-token-value"), false);
+    assert.equal(dumped.includes("env-app-key-123"), false);
+  });
+
+  it("testCloudflare returns not-configured without calling the network", async () => {
+    let calls = 0;
+    const fake = (async () => { calls += 1; return new Response("{}", { status: 200 }); }) as unknown as typeof fetch;
+    const r = await testCloudflare({}, fake, 1000);
+    assert.equal(r.reason, "not-configured");
+    assert.equal(r.ok, false);
+    assert.equal(calls, 0);
+  });
+
+  it("testCloudflare reports a reachable auth failure without echoing the token", async () => {
+    const urls: string[] = [];
+    const fake = (async (input: RequestInfo | URL) => {
+      urls.push(String(input));
+      return new Response(JSON.stringify({ success: false }), { status: 401 });
+    }) as unknown as typeof fetch;
+    const r = await testCloudflare({ STENCIL_CF_API_TOKEN: "cf-token-value", STENCIL_CF_ACCOUNT_ID: "b".repeat(32) }, fake, 1000);
+    assert.equal(r.reachable, true);
+    assert.equal(r.tokenOk, false);
+    assert.equal(r.reason, "auth");
+    assert.ok(urls[0]?.includes("tokens/verify"));
+    assert.equal(JSON.stringify(r).includes("cf-token-value"), false);
+  });
+
+  it("testCloudflare reports a successful token and account probe", async () => {
+    const fake = (async () => new Response(JSON.stringify({ success: true }), { status: 200 })) as unknown as typeof fetch;
+    const r = await testCloudflare({ STENCIL_CF_API_TOKEN: "cf-token-value", STENCIL_CF_ACCOUNT_ID: "b".repeat(32) }, fake, 1000);
+    assert.equal(r.ok, true);
+    assert.equal(r.reachable, true);
+    assert.equal(r.tokenOk, true);
+    assert.equal(r.accountOk, true);
+  });
+
+  it("testCloudflare treats a network error as unreachable", async () => {
+    const fake = (async () => { throw new Error("connect"); }) as unknown as typeof fetch;
+    const r = await testCloudflare({ STENCIL_CF_API_TOKEN: "cf-token-value", STENCIL_CF_ACCOUNT_ID: "b".repeat(32) }, fake, 1000);
+    assert.equal(r.reachable, false);
+    assert.equal(r.ok, false);
+    assert.equal(r.reason, "network");
   });
 });

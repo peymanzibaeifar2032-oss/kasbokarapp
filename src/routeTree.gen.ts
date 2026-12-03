@@ -61,6 +61,7 @@ import { Route as StudioDesignsRouteImport } from './routes/studio.designs'
 import { Route as StudioGuideRouteImport } from './routes/studio.guide'
 import { Route as StudioLearnRouteImport } from './routes/studio.learn'
 import { Route as StudioLicensesRouteImport } from './routes/studio.licenses'
+import { Route as StudioStencilAiRouteImport } from './routes/studio.stencil-ai'
 import { Route as StudioOpenRouteImport } from './routes/studio.open'
 import { Route as StudioPocketRouteImport } from './routes/studio.pocket'
 import { Route as StudioPocketContactsRouteImport } from './routes/studio.pocket-contacts'
@@ -334,6 +335,11 @@ const StudioLicensesRoute = StudioLicensesRouteImport.update({
   path: '/licenses',
   getParentRoute: () => StudioRoute,
 } as any)
+const StudioStencilAiRoute = StudioStencilAiRouteImport.update({
+  id: '/stencil-ai',
+  path: '/stencil-ai',
+  getParentRoute: () => StudioRoute,
+} as any)
 const StudioOpenRoute = StudioOpenRouteImport.update({
   id: '/open',
   path: '/open',
@@ -448,6 +454,7 @@ export interface FileRoutesByFullPath {
   '/studio/guide': typeof StudioGuideRoute
   '/studio/learn': typeof StudioLearnRoute
   '/studio/licenses': typeof StudioLicensesRoute
+  '/studio/stencil-ai': typeof StudioStencilAiRoute
   '/studio/open': typeof StudioOpenRoute
   '/studio/pocket': typeof StudioPocketRoute
   '/studio/pocket-contacts': typeof StudioPocketContactsRoute
@@ -514,6 +521,7 @@ export interface FileRoutesByTo {
   '/studio/guide': typeof StudioGuideRoute
   '/studio/learn': typeof StudioLearnRoute
   '/studio/licenses': typeof StudioLicensesRoute
+  '/studio/stencil-ai': typeof StudioStencilAiRoute
   '/studio/open': typeof StudioOpenRoute
   '/studio/pocket': typeof StudioPocketRoute
   '/studio/pocket-contacts': typeof StudioPocketContactsRoute
@@ -581,6 +589,7 @@ export interface FileRoutesById {
   '/studio/guide': typeof StudioGuideRoute
   '/studio/learn': typeof StudioLearnRoute
   '/studio/licenses': typeof StudioLicensesRoute
+  '/studio/stencil-ai': typeof StudioStencilAiRoute
   '/studio/open': typeof StudioOpenRoute
   '/studio/pocket': typeof StudioPocketRoute
   '/studio/pocket-contacts': typeof StudioPocketContactsRoute
@@ -649,6 +658,7 @@ export interface FileRouteTypes {
     | '/studio/guide'
     | '/studio/learn'
     | '/studio/licenses'
+    | '/studio/stencil-ai'
     | '/studio/open'
     | '/studio/pocket'
     | '/studio/pocket-contacts'
@@ -715,6 +725,7 @@ export interface FileRouteTypes {
     | '/studio/guide'
     | '/studio/learn'
     | '/studio/licenses'
+    | '/studio/stencil-ai'
     | '/studio/open'
     | '/studio/pocket'
     | '/studio/pocket-contacts'
@@ -781,6 +792,7 @@ export interface FileRouteTypes {
     | '/studio/guide'
     | '/studio/learn'
     | '/studio/licenses'
+    | '/studio/stencil-ai'
     | '/studio/open'
     | '/studio/pocket'
     | '/studio/pocket-contacts'
@@ -1211,6 +1223,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioLicensesRouteImport
       parentRoute: typeof StudioRoute
     }
+    '/studio/stencil-ai': {
+      id: '/studio/stencil-ai'
+      path: '/stencil-ai'
+      fullPath: '/studio/stencil-ai'
+      preLoaderRoute: typeof StudioStencilAiRouteImport
+      parentRoute: typeof StudioRoute
+    }
     '/studio/open': {
       id: '/studio/open'
       path: '/open'
@@ -1320,6 +1339,7 @@ interface StudioRouteChildren {
   StudioGuideRoute: typeof StudioGuideRoute
   StudioLearnRoute: typeof StudioLearnRoute
   StudioLicensesRoute: typeof StudioLicensesRoute
+  StudioStencilAiRoute: typeof StudioStencilAiRoute
   StudioOpenRoute: typeof StudioOpenRoute
   StudioPocketRoute: typeof StudioPocketRoute
   StudioPocketContactsRoute: typeof StudioPocketContactsRoute
@@ -1338,6 +1358,7 @@ const StudioRouteChildren: StudioRouteChildren = {
   StudioGuideRoute: StudioGuideRoute,
   StudioLearnRoute: StudioLearnRoute,
   StudioLicensesRoute: StudioLicensesRoute,
+  StudioStencilAiRoute: StudioStencilAiRoute,
   StudioOpenRoute: StudioOpenRoute,
   StudioPocketRoute: StudioPocketRoute,
   StudioPocketContactsRoute: StudioPocketContactsRoute,
