@@ -38,11 +38,11 @@ import { Route as ApiPocketLicenseRouteImport } from './routes/api/pocket-licens
 import { Route as ApiPocketRequestRouteImport } from './routes/api/pocket-request'
 import { Route as ApiRadarLoginRouteImport } from './routes/api/radar-login'
 import { Route as ApiRadarResearchRouteImport } from './routes/api/radar-research'
-import { Route as ApiRadarResearchSyncRouteImport } from './routes/api/radar-research/sync'
 import { Route as ApiSaveRouteImport } from './routes/api/save'
 import { Route as ApiSearchEngineRouteImport } from './routes/api/search-engine'
 import { Route as ApiSearchTraceRouteImport } from './routes/api/search-trace'
 import { Route as ApiSetAppPasswordRouteImport } from './routes/api/set-app-password'
+import { Route as ApiStencilAiRouteImport } from './routes/api/stencil-ai'
 import { Route as ApiTattooApkRouteImport } from './routes/api/tattoo-apk'
 import { Route as ApiTattooAskRouteImport } from './routes/api/tattoo-ask'
 import { Route as ApiTattooFileRouteImport } from './routes/api/tattoo-file'
@@ -70,6 +70,7 @@ import { Route as StudioTeachRouteImport } from './routes/studio.teach'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiPaymentsCallbackRouteImport } from './routes/api/payments/callback'
 import { Route as ApiPaymentsWebhookRouteImport } from './routes/api/payments/webhook'
+import { Route as ApiRadarResearchSyncRouteImport } from './routes/api/radar-research/sync'
 import { Route as ApiTattooSplatRouteImport } from './routes/api/tattoo/$'
 import { Route as ApiTilesSplatRouteImport } from './routes/api/tiles/$'
 
@@ -218,11 +219,6 @@ const ApiRadarResearchRoute = ApiRadarResearchRouteImport.update({
   path: '/api/radar-research',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiRadarResearchSyncRoute = ApiRadarResearchSyncRouteImport.update({
-  id: '/api/radar-research/sync',
-  path: '/api/radar-research/sync',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiSaveRoute = ApiSaveRouteImport.update({
   id: '/api/save',
   path: '/api/save',
@@ -241,6 +237,11 @@ const ApiSearchTraceRoute = ApiSearchTraceRouteImport.update({
 const ApiSetAppPasswordRoute = ApiSetAppPasswordRouteImport.update({
   id: '/api/set-app-password',
   path: '/api/set-app-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStencilAiRoute = ApiStencilAiRouteImport.update({
+  id: '/api/stencil-ai',
+  path: '/api/stencil-ai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTattooApkRoute = ApiTattooApkRouteImport.update({
@@ -378,6 +379,11 @@ const ApiPaymentsWebhookRoute = ApiPaymentsWebhookRouteImport.update({
   path: '/api/payments/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRadarResearchSyncRoute = ApiRadarResearchSyncRouteImport.update({
+  id: '/sync',
+  path: '/sync',
+  getParentRoute: () => ApiRadarResearchRoute,
+} as any)
 const ApiTattooSplatRoute = ApiTattooSplatRouteImport.update({
   id: '/api/tattoo/$',
   path: '/api/tattoo/$',
@@ -418,12 +424,12 @@ export interface FileRoutesByFullPath {
   '/api/pocket-license': typeof ApiPocketLicenseRoute
   '/api/pocket-request': typeof ApiPocketRequestRoute
   '/api/radar-login': typeof ApiRadarLoginRoute
-  '/api/radar-research': typeof ApiRadarResearchRoute
-  '/api/radar-research/sync': typeof ApiRadarResearchSyncRoute
+  '/api/radar-research': typeof ApiRadarResearchRouteWithChildren
   '/api/save': typeof ApiSaveRoute
   '/api/search-engine': typeof ApiSearchEngineRoute
   '/api/search-trace': typeof ApiSearchTraceRoute
   '/api/set-app-password': typeof ApiSetAppPasswordRoute
+  '/api/stencil-ai': typeof ApiStencilAiRoute
   '/api/tattoo-apk': typeof ApiTattooApkRoute
   '/api/tattoo-ask': typeof ApiTattooAskRoute
   '/api/tattoo-file': typeof ApiTattooFileRoute
@@ -451,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
   '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
+  '/api/radar-research/sync': typeof ApiRadarResearchSyncRoute
   '/api/tattoo/$': typeof ApiTattooSplatRoute
   '/api/tiles/$': typeof ApiTilesSplatRoute
 }
@@ -483,12 +490,12 @@ export interface FileRoutesByTo {
   '/api/pocket-license': typeof ApiPocketLicenseRoute
   '/api/pocket-request': typeof ApiPocketRequestRoute
   '/api/radar-login': typeof ApiRadarLoginRoute
-  '/api/radar-research': typeof ApiRadarResearchRoute
-  '/api/radar-research/sync': typeof ApiRadarResearchSyncRoute
+  '/api/radar-research': typeof ApiRadarResearchRouteWithChildren
   '/api/save': typeof ApiSaveRoute
   '/api/search-engine': typeof ApiSearchEngineRoute
   '/api/search-trace': typeof ApiSearchTraceRoute
   '/api/set-app-password': typeof ApiSetAppPasswordRoute
+  '/api/stencil-ai': typeof ApiStencilAiRoute
   '/api/tattoo-apk': typeof ApiTattooApkRoute
   '/api/tattoo-ask': typeof ApiTattooAskRoute
   '/api/tattoo-file': typeof ApiTattooFileRoute
@@ -516,6 +523,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
   '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
+  '/api/radar-research/sync': typeof ApiRadarResearchSyncRoute
   '/api/tattoo/$': typeof ApiTattooSplatRoute
   '/api/tiles/$': typeof ApiTilesSplatRoute
 }
@@ -549,12 +557,12 @@ export interface FileRoutesById {
   '/api/pocket-license': typeof ApiPocketLicenseRoute
   '/api/pocket-request': typeof ApiPocketRequestRoute
   '/api/radar-login': typeof ApiRadarLoginRoute
-  '/api/radar-research': typeof ApiRadarResearchRoute
-  '/api/radar-research/sync': typeof ApiRadarResearchSyncRoute
+  '/api/radar-research': typeof ApiRadarResearchRouteWithChildren
   '/api/save': typeof ApiSaveRoute
   '/api/search-engine': typeof ApiSearchEngineRoute
   '/api/search-trace': typeof ApiSearchTraceRoute
   '/api/set-app-password': typeof ApiSetAppPasswordRoute
+  '/api/stencil-ai': typeof ApiStencilAiRoute
   '/api/tattoo-apk': typeof ApiTattooApkRoute
   '/api/tattoo-ask': typeof ApiTattooAskRoute
   '/api/tattoo-file': typeof ApiTattooFileRoute
@@ -582,6 +590,7 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
   '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
+  '/api/radar-research/sync': typeof ApiRadarResearchSyncRoute
   '/api/tattoo/$': typeof ApiTattooSplatRoute
   '/api/tiles/$': typeof ApiTilesSplatRoute
 }
@@ -617,11 +626,11 @@ export interface FileRouteTypes {
     | '/api/pocket-request'
     | '/api/radar-login'
     | '/api/radar-research'
-    | '/api/radar-research/sync'
     | '/api/save'
     | '/api/search-engine'
     | '/api/search-trace'
     | '/api/set-app-password'
+    | '/api/stencil-ai'
     | '/api/tattoo-apk'
     | '/api/tattoo-ask'
     | '/api/tattoo-file'
@@ -649,6 +658,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/payments/callback'
     | '/api/payments/webhook'
+    | '/api/radar-research/sync'
     | '/api/tattoo/$'
     | '/api/tiles/$'
   fileRoutesByTo: FileRoutesByTo
@@ -682,11 +692,11 @@ export interface FileRouteTypes {
     | '/api/pocket-request'
     | '/api/radar-login'
     | '/api/radar-research'
-    | '/api/radar-research/sync'
     | '/api/save'
     | '/api/search-engine'
     | '/api/search-trace'
     | '/api/set-app-password'
+    | '/api/stencil-ai'
     | '/api/tattoo-apk'
     | '/api/tattoo-ask'
     | '/api/tattoo-file'
@@ -714,6 +724,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/payments/callback'
     | '/api/payments/webhook'
+    | '/api/radar-research/sync'
     | '/api/tattoo/$'
     | '/api/tiles/$'
   id:
@@ -747,11 +758,11 @@ export interface FileRouteTypes {
     | '/api/pocket-request'
     | '/api/radar-login'
     | '/api/radar-research'
-    | '/api/radar-research/sync'
     | '/api/save'
     | '/api/search-engine'
     | '/api/search-trace'
     | '/api/set-app-password'
+    | '/api/stencil-ai'
     | '/api/tattoo-apk'
     | '/api/tattoo-ask'
     | '/api/tattoo-file'
@@ -779,6 +790,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/payments/callback'
     | '/api/payments/webhook'
+    | '/api/radar-research/sync'
     | '/api/tattoo/$'
     | '/api/tiles/$'
   fileRoutesById: FileRoutesById
@@ -812,12 +824,12 @@ export interface RootRouteChildren {
   ApiPocketLicenseRoute: typeof ApiPocketLicenseRoute
   ApiPocketRequestRoute: typeof ApiPocketRequestRoute
   ApiRadarLoginRoute: typeof ApiRadarLoginRoute
-  ApiRadarResearchRoute: typeof ApiRadarResearchRoute
-  ApiRadarResearchSyncRoute: typeof ApiRadarResearchSyncRoute
+  ApiRadarResearchRoute: typeof ApiRadarResearchRouteWithChildren
   ApiSaveRoute: typeof ApiSaveRoute
   ApiSearchEngineRoute: typeof ApiSearchEngineRoute
   ApiSearchTraceRoute: typeof ApiSearchTraceRoute
   ApiSetAppPasswordRoute: typeof ApiSetAppPasswordRoute
+  ApiStencilAiRoute: typeof ApiStencilAiRoute
   ApiTattooApkRoute: typeof ApiTattooApkRoute
   ApiTattooAskRoute: typeof ApiTattooAskRoute
   ApiTattooFileRoute: typeof ApiTattooFileRoute
@@ -1038,13 +1050,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRadarResearchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/radar-research/sync': {
-      id: '/api/radar-research/sync'
-      path: '/api/radar-research/sync'
-      fullPath: '/api/radar-research/sync'
-      preLoaderRoute: typeof ApiRadarResearchSyncRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/save': {
       id: '/api/save'
       path: '/api/save'
@@ -1071,6 +1076,13 @@ declare module '@tanstack/react-router' {
       path: '/api/set-app-password'
       fullPath: '/api/set-app-password'
       preLoaderRoute: typeof ApiSetAppPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/stencil-ai': {
+      id: '/api/stencil-ai'
+      path: '/api/stencil-ai'
+      fullPath: '/api/stencil-ai'
+      preLoaderRoute: typeof ApiStencilAiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/tattoo-apk': {
@@ -1262,6 +1274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPaymentsWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/radar-research/sync': {
+      id: '/api/radar-research/sync'
+      path: '/sync'
+      fullPath: '/api/radar-research/sync'
+      preLoaderRoute: typeof ApiRadarResearchSyncRouteImport
+      parentRoute: typeof ApiRadarResearchRoute
+    }
     '/api/tattoo/$': {
       id: '/api/tattoo/$'
       path: '/api/tattoo/$'
@@ -1330,6 +1349,17 @@ const StudioRouteChildren: StudioRouteChildren = {
 const StudioRouteWithChildren =
   StudioRoute._addFileChildren(StudioRouteChildren)
 
+interface ApiRadarResearchRouteChildren {
+  ApiRadarResearchSyncRoute: typeof ApiRadarResearchSyncRoute
+}
+
+const ApiRadarResearchRouteChildren: ApiRadarResearchRouteChildren = {
+  ApiRadarResearchSyncRoute: ApiRadarResearchSyncRoute,
+}
+
+const ApiRadarResearchRouteWithChildren =
+  ApiRadarResearchRoute._addFileChildren(ApiRadarResearchRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
@@ -1359,12 +1389,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPocketLicenseRoute: ApiPocketLicenseRoute,
   ApiPocketRequestRoute: ApiPocketRequestRoute,
   ApiRadarLoginRoute: ApiRadarLoginRoute,
-  ApiRadarResearchRoute: ApiRadarResearchRoute,
-  ApiRadarResearchSyncRoute: ApiRadarResearchSyncRoute,
+  ApiRadarResearchRoute: ApiRadarResearchRouteWithChildren,
   ApiSaveRoute: ApiSaveRoute,
   ApiSearchEngineRoute: ApiSearchEngineRoute,
   ApiSearchTraceRoute: ApiSearchTraceRoute,
   ApiSetAppPasswordRoute: ApiSetAppPasswordRoute,
+  ApiStencilAiRoute: ApiStencilAiRoute,
   ApiTattooApkRoute: ApiTattooApkRoute,
   ApiTattooAskRoute: ApiTattooAskRoute,
   ApiTattooFileRoute: ApiTattooFileRoute,
