@@ -7,7 +7,7 @@
  * - The app always has an on-device fallback, so a failure here never blocks the user.
  * - Keys never leave the server and are never logged or echoed back.
  */
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const STENCIL_PROMPT = [
   "Redraw this exact photo as a black-and-white tattoo stencil illustration on a pure white background.",
@@ -263,4 +263,93 @@ export async function convertWithFallback(
     }
   }
   return { ok: false, attempts };
+}
+
+
+
+const STORE_PREFIX = "stencil-ai-v1:";
+
+function sealKey(secret: string) {
+  return createHash("sha256").update(STORE_PREFIX + secret).digest();
+}
+
+/** Encrypt a secret for storage. Returns empty string for empty input. Never logs the plaintext. */
+export function sealSecret(plain: string, serverSecret: string) {
+  const text = plain.trim();
+  if (!text) return "";
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", sealKey(serverSecret), iv);
+  const enc = Buffer.concat([cipher.update(text, "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `v1:${iv.toString("base64")}:${tag.toString("base64")}:${enc.toString("base64")}`;
+}
+
+export function unsealSecret(stored: string | null | undefined, serverSecret: string) {
+  const raw = stored?.trim() ?? "";
+  if (!raw) return "";
+  const parts = raw.split(":");
+  if (parts.length !== 4 || parts[0] !== "v1") return "";
+  try {
+    const iv = Buffer.from(parts[1]!, "base64");
+    const tag = Buffer.from(parts[2]!, "base64");
+    const enc = Buffer.from(parts[3]!, "base64");
+    const decipher = createDecipheriv("aes-256-gcm", sealKey(serverSecret), iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(enc), decipher.final()]).toString("utf8");
+  } catch {
+    return "";
+  }
+}
+
+export type StoredStencilSecrets = {
+  appKey: string;
+  cfAccountId: string;
+  cfApiToken: string;
+  pollinationsKey?: string;
+  geminiKey?: string;
+  openaiKey?: string;
+  xaiKey?: string;
+};
+
+/** Env wins over stored values so a later .env still takes precedence. */
+export function mergeStencilEnv(env: StencilEnv, stored: StoredStencilSecrets | null): StencilEnv {
+  const out: StencilEnv = { ...env };
+  if (!stored) return out;
+  const put = (name: string, value: string) => {
+    if (!env[name]?.trim() && value.trim()) out[name] = value.trim();
+  };
+  put("STENCIL_APP_KEY", stored.appKey);
+  put("STENCIL_CF_ACCOUNT_ID", stored.cfAccountId);
+  put("STENCIL_CF_API_TOKEN", stored.cfApiToken);
+  if (stored.pollinationsKey) put("STENCIL_POLLINATIONS_KEY", stored.pollinationsKey);
+  if (stored.geminiKey) put("STENCIL_GEMINI_API_KEY", stored.geminiKey);
+  if (stored.openaiKey) put("STENCIL_OPENAI_API_KEY", stored.openaiKey);
+  if (stored.xaiKey) put("STENCIL_XAI_API_KEY", stored.xaiKey);
+  return out;
+}
+
+export function unpackStoredRow(
+  row: {
+    app_key_enc?: string;
+    cf_account_id_enc?: string;
+    cf_api_token_enc?: string;
+    pollinations_key_enc?: string;
+    gemini_key_enc?: string;
+    openai_key_enc?: string;
+    xai_key_enc?: string;
+  } | null,
+  serverSecret: string,
+): StoredStencilSecrets | null {
+  if (!row) return null;
+  const appKey = unsealSecret(row.app_key_enc, serverSecret);
+  if (!appKey) return null;
+  return {
+    appKey,
+    cfAccountId: unsealSecret(row.cf_account_id_enc, serverSecret),
+    cfApiToken: unsealSecret(row.cf_api_token_enc, serverSecret),
+    pollinationsKey: unsealSecret(row.pollinations_key_enc, serverSecret) || undefined,
+    geminiKey: unsealSecret(row.gemini_key_enc, serverSecret) || undefined,
+    openaiKey: unsealSecret(row.openai_key_enc, serverSecret) || undefined,
+    xaiKey: unsealSecret(row.xai_key_enc, serverSecret) || undefined,
+  };
 }
