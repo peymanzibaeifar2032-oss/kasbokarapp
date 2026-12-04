@@ -7,6 +7,8 @@ import {
   PROVIDERS,
   appKeyOk,
   convertWithFallback,
+  failureMessageFa,
+  nextQuotaResetIso,
   corsHeaders,
   enabledProviders,
   mergeStencilEnv,
@@ -81,9 +83,16 @@ async function convert(request: Request) {
   const small = parseDataUrl(body?.imageSmall, 400_000);
   const aspect = typeof body?.aspect === "number" ? body.aspect : 1;
   const result = await convertWithFallback({ image, small, aspect }, env);
-  const attempts = result.attempts.map((a) => ({ provider: a.provider, ok: a.ok, reason: a.reason, ms: a.ms }));
+  const attempts = result.attempts.map((a) => ({ provider: a.provider, ok: a.ok, status: a.status, reason: a.reason, code: a.code, detail: a.detail, ms: a.ms }));
   if (!result.ok) {
-    return json(request, { ok: false, error: "همه سرویس‌های هوش مصنوعی الان محدود یا در دسترس نیستند.", attempts }, 502);
+    // Real reason for the owner/app, no secrets: status, provider code and a sanitized message are safe to expose.
+    console.warn("[stencil-ai] all providers failed", JSON.stringify(attempts));
+    const limited = result.attempts.some((a) => a.reason === "limit");
+    return json(
+      request,
+      { ok: false, error: failureMessageFa(result.attempts), reason: result.attempts.find((a) => a.reason)?.reason, ...(limited ? { resetAt: nextQuotaResetIso() } : {}), attempts },
+      502,
+    );
   }
   return json(request, { ok: true, image: result.image, provider: result.providerName, attempts });
 }

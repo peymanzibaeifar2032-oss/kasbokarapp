@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { appKeyOk, convertWithFallback, corsHeaders, enabledProviders, mergeStencilEnv, parseDataUrl, sealSecret, unsealSecret, unpackStoredRow, STENCIL_PROMPT, STENCIL_NEGATIVE_PROMPT, STENCIL_PROMPT_TRACING, STENCIL_PROMPT_GUIDED, promptWithAvoid, configFlags, testCloudflare } from "./stencil-ai.ts";
+import { appKeyOk, convertWithFallback, corsHeaders, enabledProviders, mergeStencilEnv, parseDataUrl, sealSecret, unsealSecret, unpackStoredRow, STENCIL_PROMPT, STENCIL_NEGATIVE_PROMPT, STENCIL_PROMPT_TRACING, STENCIL_PROMPT_GUIDED, promptWithAvoid, configFlags, testCloudflare, reasonFrom, safeDetail, failureMessageFa, nextQuotaResetIso } from "./stencil-ai.ts";
 
 const PNG_1PX = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const img = parseDataUrl(`data:image/png;base64,${PNG_1PX}`, 10_000)!;
@@ -161,5 +161,61 @@ describe("owner config flags and cloudflare test", () => {
     assert.equal(r.reachable, false);
     assert.equal(r.ok, false);
     assert.equal(r.reason, "network");
+  });
+});
+
+describe("stencil ai real failure reasons", () => {
+  const flagged = JSON.stringify({ errors: [{ message: "AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (23b9144d-8296-4db3-a66a-48bff2a30975)", code: 3030 }], success: false });
+  const used = JSON.stringify({ errors: [{ message: "AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers Paid plan", code: 4006 }], success: false });
+
+  it("classifies Cloudflare's content filter (code 3030) as refused, not as a generic http-400", () => {
+    assert.equal(reasonFrom(400, flagged), "refused");
+  });
+  it("classifies the daily neuron allowance (4006) and 429 as limit", () => {
+    assert.equal(reasonFrom(429, "x"), "limit");
+    assert.equal(reasonFrom(400, used), "limit");
+  });
+  it("does not mistake words like 'generate' for a rate limit", () => {
+    assert.equal(reasonFrom(400, "Unable to generate image from this input"), "http-400");
+  });
+  it("auth and billing keep their own reasons", () => {
+    assert.equal(reasonFrom(401, ""), "auth-or-region");
+    assert.equal(reasonFrom(402, "billing required"), "billing");
+  });
+  it("safeDetail strips request ids and never returns more than 160 chars", () => {
+    const d = safeDetail(flagged);
+    assert.ok(!/23b9144d/.test(d));
+    assert.ok(d.includes("flagged"));
+    assert.ok(safeDetail("x".repeat(500)).length <= 160);
+  });
+  it("convertWithFallback surfaces status, code and detail for a flagged image", async () => {
+    const fake = (async () => new Response(flagged, { status: 400 })) as unknown as typeof fetch;
+    const r = await convertWithFallback({ image: img }, { STENCIL_CF_ACCOUNT_ID: "a", STENCIL_CF_API_TOKEN: "tok-secret" }, fake, 5000);
+    assert.equal(r.ok, false);
+    const a = r.attempts[0]!;
+    assert.equal(a.reason, "refused");
+    assert.equal(a.status, 400);
+    assert.equal(a.code, "3030");
+    assert.ok(a.detail?.includes("flagged"));
+    assert.ok(!JSON.stringify(r.attempts).includes("tok-secret"));
+    assert.equal(r.attempts.length, 1); // refusals are not retried
+  });
+  it("retries once after a transient 5xx and then succeeds", async () => {
+    let n = 0;
+    const fake = (async () => {
+      n++;
+      if (n === 1) return new Response("bad gateway", { status: 502 });
+      return Response.json({ result: { image: PNG_1PX } });
+    }) as unknown as typeof fetch;
+    const r = await convertWithFallback({ image: img }, { STENCIL_CF_ACCOUNT_ID: "a", STENCIL_CF_API_TOKEN: "t" }, fake, 5000);
+    assert.equal(r.ok, true);
+    assert.equal(n, 2);
+    assert.deepEqual(r.attempts.map((a) => a.ok), [false, true]);
+  });
+  it("explains each reason in Persian, with the reset time for a limit", () => {
+    assert.ok(failureMessageFa([{ provider: "cloudflare", ok: false, reason: "limit", ms: 1 }]).includes("۳:۳۰"));
+    assert.ok(failureMessageFa([{ provider: "cloudflare", ok: false, reason: "refused", ms: 1 }]).includes("رد کرد"));
+    assert.ok(failureMessageFa([{ provider: "cloudflare", ok: false, reason: "http-400", ms: 1 }]).includes("ناشناخته"));
+    assert.equal(nextQuotaResetIso(new Date("2026-12-04T17:30:00Z")), "2026-12-05T00:00:00.000Z");
   });
 });
