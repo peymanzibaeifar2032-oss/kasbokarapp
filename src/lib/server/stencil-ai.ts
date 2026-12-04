@@ -163,35 +163,75 @@ export function parseDataUrl(value: unknown, maxBytes: number): ParsedImage | nu
   return { mime: m[1]!, bytes, b64: m[2]!, dataUrl: value };
 }
 
-export type Attempt = { provider: ProviderId; ok: boolean; status?: number; reason?: string; ms: number };
+export type Attempt = { provider: ProviderId; ok: boolean; status?: number; reason?: string; code?: string; detail?: string; ms: number };
 export type ConvertResult =
   | { ok: true; image: string; provider: ProviderId; providerName: string; attempts: Attempt[] }
   | { ok: false; attempts: Attempt[] };
 
 type Fetcher = typeof fetch;
 
-function reasonFrom(status: number, text: string) {
+/** Short, secret-free summary of a provider error body (ids and long tokens removed). */
+export function safeDetail(text: string) {
+  let msg = text;
+  try {
+    const j = JSON.parse(text) as { errors?: { message?: string }[]; error?: { message?: string } | string; message?: string };
+    msg = j.errors?.[0]?.message ?? (typeof j.error === "string" ? j.error : j.error?.message) ?? j.message ?? text;
+  } catch {
+    /* plain text body */
+  }
+  return String(msg)
+    .replace(/\(?[0-9a-f]{8}-[0-9a-f-]{20,}\)?/gi, "")
+    .replace(/[A-Za-z0-9_-]{32,}/g, "…")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
+}
+
+/** Cloudflare puts a numeric code in errors[0].code (3030 = output flagged, 4006 = daily neuron allowance used). */
+function providerCode(text: string) {
+  try {
+    const j = JSON.parse(text) as { errors?: { code?: number | string }[] };
+    const c = j.errors?.[0]?.code;
+    return c == null ? "" : String(c);
+  } catch {
+    return "";
+  }
+}
+
+export function reasonFrom(status: number, text: string) {
   const raw = text.toLowerCase();
-  if (status === 429 || raw.includes("rate") || raw.includes("quota") || raw.includes("exhausted")) return "limit";
+  const code = providerCode(text);
+  if (
+    status === 429 ||
+    code === "4006" ||
+    /daily free allocation|neurons|too many requests|rate[ -]?limit|\bquota\b|exhausted/.test(raw)
+  ) {
+    return "limit";
+  }
   if (status === 401 || status === 403) return "auth-or-region";
-  if (raw.includes("billing") || raw.includes("credit") || raw.includes("balance") || status === 402) return "billing";
-  if (raw.includes("safety") || raw.includes("moderat") || raw.includes("policy")) return "refused";
+  if (/billing|credit|balance/.test(raw) || status === 402) return "billing";
+  if (code === "3030" || /flagged|safety|moderat|policy|nsfw/.test(raw)) return "refused";
   return `http-${status}`;
 }
 
 class ProviderError extends Error {
   status: number;
   reason: string;
-  constructor(status: number, reason: string) {
+  code: string;
+  detail: string;
+  constructor(status: number, reason: string, code = "", detail = "") {
     super(reason);
     this.status = status;
     this.reason = reason;
+    this.code = code;
+    this.detail = detail;
   }
 }
 
 async function readError(res: Response): Promise<never> {
   const text = await res.text().catch(() => "");
-  throw new ProviderError(res.status, reasonFrom(res.status, text.slice(0, 400)));
+  const body = text.slice(0, 1200);
+  throw new ProviderError(res.status, reasonFrom(res.status, body), providerCode(body), safeDetail(body));
 }
 
 function pngOrJpegDataUrl(b64: string) {
@@ -309,15 +349,21 @@ export async function convertWithFallback(
   const attempts: Attempt[] = [];
   const call: CallInput = { image: input.image, small: input.small ?? input.image, aspect: input.aspect ?? 1, prompt: STENCIL_PROMPT };
   for (const p of enabledProviders(env)) {
-    const t0 = Date.now();
-    try {
-      const image = await callProvider(p.id, call, env, f, AbortSignal.timeout(timeoutMs));
-      if (!image) throw new ProviderError(502, "empty");
-      attempts.push({ provider: p.id, ok: true, ms: Date.now() - t0 });
-      return { ok: true, image, provider: p.id, providerName: p.name, attempts };
-    } catch (err) {
-      const e = err instanceof ProviderError ? err : new ProviderError(504, err instanceof Error && err.name === "TimeoutError" ? "timeout" : "network");
-      attempts.push({ provider: p.id, ok: false, status: e.status, reason: e.reason, ms: Date.now() - t0 });
+    for (let tryNo = 0; tryNo < 2; tryNo++) {
+      const t0 = Date.now();
+      try {
+        const image = await callProvider(p.id, call, env, f, AbortSignal.timeout(timeoutMs));
+        if (!image) throw new ProviderError(502, "empty");
+        attempts.push({ provider: p.id, ok: true, ms: Date.now() - t0 });
+        return { ok: true, image, provider: p.id, providerName: p.name, attempts };
+      } catch (err) {
+        const e = err instanceof ProviderError ? err : new ProviderError(504, err instanceof Error && err.name === "TimeoutError" ? "timeout" : "network");
+        attempts.push({ provider: p.id, ok: false, status: e.status, reason: e.reason, code: e.code || undefined, detail: e.detail || undefined, ms: Date.now() - t0 });
+        // A short network blip or a 5xx from the provider is worth one quick retry; limits, refusals and timeouts are not.
+        const transient = e.reason === "network" || e.reason === "empty" || (e.status >= 500 && e.status !== 504);
+        if (!transient || tryNo === 1) break;
+        await new Promise((r) => setTimeout(r, 1200));
+      }
     }
   }
   return { ok: false, attempts };
@@ -483,4 +529,31 @@ export async function testCloudflare(env: StencilEnv, f: typeof fetch = fetch, t
   } catch {
     return { ok: false, reachable: false, tokenOk: false, accountOk: false, ms: ms(), reason: "network" };
   }
+}
+
+
+/** Plain Persian explanation of why every provider failed, from the real per-provider reasons. */
+export function failureMessageFa(attempts: Attempt[]) {
+  const reasons = attempts.map((a) => a.reason || "");
+  if (reasons.includes("limit")) {
+    return "سهمیه رایگان هوش مصنوعی برای امروز تمام شده. حدود ساعت ۳:۳۰ بامداد به وقت تهران دوباره پر می‌شود. نسخه آفلاین را داری.";
+  }
+  if (reasons.includes("refused")) {
+    return "سرویس هوش مصنوعی این عکس را رد کرد (فیلتر محتوای خودِ کلادفلر). عکس دیگری امتحان کن یا از نسخه آفلاین استفاده کن.";
+  }
+  if (reasons.includes("auth-or-region")) {
+    return "کلادفلر توکن یا دسترسی سرور را قبول نکرد. مدیر باید توکن را در صفحه استودیو دوباره ثبت کند.";
+  }
+  if (reasons.includes("billing")) {
+    return "سرویس هوش مصنوعی به پرداخت یا اعتبار نیاز دارد.";
+  }
+  if (reasons.includes("timeout") || reasons.includes("network")) {
+    return "وصل شدن به سرویس هوش مصنوعی طول کشید یا قطع شد. چند لحظه بعد دوباره امتحان کن.";
+  }
+  return "سرویس هوش مصنوعی خطای ناشناخته داد. دوباره امتحان کن.";
+}
+
+/** Next 00:00 UTC (when Cloudflare's free neurons refill), as an ISO string. */
+export function nextQuotaResetIso(now = new Date()) {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
 }
