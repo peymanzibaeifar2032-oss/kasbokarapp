@@ -31,35 +31,34 @@ export function prepPrompt(input: {
   }
   if (input.task === "extract") {
     return [
-      "Extract only the tattoo artwork from the reference photograph.",
-      "Remove the arm, skin, body, clothing, background, camera light, and photo grain.",
-      "Redraw that tattoo as a finished, highly detailed black-and-grey design sheet a professional tattooer can stencil today.",
-      "Every form is fully drawn and sharp: trees, mountains, animals, water, rocks, faces, ornaments, or whatever is actually in the tattoo.",
-      "Not a rough doodle, not a blurry photo, not a few thick outlines, not empty space.",
-      "Depth is fine stipple and controlled grey. No muddy airbrush fog.",
-      "Centered, with a clean white margin. Keep the tattoo's own proportions.",
+      "Extract only the tattoo artwork from the reference photograph and redraw it as a clean, finished black-and-grey design sheet.",
+      "Remove the arm, skin, body, clothing, background, camera light, and photo grain completely.",
+      "The result must be a sharp, professional tattoo design on pure white, ready to stencil.",
+      "Every form is fully drawn and sharp. Use clean lines and controlled stipple or fine hatching for depth. No muddy areas, no airbrush fog, no leftover photo texture.",
+      "Keep the exact proportions and composition of the original tattoo. Do not invent a different scene.",
+      "Centered, with a clean white margin.",
       PAPER,
-      idea ? `Subject note, only if it matches the photo: ${idea}.` : "Stay faithful to the tattoo in the photo. Do not invent a different scene.",
+      idea ? `Subject note, only if it matches the photo: ${idea}.` : "Stay faithful to the tattoo in the photo.",
       versionLine(input.variation),
     ].join(" ");
   }
   if (input.task === "stencil") {
     const kind =
       input.stencilMode === "outline"
-        ? "STENCIL TYPE outline: clean closed contour lines only. No fill, no dots, no hatching, no grey. Line weight is even and thick enough to tattoo."
+        ? "STENCIL TYPE outline: clean closed contour lines only. No fill, no dots, no hatching, no grey. Line weight is even and thick enough to tattoo. Pure black lines on pure white."
         : input.stencilMode === "hatching"
-          ? "STENCIL TYPE hatching: crisp contour lines plus fine parallel and cross-hatch lines in every shadow. No grey wash, no smooth gradient, no stipple."
-          : "STENCIL TYPE shading: crisp contour lines plus dense stipple dots in every shadow. Dots are tight in dark areas and sparse in light areas. No grey wash and no smooth gradient.";
+          ? "STENCIL TYPE hatching: crisp contour lines plus fine parallel and cross-hatch lines in every shadow. No grey wash, no smooth gradient, no stipple. Pure black on pure white."
+          : "STENCIL TYPE shading: crisp contour lines plus dense stipple dots in every shadow. Dots are tight in dark areas and sparse in light areas. No grey wash and no smooth gradient. Pure black on pure white.";
     return [
-      "Convert the reference into a precise thermal-transfer tattoo stencil for a stencil printer.",
-      "Black ink only on pure white. The paper must stay pure white.",
+      "Convert the reference photograph into a clean, professional thermal-transfer tattoo stencil.",
+      "Black ink only on pure white paper. No color, no grey wash, no photo texture, no skin, no background objects.",
       kind,
-      "Detail of a complex professional stencil: every needle of a pine, rock edge, hair, or ornament is a clean printer line.",
-      "Not a photograph, not a crude edge filter, not a sparse sketch.",
-      "No skin, no arm, no body, no extra color, no watermark, no letters, no drop shadow.",
-      "Leave a small white margin and keep the artwork's proportions.",
+      "The result must look like a high-quality printable stencil: sharp, clean lines, fully closed contours, no muddy areas, no leftover photo grain.",
+      "Preserve the exact subject, pose, and proportions from the reference. Do not invent new elements or change the composition.",
+      "Remove the arm, skin, clothing, and any background completely. The subject should float cleanly on white.",
+      "Leave a small white margin around the design.",
       PAPER,
-      idea ? `Subject note: ${idea}.` : "Stay faithful to the artwork in the reference.",
+      idea ? `Subject note: ${idea}.` : "Stay completely faithful to the artwork in the reference photo.",
       versionLine(input.variation),
     ].join(" ");
   }

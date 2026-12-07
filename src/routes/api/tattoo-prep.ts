@@ -245,7 +245,7 @@ async function generate(request: Request, body: unknown) {
   if (task !== "design" && !image) return json({ error: "اول عکس را بگذار." }, 400);
   if (task === "design" && !image && idea.trim().length < 2) return json({ error: "ایده را کمی بیشتر بنویس." }, 400);
   const apiKey = process.env.XAI_API_KEY?.trim();
-  if (!apiKey) return json({ error: "ساخت تصویر الان در دسترس نیست." }, 503);
+  if (!apiKey) return json({ error: "کلید هوش مصنوعی (XAI_API_KEY) روی سرور تنظیم نشده است. ساخت تصویر با AI فعلاً غیرفعال است." }, 503);
   const stencilMode: StencilKind = data.stencilMode || "shading";
   const prompt =
     task === "design"
