@@ -3668,6 +3668,20 @@ function MonthJobCard({
             <span className="mx-2 text-muted">·</span>
             <span className={balance.settled ? "text-muted" : "font-bold text-[#eb5757]"}>{balance.settled ? "تسویه" : `مانده ${formatTattooToman(balance.remaining)}`}</span>
           </p>
+          <div className="mt-2 flex items-center gap-2">
+            <span className="text-sm text-muted">قیمت کل:</span>
+            <Input
+              value={formatGroupedDigits(price)}
+              onChange={(e) => setPrice(digitsOnly(e.target.value))}
+              inputMode="numeric"
+              dir="ltr"
+              className="h-8 w-32 text-left text-sm"
+              placeholder="تومان"
+            />
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => void save()}>
+              ذخیره قیمت
+            </Button>
+          </div>
           {job.hasConsentImage ? <p className="mt-2 text-xs font-semibold text-accent">رضایت‌نامه ذخیره شده</p> : null}
         </div>
       </div>
