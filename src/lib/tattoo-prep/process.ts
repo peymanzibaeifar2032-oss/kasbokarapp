@@ -309,6 +309,11 @@ export async function makeStencil(
   return renderSketch(src, mode, variation, false, mirror, threshold, thickness);
 }
 
+export async function cleanSketch(src: string, strength = 1) {
+  const cleaned = await renderSketch(src, "outline", 0, false, false, 38 - strength * 4, 1 + strength);
+  return cleaned;
+}
+
 export async function recolorStencil(src: string, ink: InkColor, mirror: boolean) {
   const { canvas, ctx } = await paint(src, 1400);
   const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);

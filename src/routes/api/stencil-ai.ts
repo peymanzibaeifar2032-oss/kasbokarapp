@@ -57,10 +57,21 @@ async function ownerRequest(request: Request) {
 async function status(request: Request) {
   const gated = await gate(request);
   if (gated instanceof Response) return gated;
+  const enabled = enabledProviders(gated);
+  const reason = enabled.length === 0
+    ? "هیچ سرویس هوش مصنوعی روی سرور فعال نیست. کلید سرویس را در تنظیمات سرور بگذار."
+    : null;
   return json(request, {
     ok: true,
-    configured: enabledProviders(gated).length > 0,
-    providers: PROVIDERS.map((p) => ({ id: p.id, name: p.name, enabled: providerEnabled(p, gated) })),
+    configured: enabled.length > 0,
+    reason,
+    dailyLimit: 150,
+    hourlyLimit: 20,
+    providers: PROVIDERS.map((p) => ({
+      id: p.id,
+      name: p.name,
+      enabled: providerEnabled(p, gated),
+    })),
   });
 }
 

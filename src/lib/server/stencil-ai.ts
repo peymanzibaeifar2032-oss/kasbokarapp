@@ -535,22 +535,23 @@ export async function testCloudflare(env: StencilEnv, f: typeof fetch = fetch, t
 /** Plain Persian explanation of why every provider failed, from the real per-provider reasons. */
 export function failureMessageFa(attempts: Attempt[]) {
   const reasons = attempts.map((a) => a.reason || "");
+  const tried = attempts.map((a) => a.provider).filter(Boolean).join("، ");
   if (reasons.includes("limit")) {
     return "سهمیه رایگان هوش مصنوعی برای امروز تمام شده. حدود ساعت ۳:۳۰ بامداد به وقت تهران دوباره پر می‌شود. نسخه آفلاین را داری.";
   }
   if (reasons.includes("refused")) {
-    return "سرویس هوش مصنوعی این عکس را رد کرد (فیلتر محتوای خودِ کلادفلر). عکس دیگری امتحان کن یا از نسخه آفلاین استفاده کن.";
+    return "سرویس هوش مصنوعی این عکس را رد کرد. عکس دیگری امتحان کن یا از نسخه آفلاین استفاده کن.";
   }
   if (reasons.includes("auth-or-region")) {
-    return "کلادفلر توکن یا دسترسی سرور را قبول نکرد. مدیر باید توکن را در صفحه استودیو دوباره ثبت کند.";
+    return "توکن یا دسترسی سرور قبول نشد. کلید را در تنظیمات سرور بررسی کن.";
   }
   if (reasons.includes("billing")) {
     return "سرویس هوش مصنوعی به پرداخت یا اعتبار نیاز دارد.";
   }
   if (reasons.includes("timeout") || reasons.includes("network")) {
-    return "وصل شدن به سرویس هوش مصنوعی طول کشید یا قطع شد. چند لحظه بعد دوباره امتحان کن.";
+    return `وصل شدن به سرویس طول کشید یا قطع شد. سرویس‌های امتحان‌شده: ${tried || "نامشخص"}. چند لحظه بعد دوباره امتحان کن.`;
   }
-  return "سرویس هوش مصنوعی خطای ناشناخته داد. دوباره امتحان کن.";
+  return `سرویس هوش مصنوعی خطا داد. سرویس‌های امتحان‌شده: ${tried || "هیچ"}. دوباره امتحان کن یا از فیلتر آفلاین استفاده کن.`;
 }
 
 /** Next 00:00 UTC (when Cloudflare's free neurons refill), as an ISO string. */
