@@ -88,12 +88,13 @@ async function convert(request: Request) {
   if (enabledProviders(env).length === 0) {
     return json(request, { ok: false, configured: false, error: "هیچ سرویس هوش مصنوعی روی سرور فعال نیست." }, 503);
   }
-  const body = (await request.json().catch(() => null)) as { image?: unknown; imageSmall?: unknown; aspect?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { image?: unknown; imageSmall?: unknown; aspect?: unknown; model?: unknown } | null;
   const image = parseDataUrl(body?.image, 1_600_000);
   if (!image) return json(request, { ok: false, error: "عکس معتبر نیست." }, 400);
   const small = parseDataUrl(body?.imageSmall, 400_000);
   const aspect = typeof body?.aspect === "number" ? body.aspect : 1;
-  const result = await convertWithFallback({ image, small, aspect }, env);
+  const model = typeof body?.model === "string" ? body.model : undefined;
+  const result = await convertWithFallback({ image, small, aspect, model }, env);
   const attempts = result.attempts.map((a) => ({ provider: a.provider, ok: a.ok, status: a.status, reason: a.reason, code: a.code, detail: a.detail, ms: a.ms }));
   if (!result.ok) {
     // Real reason for the owner/app, no secrets: status, provider code and a sanitized message are safe to expose.

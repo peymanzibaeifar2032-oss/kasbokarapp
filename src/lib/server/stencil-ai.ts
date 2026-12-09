@@ -249,13 +249,16 @@ function outputSize(aspect: number) {
   return { w: Math.max(256, w), h: Math.max(256, h) };
 }
 
-type CallInput = { image: ParsedImage; small: ParsedImage; aspect: number; prompt: string; guide?: ParsedImage };
+type CallInput = { image: ParsedImage; small: ParsedImage; aspect: number; prompt: string; guide?: ParsedImage; cfModel?: string };
+
+/** Cloudflare FLUX models the app may pick; anything else falls back to the server default. */
+export const CF_MODELS: Record<string, string> = { dev: "flux-2-dev", klein: "flux-2-klein-4b" };
 
 async function callProvider(id: ProviderId, input: CallInput, env: StencilEnv, f: Fetcher, signal: AbortSignal): Promise<string> {
   const { w, h } = outputSize(input.aspect);
   if (id === "cloudflare") {
     // FLUX.2 dev first (sharper, more faithful); FLUX.2 klein as a same-account fallback.
-    const primary = env.STENCIL_CF_MODEL?.trim() || "flux-2-dev";
+    const primary = input.cfModel || env.STENCIL_CF_MODEL?.trim() || "flux-2-dev";
     const models = primary === "flux-2-klein-4b" ? [primary] : [primary, "flux-2-klein-4b"];
     let lastErr: unknown;
     for (const model of models) {
@@ -355,13 +358,13 @@ async function callProvider(id: ProviderId, input: CallInput, env: StencilEnv, f
 
 /** Try every configured provider in order until one returns an image. */
 export async function convertWithFallback(
-  input: { image: ParsedImage; small?: ParsedImage | null; aspect?: number },
+  input: { image: ParsedImage; small?: ParsedImage | null; aspect?: number; model?: string },
   env: StencilEnv,
   f: Fetcher = fetch,
   timeoutMs = 75_000,
 ): Promise<ConvertResult> {
   const attempts: Attempt[] = [];
-  const call: CallInput = { image: input.image, small: input.small ?? input.image, aspect: input.aspect ?? 1, prompt: STENCIL_PROMPT };
+  const call: CallInput = { image: input.image, small: input.small ?? input.image, aspect: input.aspect ?? 1, prompt: STENCIL_PROMPT, cfModel: input.model ? CF_MODELS[input.model] : undefined };
   for (const p of enabledProviders(env)) {
     for (let tryNo = 0; tryNo < 2; tryNo++) {
       const t0 = Date.now();
