@@ -252,7 +252,7 @@ function outputSize(aspect: number) {
 type CallInput = { image: ParsedImage; small: ParsedImage; aspect: number; prompt: string; guide?: ParsedImage; cfModel?: string };
 
 /** Cloudflare FLUX models the app may pick; anything else falls back to the server default. */
-export const CF_MODELS: Record<string, string> = { dev: "flux-2-dev", klein: "flux-2-klein-4b" };
+export const CF_MODELS: Record<string, string> = { dev: "flux-2-dev", klein9: "flux-2-klein-9b", klein: "flux-2-klein-4b" };
 
 async function callProvider(id: ProviderId, input: CallInput, env: StencilEnv, f: Fetcher, signal: AbortSignal): Promise<string> {
   const { w, h } = outputSize(input.aspect);
