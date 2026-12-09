@@ -15,24 +15,22 @@ export const STENCIL_NEGATIVE_PROMPT = [
   "extra limbs, extra fingers, deformed hands, mutated anatomy,",
   "changed hairstyle, short hair instead of a long braid, haircut, bob cut,",
   "invented objects, extra weapons, added accessories that are not in the photo,",
-  "text, letters, typography, signature, watermark, logo, frame, border, caption,",
-  "background scenery, landscape, room, floor, sky, ground shadow, backdrop",
+  "text, letters, typography, signature, watermark, logo, frame, border, caption",
 ].join(" ");
 
 /** Built-in English prompt. The app user never types a prompt; this is not a secret. */
 export const STENCIL_PROMPT_FAITHFUL = [
-  "Faithfully redraw the exact subject of the input photograph as a professional tattoo stencil and pen-and-ink illustration.",
-  "Preserve the exact pose, proportions, silhouette, clothing, and every distinctive feature of the original subject.",
-  "Do not invent, omit, or alter anatomy. Keep long hair as a long braid or the same real hairstyle shown in the photo.",
-  "Keep tools, weapons, or props as their real silhouettes (for example, keep a rifle as the same real rifle shape, not a generic or decorated replacement).",
-  "Style: high-detail black-ink tattoo stencil ready for a thermal stencil printer.",
-  "Crisp, confident, continuous pure-black contour lines that trace every major form, edge, facial feature, clothing fold, and object outline.",
-  "All shading must be fine, dense stipple dot shading only: very dense tiny dots in the darkest shadows, medium density in midtones, and pure white in highlights.",
-  "Dots should be small, even, and closely packed in shadow, never a gray wash and never a solid black blob on dark objects.",
-  "Textile patterns (checks, keffiyeh, zigzags, prints) become bold graphic black patterns that follow the real fabric design, not smudged fills.",
-  "Hair is drawn as flowing individual strands and clumps of lines, with dense stipple only in the darkest hair masses, never a short bob unless the photo shows short hair.",
-  "The subject is isolated on a pure white background. No scenery, floor, or backdrop.",
-  "Medium: pure black ink on pure white paper. No gray, no gradients, no color, no text, no signature, no watermark, no frame.",
+  "Redraw this photo as a refined, high-clarity pen-and-pencil line art illustration, like a premium tattoo stencil and fine engraving.",
+  "Stay faithful to the photo: the same subject, likeness, pose, head angle, proportions, composition and framing.",
+  "Use thin, clean, uniform contour lines of equal weight around every form.",
+  "Do all shading only with fine parallel hatching and light cross-hatching strokes that follow the form and curvature of the subject; never use smudges, soft gradients or gray wash.",
+  "Draw hair as many flowing fine individual strands that follow its direction.",
+  "Draw detailed eyes with small white highlights and individual eyelashes; draw the nose, lips and wrinkles with fine lines.",
+  "Dark areas (dark hair, the inside of the mouth, deep shadows) are drawn as denser but still airy fine hatching with white paper showing between the strokes, never solid black fills and never large dark masses.",
+  "Keep the drawing mostly white and open, crisp and clean, with no noise.",
+  "Redraw the photo's own background, the whole of it, as light, sparse line art in the same places: simple clear outlines of the background shapes and a few fine hatching strokes, much lighter than the subject.",
+  "Do not add objects that are not in the photo.",
+  "Pure black lines on pure white paper only: no color, no gray, no solid black fills, no stipple clumps, no text, no watermark, ready to print as a tattoo stencil.",
 ].join(" ");
 
 /** Variant B: lightbox-tracing emphasis, still a faithful redraw of the same photo. */

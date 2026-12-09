@@ -59,10 +59,10 @@ describe("stencil ai proxy", () => {
     assert.equal(r.attempts[0]!.reason, "billing");
   });
 
-  it("built-in prompt is a detailed faithful stencil brief, not just the word sketch", () => {
+  it("built-in prompt is a detailed faithful hatching stencil brief, not just the word sketch", () => {
     assert.equal(/\bsketch\b/i.test(STENCIL_PROMPT) && STENCIL_PROMPT.trim().toLowerCase() === "sketch", false);
     assert.ok(STENCIL_PROMPT.length > 400);
-    for (const word of ["Faithfully", "silhouette", "stipple", "thermal", "contour", "braid", "rifle", "white"]) {
+    for (const word of ["faithful", "contour", "hatching", "strands", "eyelashes", "solid black", "photo's own background", "white", "tattoo stencil"]) {
       assert.ok(STENCIL_PROMPT.includes(word), word);
     }
     assert.ok(STENCIL_PROMPT_TRACING.includes("lightbox"));
