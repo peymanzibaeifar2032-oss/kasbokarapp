@@ -254,23 +254,37 @@ type CallInput = { image: ParsedImage; small: ParsedImage; aspect: number; promp
 async function callProvider(id: ProviderId, input: CallInput, env: StencilEnv, f: Fetcher, signal: AbortSignal): Promise<string> {
   const { w, h } = outputSize(input.aspect);
   if (id === "cloudflare") {
-    const form = new FormData();
-    form.append("prompt", promptWithAvoid(input.prompt));
-    form.append("input_image_0", new Blob([new Uint8Array(input.small.bytes)], { type: input.small.mime }), "photo.jpg");
-    if (input.guide) {
-      form.append("input_image_1", new Blob([new Uint8Array(input.guide.bytes)], { type: input.guide.mime }), "guide.jpg");
+    // FLUX.2 dev first (sharper, more faithful); FLUX.2 klein as a same-account fallback.
+    const primary = env.STENCIL_CF_MODEL?.trim() || "flux-2-dev";
+    const models = primary === "flux-2-klein-4b" ? [primary] : [primary, "flux-2-klein-4b"];
+    let lastErr: unknown;
+    for (const model of models) {
+      const form = new FormData();
+      form.append("prompt", promptWithAvoid(input.prompt));
+      form.append("input_image_0", new Blob([new Uint8Array(input.small.bytes)], { type: input.small.mime }), "photo.jpg");
+      if (input.guide) {
+        form.append("input_image_1", new Blob([new Uint8Array(input.guide.bytes)], { type: input.guide.mime }), "guide.jpg");
+      }
+      form.append("width", String(w));
+      form.append("height", String(h));
+      const guidance = Number(env.STENCIL_CF_GUIDANCE);
+      form.append("guidance", String(Number.isFinite(guidance) && guidance > 0 ? guidance : 4));
+      try {
+        const res = await f(
+          `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.STENCIL_CF_ACCOUNT_ID!.trim())}/ai/run/@cf/black-forest-labs/${model}`,
+          { method: "POST", headers: { Authorization: `Bearer ${env.STENCIL_CF_API_TOKEN!.trim()}` }, body: form, signal },
+        );
+        if (!res.ok) await readError(res);
+        const j = (await res.json()) as { result?: { image?: string } };
+        return pngOrJpegDataUrl(j.result?.image ?? "");
+      } catch (err) {
+        lastErr = err;
+        // Only fall back when the model itself is unavailable; limits, 5xx and timeouts go to the normal chain.
+        const unavailable = err instanceof ProviderError && [400, 403, 404].includes(err.status);
+        if (!unavailable || signal.aborted) break;
+      }
     }
-    form.append("width", String(w));
-    form.append("height", String(h));
-    const guidance = Number(env.STENCIL_CF_GUIDANCE);
-    form.append("guidance", String(Number.isFinite(guidance) && guidance > 0 ? guidance : 4));
-    const res = await f(
-      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.STENCIL_CF_ACCOUNT_ID!.trim())}/ai/run/@cf/black-forest-labs/flux-2-klein-4b`,
-      { method: "POST", headers: { Authorization: `Bearer ${env.STENCIL_CF_API_TOKEN!.trim()}` }, body: form, signal },
-    );
-    if (!res.ok) await readError(res);
-    const j = (await res.json()) as { result?: { image?: string } };
-    return pngOrJpegDataUrl(j.result?.image ?? "");
+    throw lastErr;
   }
   if (id === "pollinations") {
     const form = new FormData();
