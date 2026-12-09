@@ -67,7 +67,7 @@ describe("stencil ai proxy", () => {
     }
     assert.ok(STENCIL_PROMPT_TRACING.includes("lightbox"));
     assert.ok(STENCIL_PROMPT_GUIDED.includes("Image 0"));
-    for (const word of ["watermark", "solid black blobs", "changed hairstyle", "invented objects", "gray"]) {
+    for (const word of ["watermark", "ink blobs", "changed hairstyle", "invented objects", "gray"]) {
       assert.ok(STENCIL_NEGATIVE_PROMPT.includes(word), word);
     }
     const combined = promptWithAvoid(STENCIL_PROMPT);

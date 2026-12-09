@@ -11,7 +11,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEq
 
 export const STENCIL_NEGATIVE_PROMPT = [
   "color, colour, full-color photograph, grayscale wash, gray gradients, grey tones, soft airbrush shading, blur, out of focus, painterly color,",
-  "solid black blobs, filled black silhouettes, ink floods, smudges, muddy blacks,",
+  "stray ink blobs in light areas, smudges, muddy grays,",
   "extra limbs, extra fingers, deformed hands, mutated anatomy,",
   "changed hairstyle, short hair instead of a long braid, haircut, bob cut,",
   "invented objects, extra weapons, added accessories that are not in the photo,",
@@ -26,11 +26,11 @@ export const STENCIL_PROMPT_FAITHFUL = [
   "Do all shading only with fine parallel hatching and light cross-hatching strokes that follow the form and curvature of the subject; never use smudges, soft gradients or gray wash.",
   "Draw hair as many flowing fine individual strands that follow its direction.",
   "Draw detailed eyes with small white highlights and individual eyelashes; draw the nose, lips and wrinkles with fine lines.",
-  "Dark areas (dark hair, the inside of the mouth, deep shadows) are drawn as denser but still airy fine hatching with white paper showing between the strokes, never solid black fills and never large dark masses.",
+  "Areas that are truly pure black in the photo (the deepest shadows, the inside of the mouth, jet-black hair or clothing) stay solid black fills with clean edges; only the midtones and softer shadows use fine hatching.",
   "Keep the drawing mostly white and open, crisp and clean, with no noise.",
   "Redraw the photo's own background, the whole of it, as light, sparse line art in the same places: simple clear outlines of the background shapes and a few fine hatching strokes, much lighter than the subject.",
   "Do not add objects that are not in the photo.",
-  "Pure black lines on pure white paper only: no color, no gray, no solid black fills, no stipple clumps, no text, no watermark, ready to print as a tattoo stencil.",
+  "Pure black lines on pure white paper only: no color, no gray, no stipple clumps, no text, no watermark, ready to print as a tattoo stencil.",
 ].join(" ");
 
 /** Variant B: lightbox-tracing emphasis, still a faithful redraw of the same photo. */
