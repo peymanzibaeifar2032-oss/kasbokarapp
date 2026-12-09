@@ -4672,6 +4672,7 @@ async function performFollowUpStudioJob(userId: string, raw: unknown) {
     slotStart: z.string(),
     sessionMinutes: z.number().int().min(10).max(4320).optional(),
     continuation: z.boolean().optional(),
+    newDesign: z.boolean().optional(),
     carryToman: z.number().int().min(0).max(2_000_000_000).optional(),
     amountToman: z.number().int().min(0).max(2_000_000_000).optional(),
   }).parse(raw);
@@ -4856,6 +4857,23 @@ async function performFollowUpStudioJob(userId: string, raw: unknown) {
               or right(regexp_replace(coalesce(customer_phone_2,''), '\\D', '', 'g'), 10) = right(regexp_replace($2, '\\D', '', 'g'), 10)
             )`,
         [requestId, src.customer_phone || ""],
+      );
+    }
+  } else if (data.newDesign) {
+    const price = data.amountToman ?? 0;
+    const settledNow = price <= 0;
+    await sql.query(
+      `update tattoo_requests
+          set is_continuation=false, session_parent_id=null, session_index=1, session_count=1,
+              price_min_toman=$2, price_max_toman=$2, paid_toman=0, settled=$3,
+              deposit_toman=0, artist_message='طرح جدید', updated_at=now()
+        where id=$1`,
+      [requestId, price, settledNow],
+    );
+    if (createdBooking) {
+      await sql.query(
+        `update bookings set finance_status=$2 where id=$1`,
+        [bookingId, settledNow ? "fully_paid" : "no_payment_required"],
       );
     }
   } else {

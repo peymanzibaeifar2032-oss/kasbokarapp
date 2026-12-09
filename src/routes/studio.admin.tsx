@@ -3150,6 +3150,7 @@ function BookedSlotActions({
   const [minutes, setMinutes] = useState(request.sessionMinutes?.toString() ?? "180");
   const [sessionAmount, setSessionAmount] = useState("");
   const [busy, setBusy] = useState(false);
+  const [newDesignMode, setNewDesignMode] = useState(false);
 
   async function saveTime() {
     if (!day || !time) return toast.error("تاریخ و ساعت را انتخاب کنید.");
@@ -3172,8 +3173,11 @@ function BookedSlotActions({
     }
   }
 
-  async function saveFollow(continuation = false) {
+  async function saveFollow(continuation = false, newDesign = false) {
     if (!followDay || !followTime) return toast.error("تاریخ و ساعت را انتخاب کنید.");
+    if (newDesign && !toEnDigits(sessionAmount).replace(/\D/g, "")) {
+      return toast.error("برای طرح جدید قیمت را وارد کنید.");
+    }
     const [y, m, d] = followDay.split("-").map(Number);
     const [hh, mm] = followTime.split(":").map(Number);
     setBusy(true);
@@ -3183,12 +3187,21 @@ function BookedSlotActions({
         slotStart: tehranLocalToIso(y, m, d, hh, mm),
         sessionMinutes: minutes ? Number(minutes) : undefined,
         continuation,
+        newDesign,
         carryToman: continuation ? carry?.remaining ?? 0 : undefined,
         amountToman: !continuation && toEnDigits(sessionAmount).replace(/\D/g, "") ? Number(toEnDigits(sessionAmount).replace(/\D/g, "")) : undefined,
       });
-      toast.success(continuation ? "ادامه کار ثبت شد." : "جلسهٔ بعد برای همین مشتری ثبت شد.");
+      toast.success(
+        continuation
+          ? "ادامه کار ثبت شد."
+          : newDesign
+            ? "جلسه جدید با طرح جدید ثبت شد."
+            : "جلسهٔ بعد برای همین مشتری ثبت شد.",
+      );
       setFollow(false);
       setCarryOn(false);
+      setNewDesignMode(false);
+      setSessionAmount("");
       onChange();
     } catch (err) {
       toast.error(friendlyError(err));
@@ -3254,18 +3267,20 @@ function BookedSlotActions({
             </Button>
           </div>
         </div>
-      ) : follow || carryOn ? (
+      ) : follow || carryOn || newDesignMode ? (
         <div className="grid gap-3 sm:grid-cols-3">
           <p className="text-sm leading-7 text-muted sm:col-span-3">
-            {carryOn
-              ? carry?.settled
-                ? "این کار تسویه شده. ادامهٔ کار بدون مبلغ ثبت می‌شود."
-                : carry
-                  ? `مانده ${formatTattooToman(carry.remaining)} روی نوبت جدید می‌ماند تا بعداً بگیریش.`
-                  : "در حال حساب مانده…"
-              : "جلسهٔ بعد برای همین مشتری است. اسم و شماره عوض نمی‌شود و نفر تازه‌ای ساخته نمی‌شود."}
+            {newDesignMode
+              ? "جلسه جدید با طرح جدید. قیمت این کار جداگانه ثبت می‌شود و مانده کار قبلی منتقل نمی‌شود."
+              : carryOn
+                ? carry?.settled
+                  ? "این کار تسویه شده. ادامهٔ کار بدون مبلغ ثبت می‌شود."
+                  : carry
+                    ? `مانده ${formatTattooToman(carry.remaining)} روی نوبت جدید می‌ماند تا بعداً بگیریش.`
+                    : "در حال حساب مانده…"
+                : "جلسهٔ بعد برای همین مشتری است. اسم و شماره عوض نمی‌شود و نفر تازه‌ای ساخته نمی‌شود."}
           </p>
-          <Field label={carryOn ? "تاریخ ادامه" : "تاریخ جلسهٔ بعد"}>
+          <Field label={newDesignMode ? "تاریخ جلسه جدید" : carryOn ? "تاریخ ادامه" : "تاریخ جلسهٔ بعد"}>
             <JalaliDatePicker value={followDay} onChange={setFollowDay} label="انتخاب روز" busyKeys={busyKeys} />
           </Field>
           <Field label="ساعت شروع">
@@ -3277,20 +3292,20 @@ function BookedSlotActions({
             <p className="text-xs text-muted">{formatSitting(Number(minutes))}</p>
           </div>
           {carryOn ? null : (
-            <Field label="مانده این جلسه">
+            <Field label={newDesignMode ? "قیمت طرح جدید" : "مانده این جلسه"}>
               <Input
                 inputMode="numeric"
                 value={sessionAmount}
-                placeholder="خالی یعنی همان ماندهٔ کل"
+                placeholder={newDesignMode ? "قیمت کل طرح جدید (تومان)" : "خالی یعنی همان ماندهٔ کل"}
                 onChange={(e) => setSessionAmount(e.target.value)}
               />
             </Field>
           )}
           <div className="flex flex-wrap gap-2 sm:col-span-3">
-            <Button disabled={busy} size="sm" onClick={() => void saveFollow(carryOn)}>
-              {carryOn ? "ثبت ادامه کار" : "ثبت جلسهٔ بعد"}
+            <Button disabled={busy} size="sm" onClick={() => void saveFollow(carryOn, newDesignMode)}>
+              {newDesignMode ? "ثبت طرح جدید" : carryOn ? "ثبت ادامه کار" : "ثبت جلسهٔ بعد"}
             </Button>
-            <Button disabled={busy} size="sm" variant="outline" onClick={() => { setFollow(false); setCarryOn(false); }}>
+            <Button disabled={busy} size="sm" variant="outline" onClick={() => { setFollow(false); setCarryOn(false); setNewDesignMode(false); }}>
               انصراف
             </Button>
           </div>
@@ -3300,11 +3315,14 @@ function BookedSlotActions({
           <Button disabled={busy} size="sm" variant="outline" onClick={() => setEditing(true)}>
             ویرایش زمان
           </Button>
-          <Button disabled={busy} size="sm" variant="outline" onClick={() => { setFollow(true); setCarryOn(false); }}>
+          <Button disabled={busy} size="sm" variant="outline" onClick={() => { setFollow(true); setCarryOn(false); setNewDesignMode(false); }}>
             جلسهٔ بعد
           </Button>
           <Button disabled={busy} size="sm" variant="outline" onClick={() => void openCarry()}>
             ادامه کار
+          </Button>
+          <Button disabled={busy} size="sm" variant="outline" onClick={() => { setNewDesignMode(true); setFollow(false); setCarryOn(false); }}>
+            جلسه جدید طرح جدید
           </Button>
           <Button
             disabled={busy}
