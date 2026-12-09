@@ -21,15 +21,17 @@ export const STENCIL_NEGATIVE_PROMPT = [
 /** Built-in English prompt. The app user never types a prompt; this is not a secret. */
 export const STENCIL_PROMPT_FAITHFUL = [
   "Redraw this photo as a refined, high-clarity pen-and-pencil line art illustration, like a premium tattoo stencil and fine engraving.",
-  "Stay faithful to the photo: the same subject, likeness, pose, head angle, proportions, composition and framing.",
+  "Stay strictly faithful to the photo: this is an exact line-for-line redraw, not a reinterpretation.",
+  "Keep the exact same subject, face, likeness, expression, pose, head angle, proportions, composition and framing, with every element in the same position, size and shape as in the photo.",
+  "Do not add, remove, move, resize or restyle anything: keep the same number and placement of flowers, petals, ribbons, strands and objects, the same hairline and hair length, and the same details on every object.",
   "Use thin, clean, uniform contour lines of equal weight around every form.",
   "Do all shading only with fine parallel hatching and light cross-hatching strokes that follow the form and curvature of the subject; never use smudges, soft gradients or gray wash.",
   "Draw hair as many flowing fine individual strands that follow its direction.",
   "Draw detailed eyes with small white highlights and individual eyelashes; draw the nose, lips and wrinkles with fine lines.",
-  "Areas that are truly pure black in the photo (the deepest shadows, the inside of the mouth, jet-black hair or clothing) stay solid black fills with clean edges; only the midtones and softer shadows use fine hatching.",
+  "Areas that are truly pure black or very dark in the photo (the deepest shadows, the inside of the mouth, dark or black hair, black clothing and black objects) stay solid black fills with clean edges, exactly where they are dark in the photo; never turn dark hair or dark areas white or light. Only the midtones and softer shadows use fine hatching.",
   "Keep the drawing mostly white and open, crisp and clean, with no noise.",
   "Redraw the photo's own background, the whole of it, as light, sparse line art in the same places: simple clear outlines of the background shapes and a few fine hatching strokes, much lighter than the subject.",
-  "Do not add objects that are not in the photo.",
+  "Do not add objects that are not in the photo, and do not draw the edges of the paper, the photo border, a frame or the surface behind the picture.",
   "Pure black lines on pure white paper only: no color, no gray, no stipple clumps, no text, no watermark, ready to print as a tattoo stencil.",
 ].join(" ");
 
