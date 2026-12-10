@@ -33,6 +33,7 @@ import { Route as ApiGuideRouteImport } from './routes/api/guide'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiMapConfigRouteImport } from './routes/api/map-config'
 import { Route as ApiMehrLoanLeadsRouteImport } from './routes/api/mehr-loan-leads'
+import { Route as ApiNoghteKhatApkRouteImport } from './routes/api/noghte-khat-apk'
 import { Route as ApiPasswordResetRouteImport } from './routes/api/password-reset'
 import { Route as ApiPocketLicenseRouteImport } from './routes/api/pocket-license'
 import { Route as ApiPocketRequestRouteImport } from './routes/api/pocket-request'
@@ -50,6 +51,7 @@ import { Route as ApiTattooPrepRouteImport } from './routes/api/tattoo-prep'
 import { Route as ApiTattooPublicRouteImport } from './routes/api/tattoo-public'
 import { Route as ApiTattooSchoolRouteImport } from './routes/api/tattoo-school'
 import { Route as ApiTattoohubRouteImport } from './routes/api/tattoohub'
+import { Route as AppsNoghteKhatRouteImport } from './routes/apps/noghte-khat'
 import { Route as BusinessIdRouteImport } from './routes/business/$id'
 import { Route as KharidVamMehrPanelRouteImport } from './routes/kharid-vam-mehr.panel'
 import { Route as StudioAdminRouteImport } from './routes/studio.admin'
@@ -61,12 +63,12 @@ import { Route as StudioDesignsRouteImport } from './routes/studio.designs'
 import { Route as StudioGuideRouteImport } from './routes/studio.guide'
 import { Route as StudioLearnRouteImport } from './routes/studio.learn'
 import { Route as StudioLicensesRouteImport } from './routes/studio.licenses'
-import { Route as StudioStencilAiRouteImport } from './routes/studio.stencil-ai'
 import { Route as StudioOpenRouteImport } from './routes/studio.open'
 import { Route as StudioPocketRouteImport } from './routes/studio.pocket'
 import { Route as StudioPocketContactsRouteImport } from './routes/studio.pocket-contacts'
 import { Route as StudioRequestRouteImport } from './routes/studio.request'
 import { Route as StudioStatusRouteImport } from './routes/studio.status'
+import { Route as StudioStencilAiRouteImport } from './routes/studio.stencil-ai'
 import { Route as StudioTeachRouteImport } from './routes/studio.teach'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiPaymentsCallbackRouteImport } from './routes/api/payments/callback'
@@ -195,6 +197,11 @@ const ApiMehrLoanLeadsRoute = ApiMehrLoanLeadsRouteImport.update({
   path: '/api/mehr-loan-leads',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiNoghteKhatApkRoute = ApiNoghteKhatApkRouteImport.update({
+  id: '/api/noghte-khat-apk',
+  path: '/api/noghte-khat-apk',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPasswordResetRoute = ApiPasswordResetRouteImport.update({
   id: '/api/password-reset',
   path: '/api/password-reset',
@@ -280,6 +287,11 @@ const ApiTattoohubRoute = ApiTattoohubRouteImport.update({
   path: '/api/tattoohub',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppsNoghteKhatRoute = AppsNoghteKhatRouteImport.update({
+  id: '/apps/noghte-khat',
+  path: '/apps/noghte-khat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BusinessIdRoute = BusinessIdRouteImport.update({
   id: '/business/$id',
   path: '/business/$id',
@@ -335,11 +347,6 @@ const StudioLicensesRoute = StudioLicensesRouteImport.update({
   path: '/licenses',
   getParentRoute: () => StudioRoute,
 } as any)
-const StudioStencilAiRoute = StudioStencilAiRouteImport.update({
-  id: '/stencil-ai',
-  path: '/stencil-ai',
-  getParentRoute: () => StudioRoute,
-} as any)
 const StudioOpenRoute = StudioOpenRouteImport.update({
   id: '/open',
   path: '/open',
@@ -363,6 +370,11 @@ const StudioRequestRoute = StudioRequestRouteImport.update({
 const StudioStatusRoute = StudioStatusRouteImport.update({
   id: '/status',
   path: '/status',
+  getParentRoute: () => StudioRoute,
+} as any)
+const StudioStencilAiRoute = StudioStencilAiRouteImport.update({
+  id: '/stencil-ai',
+  path: '/stencil-ai',
   getParentRoute: () => StudioRoute,
 } as any)
 const StudioTeachRoute = StudioTeachRouteImport.update({
@@ -426,6 +438,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/map-config': typeof ApiMapConfigRoute
   '/api/mehr-loan-leads': typeof ApiMehrLoanLeadsRoute
+  '/api/noghte-khat-apk': typeof ApiNoghteKhatApkRoute
   '/api/password-reset': typeof ApiPasswordResetRoute
   '/api/pocket-license': typeof ApiPocketLicenseRoute
   '/api/pocket-request': typeof ApiPocketRequestRoute
@@ -443,6 +456,7 @@ export interface FileRoutesByFullPath {
   '/api/tattoo-public': typeof ApiTattooPublicRoute
   '/api/tattoo-school': typeof ApiTattooSchoolRoute
   '/api/tattoohub': typeof ApiTattoohubRoute
+  '/apps/noghte-khat': typeof AppsNoghteKhatRoute
   '/business/$id': typeof BusinessIdRoute
   '/kharid-vam-mehr/panel': typeof KharidVamMehrPanelRoute
   '/studio/admin': typeof StudioAdminRoute
@@ -454,12 +468,12 @@ export interface FileRoutesByFullPath {
   '/studio/guide': typeof StudioGuideRoute
   '/studio/learn': typeof StudioLearnRoute
   '/studio/licenses': typeof StudioLicensesRoute
-  '/studio/stencil-ai': typeof StudioStencilAiRoute
   '/studio/open': typeof StudioOpenRoute
   '/studio/pocket': typeof StudioPocketRoute
   '/studio/pocket-contacts': typeof StudioPocketContactsRoute
   '/studio/request': typeof StudioRequestRoute
   '/studio/status': typeof StudioStatusRoute
+  '/studio/stencil-ai': typeof StudioStencilAiRoute
   '/studio/teach': typeof StudioTeachRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
@@ -493,6 +507,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/api/map-config': typeof ApiMapConfigRoute
   '/api/mehr-loan-leads': typeof ApiMehrLoanLeadsRoute
+  '/api/noghte-khat-apk': typeof ApiNoghteKhatApkRoute
   '/api/password-reset': typeof ApiPasswordResetRoute
   '/api/pocket-license': typeof ApiPocketLicenseRoute
   '/api/pocket-request': typeof ApiPocketRequestRoute
@@ -510,6 +525,7 @@ export interface FileRoutesByTo {
   '/api/tattoo-public': typeof ApiTattooPublicRoute
   '/api/tattoo-school': typeof ApiTattooSchoolRoute
   '/api/tattoohub': typeof ApiTattoohubRoute
+  '/apps/noghte-khat': typeof AppsNoghteKhatRoute
   '/business/$id': typeof BusinessIdRoute
   '/kharid-vam-mehr/panel': typeof KharidVamMehrPanelRoute
   '/studio/admin': typeof StudioAdminRoute
@@ -521,12 +537,12 @@ export interface FileRoutesByTo {
   '/studio/guide': typeof StudioGuideRoute
   '/studio/learn': typeof StudioLearnRoute
   '/studio/licenses': typeof StudioLicensesRoute
-  '/studio/stencil-ai': typeof StudioStencilAiRoute
   '/studio/open': typeof StudioOpenRoute
   '/studio/pocket': typeof StudioPocketRoute
   '/studio/pocket-contacts': typeof StudioPocketContactsRoute
   '/studio/request': typeof StudioRequestRoute
   '/studio/status': typeof StudioStatusRoute
+  '/studio/stencil-ai': typeof StudioStencilAiRoute
   '/studio/teach': typeof StudioTeachRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
@@ -561,6 +577,7 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/api/map-config': typeof ApiMapConfigRoute
   '/api/mehr-loan-leads': typeof ApiMehrLoanLeadsRoute
+  '/api/noghte-khat-apk': typeof ApiNoghteKhatApkRoute
   '/api/password-reset': typeof ApiPasswordResetRoute
   '/api/pocket-license': typeof ApiPocketLicenseRoute
   '/api/pocket-request': typeof ApiPocketRequestRoute
@@ -578,6 +595,7 @@ export interface FileRoutesById {
   '/api/tattoo-public': typeof ApiTattooPublicRoute
   '/api/tattoo-school': typeof ApiTattooSchoolRoute
   '/api/tattoohub': typeof ApiTattoohubRoute
+  '/apps/noghte-khat': typeof AppsNoghteKhatRoute
   '/business/$id': typeof BusinessIdRoute
   '/kharid-vam-mehr/panel': typeof KharidVamMehrPanelRoute
   '/studio/admin': typeof StudioAdminRoute
@@ -589,12 +607,12 @@ export interface FileRoutesById {
   '/studio/guide': typeof StudioGuideRoute
   '/studio/learn': typeof StudioLearnRoute
   '/studio/licenses': typeof StudioLicensesRoute
-  '/studio/stencil-ai': typeof StudioStencilAiRoute
   '/studio/open': typeof StudioOpenRoute
   '/studio/pocket': typeof StudioPocketRoute
   '/studio/pocket-contacts': typeof StudioPocketContactsRoute
   '/studio/request': typeof StudioRequestRoute
   '/studio/status': typeof StudioStatusRoute
+  '/studio/stencil-ai': typeof StudioStencilAiRoute
   '/studio/teach': typeof StudioTeachRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
@@ -630,6 +648,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/map-config'
     | '/api/mehr-loan-leads'
+    | '/api/noghte-khat-apk'
     | '/api/password-reset'
     | '/api/pocket-license'
     | '/api/pocket-request'
@@ -647,6 +666,7 @@ export interface FileRouteTypes {
     | '/api/tattoo-public'
     | '/api/tattoo-school'
     | '/api/tattoohub'
+    | '/apps/noghte-khat'
     | '/business/$id'
     | '/kharid-vam-mehr/panel'
     | '/studio/admin'
@@ -658,12 +678,12 @@ export interface FileRouteTypes {
     | '/studio/guide'
     | '/studio/learn'
     | '/studio/licenses'
-    | '/studio/stencil-ai'
     | '/studio/open'
     | '/studio/pocket'
     | '/studio/pocket-contacts'
     | '/studio/request'
     | '/studio/status'
+    | '/studio/stencil-ai'
     | '/studio/teach'
     | '/api/auth/$'
     | '/api/payments/callback'
@@ -697,6 +717,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/map-config'
     | '/api/mehr-loan-leads'
+    | '/api/noghte-khat-apk'
     | '/api/password-reset'
     | '/api/pocket-license'
     | '/api/pocket-request'
@@ -714,6 +735,7 @@ export interface FileRouteTypes {
     | '/api/tattoo-public'
     | '/api/tattoo-school'
     | '/api/tattoohub'
+    | '/apps/noghte-khat'
     | '/business/$id'
     | '/kharid-vam-mehr/panel'
     | '/studio/admin'
@@ -725,12 +747,12 @@ export interface FileRouteTypes {
     | '/studio/guide'
     | '/studio/learn'
     | '/studio/licenses'
-    | '/studio/stencil-ai'
     | '/studio/open'
     | '/studio/pocket'
     | '/studio/pocket-contacts'
     | '/studio/request'
     | '/studio/status'
+    | '/studio/stencil-ai'
     | '/studio/teach'
     | '/api/auth/$'
     | '/api/payments/callback'
@@ -764,6 +786,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/map-config'
     | '/api/mehr-loan-leads'
+    | '/api/noghte-khat-apk'
     | '/api/password-reset'
     | '/api/pocket-license'
     | '/api/pocket-request'
@@ -781,6 +804,7 @@ export interface FileRouteTypes {
     | '/api/tattoo-public'
     | '/api/tattoo-school'
     | '/api/tattoohub'
+    | '/apps/noghte-khat'
     | '/business/$id'
     | '/kharid-vam-mehr/panel'
     | '/studio/admin'
@@ -792,12 +816,12 @@ export interface FileRouteTypes {
     | '/studio/guide'
     | '/studio/learn'
     | '/studio/licenses'
-    | '/studio/stencil-ai'
     | '/studio/open'
     | '/studio/pocket'
     | '/studio/pocket-contacts'
     | '/studio/request'
     | '/studio/status'
+    | '/studio/stencil-ai'
     | '/studio/teach'
     | '/api/auth/$'
     | '/api/payments/callback'
@@ -832,6 +856,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ApiMapConfigRoute: typeof ApiMapConfigRoute
   ApiMehrLoanLeadsRoute: typeof ApiMehrLoanLeadsRoute
+  ApiNoghteKhatApkRoute: typeof ApiNoghteKhatApkRoute
   ApiPasswordResetRoute: typeof ApiPasswordResetRoute
   ApiPocketLicenseRoute: typeof ApiPocketLicenseRoute
   ApiPocketRequestRoute: typeof ApiPocketRequestRoute
@@ -849,6 +874,7 @@ export interface RootRouteChildren {
   ApiTattooPublicRoute: typeof ApiTattooPublicRoute
   ApiTattooSchoolRoute: typeof ApiTattooSchoolRoute
   ApiTattoohubRoute: typeof ApiTattoohubRoute
+  AppsNoghteKhatRoute: typeof AppsNoghteKhatRoute
   BusinessIdRoute: typeof BusinessIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiPaymentsCallbackRoute: typeof ApiPaymentsCallbackRoute
@@ -1027,6 +1053,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMehrLoanLeadsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/noghte-khat-apk': {
+      id: '/api/noghte-khat-apk'
+      path: '/api/noghte-khat-apk'
+      fullPath: '/api/noghte-khat-apk'
+      preLoaderRoute: typeof ApiNoghteKhatApkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/password-reset': {
       id: '/api/password-reset'
       path: '/api/password-reset'
@@ -1146,6 +1179,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTattoohubRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/apps/noghte-khat': {
+      id: '/apps/noghte-khat'
+      path: '/apps/noghte-khat'
+      fullPath: '/apps/noghte-khat'
+      preLoaderRoute: typeof AppsNoghteKhatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/business/$id': {
       id: '/business/$id'
       path: '/business/$id'
@@ -1223,13 +1263,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudioLicensesRouteImport
       parentRoute: typeof StudioRoute
     }
-    '/studio/stencil-ai': {
-      id: '/studio/stencil-ai'
-      path: '/stencil-ai'
-      fullPath: '/studio/stencil-ai'
-      preLoaderRoute: typeof StudioStencilAiRouteImport
-      parentRoute: typeof StudioRoute
-    }
     '/studio/open': {
       id: '/studio/open'
       path: '/open'
@@ -1263,6 +1296,13 @@ declare module '@tanstack/react-router' {
       path: '/status'
       fullPath: '/studio/status'
       preLoaderRoute: typeof StudioStatusRouteImport
+      parentRoute: typeof StudioRoute
+    }
+    '/studio/stencil-ai': {
+      id: '/studio/stencil-ai'
+      path: '/stencil-ai'
+      fullPath: '/studio/stencil-ai'
+      preLoaderRoute: typeof StudioStencilAiRouteImport
       parentRoute: typeof StudioRoute
     }
     '/studio/teach': {
@@ -1339,12 +1379,12 @@ interface StudioRouteChildren {
   StudioGuideRoute: typeof StudioGuideRoute
   StudioLearnRoute: typeof StudioLearnRoute
   StudioLicensesRoute: typeof StudioLicensesRoute
-  StudioStencilAiRoute: typeof StudioStencilAiRoute
   StudioOpenRoute: typeof StudioOpenRoute
   StudioPocketRoute: typeof StudioPocketRoute
   StudioPocketContactsRoute: typeof StudioPocketContactsRoute
   StudioRequestRoute: typeof StudioRequestRoute
   StudioStatusRoute: typeof StudioStatusRoute
+  StudioStencilAiRoute: typeof StudioStencilAiRoute
   StudioTeachRoute: typeof StudioTeachRoute
 }
 
@@ -1358,12 +1398,12 @@ const StudioRouteChildren: StudioRouteChildren = {
   StudioGuideRoute: StudioGuideRoute,
   StudioLearnRoute: StudioLearnRoute,
   StudioLicensesRoute: StudioLicensesRoute,
-  StudioStencilAiRoute: StudioStencilAiRoute,
   StudioOpenRoute: StudioOpenRoute,
   StudioPocketRoute: StudioPocketRoute,
   StudioPocketContactsRoute: StudioPocketContactsRoute,
   StudioRequestRoute: StudioRequestRoute,
   StudioStatusRoute: StudioStatusRoute,
+  StudioStencilAiRoute: StudioStencilAiRoute,
   StudioTeachRoute: StudioTeachRoute,
 }
 
@@ -1406,6 +1446,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ApiMapConfigRoute: ApiMapConfigRoute,
   ApiMehrLoanLeadsRoute: ApiMehrLoanLeadsRoute,
+  ApiNoghteKhatApkRoute: ApiNoghteKhatApkRoute,
   ApiPasswordResetRoute: ApiPasswordResetRoute,
   ApiPocketLicenseRoute: ApiPocketLicenseRoute,
   ApiPocketRequestRoute: ApiPocketRequestRoute,
@@ -1423,6 +1464,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTattooPublicRoute: ApiTattooPublicRoute,
   ApiTattooSchoolRoute: ApiTattooSchoolRoute,
   ApiTattoohubRoute: ApiTattoohubRoute,
+  AppsNoghteKhatRoute: AppsNoghteKhatRoute,
   BusinessIdRoute: BusinessIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiPaymentsCallbackRoute: ApiPaymentsCallbackRoute,
