@@ -6,7 +6,7 @@
  */
 import { accessIdFromDev } from "./access-id.ts";
 import { bearer, tokenSecret, verifyResearchToken } from "./token.ts";
-import { stencilFromBody } from "./stencil.ts";
+import { stencilAiInput, stencilFromBody } from "./stencil.ts";
 
 export const CHAT_OPS = ["chat", "image", "stt", "tts", "stencil"] as const;
 export type ChatOp = (typeof CHAT_OPS)[number];
@@ -66,7 +66,23 @@ export async function handleChatProxy(request: Request, op: ChatOp, deps: ChatDe
   const refusal = take(key, op, now);
   if (refusal) return json({ v: 1, error: "daily_cap", message: refusal }, 429, { "Retry-After": "60" });
   if (op === "stencil") {
-    // Deterministic local pipeline (no AI, nothing stored or logged).
+    // 1) AI pen-and-ink stipple stencil via the relay (Cloudflare flux-2 edit; key stays in the worker).
+    // 2) Fallback: deterministic local pipeline. Nothing stored or logged.
+    const ai = (parsed as { style?: unknown } | null)?.style === "local" ? null : stencilAiInput(parsed);
+    if (ai) {
+      try {
+        const up = await (deps.fetchImpl ?? fetch)(new URL(base).origin + "/image", {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: "Bearer " + relaySecret },
+          body: JSON.stringify({ mode: "stencil", w: ai.w, h: ai.h, images: [ai.image] }),
+          signal: AbortSignal.timeout(40_000),
+        });
+        if (up.ok) {
+          const r = (await up.json()) as { image?: unknown };
+          if (typeof r.image === "string" && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(r.image)) return json({ image: r.image, provider: "ai-stencil" });
+        }
+      } catch { /* fall back to the local stencil */ }
+    }
     const out = stencilFromBody(parsed);
     return "error" in out ? json({ v: 1, error: "bad_request", message: out.error }, 400) : json(out);
   }

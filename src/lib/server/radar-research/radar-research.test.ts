@@ -461,8 +461,13 @@ describe("radar stencil op", () => {
     const mk = (b: unknown) => new Request("https://x.test/api/radar-research?op=stencil", { method: "POST", headers: { authorization: "Bearer " + token }, body: JSON.stringify(b) });
     const ok = await handleChatProxy(mk({ w, h, gray: Buffer.from(g).toString("base64") }), "stencil", { env, fetchImpl });
     const j = (await ok.json()) as { image?: string };
-    assert.equal(ok.status, 200); assert.match(j.image ?? "", /^data:image\/png;base64,/); assert.equal(called, 0);
+    assert.equal(ok.status, 200); assert.match(j.image ?? "", /^data:image\/png;base64,/); assert.equal(called, 1); // relay failed -> local fallback
     const bad = await handleChatProxy(mk({ w, h, gray: "AAAA" }), "stencil", { env, fetchImpl });
     assert.equal(bad.status, 400);
+    let sent: { mode?: string; images?: string[] } = {};
+    const aiFetch = (async (_u: unknown, init?: RequestInit) => { sent = JSON.parse(String(init?.body)); return new Response(JSON.stringify({ image: "data:image/jpeg;base64,/9j/AAAA" }), { status: 200 }); }) as typeof fetch;
+    const ai = await handleChatProxy(mk({ w, h, gray: Buffer.from(g).toString("base64") }), "stencil", { env, fetchImpl: aiFetch });
+    const aj = (await ai.json()) as { image?: string; provider?: string };
+    assert.equal(aj.provider, "ai-stencil"); assert.equal(sent.mode, "stencil"); assert.match(sent.images?.[0] ?? "", /^data:image\/png;base64,/);
   });
 });
