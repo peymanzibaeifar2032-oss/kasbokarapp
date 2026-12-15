@@ -84,7 +84,9 @@
   $("send").onclick = function () { send(); };
 
   async function api(op, body) {
-    var r = await fetch("/api/radar-research?op=" + op, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() }, body: JSON.stringify(body) });
+    var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, op === "chat" ? 50000 : 90000), r;
+    try { r = await fetch("/api/radar-research?op=" + op, { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token() }, body: JSON.stringify(body) }); }
+    catch (e) { throw new Error("سرور دیر جواب داد؛ دوباره امتحان کن."); } finally { clearTimeout(tm); }
     if (r.status === 401) { var d = await r.json().catch(function () { return {}; }); if (d.reason !== "not_approved" && d.reason !== "blocked") localStorage.removeItem(KEY); throw new Error(d.message || "دوباره وارد شو."); }
     if (!r.ok) { var e = await r.json().catch(function () { return {}; }); throw new Error(e.message || "خطا در ارتباط (" + r.status + ")"); }
     return r;
@@ -97,7 +99,7 @@
       return o;
     });
   }
-  async function send(textOverride, voice) {
+  async function send(textOverride, voice, onSent) {
     if (busy || !token()) return null;
     var text = (textOverride != null ? textOverride : $("txt").value).trim();
     if (!text && !pending.length) return null;
@@ -116,22 +118,41 @@
         am.content = images.length ? "طرح اصلاح‌شده آماده است:" : "طرح آماده است:"; am.img = d.image; am.provider = d.provider;
       } else {
         um.files = files.length ? files : undefined;
-        var r = await api("chat", { messages: histMsgs(), web: webMode || undefined, voice: !!voice });
+        var reqBody = { messages: histMsgs(), web: webMode || undefined, voice: !!voice };
         delete um.files;
-        var rd = r.body.getReader(), dec = new TextDecoder(), buf = "", last = 0;
-        for (;;) {
-          var x = await rd.read(); if (x.done) break;
-          buf += dec.decode(x.value, { stream: true }); var i;
-          while ((i = buf.indexOf("\n")) >= 0) {
-            var line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-            if (line.indexOf("data:") !== 0) continue;
-            var ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
-            if (ev.p) { am.provider = ev.p; am.sources = ev.s; }
-            if (ev.d) am.content += ev.d;
-            if (ev.e) am.content += "\n\n(پاسخ نیمه‌کاره ماند)";
+        var spoken = 0, streamErr = null;
+        var emit = function (fin) {
+          if (!onSent) return;
+          for (;;) {
+            var rest = am.content.slice(spoken), from = 0, cut = -1, k;
+            for (;;) { k = rest.slice(from).search(/[.!?؟\n]/); if (k < 0) break; k += from; if (rest.slice(0, k + 1).trim().length >= 12) { cut = k + 1; break; } from = k + 1; }
+            if (cut < 0) { if (fin && rest.trim()) { onSent(rest); spoken = am.content.length; } break; }
+            onSent(rest.slice(0, cut)); spoken += cut;
           }
-          if (Date.now() - last > 80) { last = Date.now(); var nn = bubble(am); node.replaceWith(nn); node = nn; log.scrollTop = log.scrollHeight; }
+        };
+        try {
+          var r = await api("chat", reqBody);
+          var rd = r.body.getReader(), dec = new TextDecoder(), buf = "", last = 0;
+          for (;;) {
+            var x = await Promise.race([rd.read(), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("idle")); }, 30000); })]);
+            if (x.done) break;
+            buf += dec.decode(x.value, { stream: true }); var i;
+            while ((i = buf.indexOf("\n")) >= 0) {
+              var line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+              if (line.indexOf("data:") !== 0) continue;
+              var ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
+              if (ev.p) { am.provider = ev.p; am.sources = ev.s; }
+              if (ev.d) { am.content += ev.d; emit(false); }
+              if (ev.e) am.content += "\n\n(پاسخ نیمه‌کاره ماند)";
+            }
+            if (Date.now() - last > 80) { last = Date.now(); var nn = bubble(am); node.replaceWith(nn); node = nn; log.scrollTop = log.scrollHeight; }
+          }
+        } catch (e) { streamErr = e; }
+        if (!am.content && !(streamErr && /وارد شو|تأیید|سهم|سقف/.test(streamErr.message || ""))) {
+          try { var d2 = await (await api("chat", Object.assign({ stream: false }, reqBody))).json(); if (d2.text) { am.content = d2.text; am.provider = d2.provider; am.sources = d2.s; } } catch (e2) { streamErr = streamErr || e2; }
         }
+        if (!am.content) throw new Error((streamErr && streamErr.message && streamErr.message !== "idle") ? streamErr.message : "سرور دیر جواب داد؛ دوباره امتحان کن.");
+        emit(true);
       }
     } catch (e) { am.content = "⚠️ " + (e.message || "خطا"); am.err = true; }
     delete um.files; busy = false; $("send").disabled = false; save(); render();
@@ -179,10 +200,12 @@
   };
 
   // ---------- hands-free voice conversation ----------
-  var voiceOn = false;
+  var voiceOn = false, speakChain = Promise.resolve();
+  function hasFa() { try { return speechSynthesis.getVoices().some(function (v) { return /^fa/i.test(v.lang); }); } catch (e) { return false; } }
   function speak(text) {
     return new Promise(async function (res) {
       var plain = text.replace(/[*#`_>]/g, "").replace(/\[\d+\]/g, "").slice(0, 1200);
+      if (window.speechSynthesis && hasFa()) { var u0 = new SpeechSynthesisUtterance(plain); u0.lang = "fa-IR"; u0.onend = function () { res(); }; u0.onerror = function () { res(); }; speechSynthesis.speak(u0); return; }
       try {
         var d = await (await api("tts", { text: plain })).json();
         if (d.audio) { audioEl.src = d.audio; audioEl.onended = function () { res(); }; audioEl.onerror = function () { res(); }; await audioEl.play(); return; }
@@ -200,9 +223,11 @@
       var t = ""; try { t = await transcribe(blob); } catch (e) { $("vstate").textContent = e.message; }
       if (!t.trim()) continue;
       $("vtext").textContent = "تو: " + t; $("vstate").textContent = "دارم فکر می‌کنم… 💭";
-      var ans = await send(t, true);
+      speakChain = Promise.resolve();
+      var ans = await send(t, true, function (sn) { $("vtext").textContent = sn.slice(0, 400); $("vstate").textContent = "دارم جواب می‌دم… 🔊"; speakChain = speakChain.then(function () { return voiceOn ? speak(sn) : null; }); });
       if (!voiceOn) break;
-      if (ans) { $("vtext").textContent = ans.slice(0, 400); $("vstate").textContent = "دارم جواب می‌دم… 🔊"; await speak(ans); }
+      if (!ans) { $("vtext").textContent = (cur.msgs[cur.msgs.length - 1] || {}).content || "خطا"; await new Promise(function (r) { setTimeout(r, 2500); }); continue; }
+      await speakChain;
     }
   }
   $("tVoice").onclick = function () {
