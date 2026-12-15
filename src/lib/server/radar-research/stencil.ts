@@ -240,7 +240,7 @@ export function stencilFromBody(body: unknown): { image: string; w: number; h: n
   return res;
 }
 
-/** Grayscale PNG (max side 768) of a valid stencil request, as input for the AI stencil; null if the body is invalid. */
+/** Grayscale PNG (max side 1024) of a valid stencil request, as input for the AI stencil; null if the body is invalid. */
 export function stencilAiInput(body: unknown): { image: string; w: number; h: number } | null {
   const b = body as { w?: unknown; h?: unknown; gray?: unknown } | null;
   const w = Number(b?.w), h = Number(b?.h);
@@ -248,7 +248,7 @@ export function stencilAiInput(body: unknown): { image: string; w: number; h: nu
   if (typeof b?.gray !== "string" || !/^[A-Za-z0-9+/=]+$/.test(b.gray)) return null;
   const bytes = Uint8Array.from(Buffer.from(b.gray, "base64"));
   if (bytes.length !== w * h) return null;
-  const k = Math.min(1, 768 / Math.max(w, h));
+  const k = Math.min(1, 1024 / Math.max(w, h));
   const W = Math.max(32, Math.round(w * k)), H = Math.max(32, Math.round(h * k));
   const out = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) out[y * W + x] = bytes[Math.min(h - 1, Math.floor(y / k)) * w + Math.min(w - 1, Math.floor(x / k))];
