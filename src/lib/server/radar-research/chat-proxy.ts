@@ -6,16 +6,17 @@
  */
 import { accessIdFromDev } from "./access-id.ts";
 import { bearer, tokenSecret, verifyResearchToken } from "./token.ts";
+import { stencilFromBody } from "./stencil.ts";
 
-export const CHAT_OPS = ["chat", "image", "stt", "tts"] as const;
+export const CHAT_OPS = ["chat", "image", "stt", "tts", "stencil"] as const;
 export type ChatOp = (typeof CHAT_OPS)[number];
 export const isChatOp = (v: string | null): v is ChatOp => !!v && (CHAT_OPS as readonly string[]).includes(v);
 type Env = Record<string, string | undefined>;
 export type ChatAccess = (id: string) => Promise<{ status: string; dailyLimit: number | null } | null>;
 export type ChatDeps = { env?: Env; fetchImpl?: typeof fetch; access?: ChatAccess; now?: () => number };
 
-const PER_DAY: Record<ChatOp, number> = { chat: 300, image: 25, stt: 300, tts: 150 };
-const GLOBAL_PER_DAY: Record<ChatOp, number> = { chat: 4000, image: 300, stt: 3000, tts: 1500 };
+const PER_DAY: Record<ChatOp, number> = { chat: 300, image: 25, stt: 300, tts: 150, stencil: 60 };
+const GLOBAL_PER_DAY: Record<ChatOp, number> = { chat: 4000, image: 300, stt: 3000, tts: 1500, stencil: 600 };
 const PER_MINUTE = 20;
 const MAX_BODY = 8_500_000;
 
@@ -60,9 +61,15 @@ export async function handleChatProxy(request: Request, op: ChatOp, deps: ChatDe
   }
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json({ v: 1, error: "bad_request", message: "فایل یا عکس خیلی بزرگ است." }, 413);
-  try { JSON.parse(raw); } catch { return json({ v: 1, error: "bad_request", message: "درخواست نامعتبر است." }, 400); }
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch { return json({ v: 1, error: "bad_request", message: "درخواست نامعتبر است." }, 400); }
   const refusal = take(key, op, now);
   if (refusal) return json({ v: 1, error: "daily_cap", message: refusal }, 429, { "Retry-After": "60" });
+  if (op === "stencil") {
+    // Deterministic local pipeline (no AI, nothing stored or logged).
+    const out = stencilFromBody(parsed);
+    return "error" in out ? json({ v: 1, error: "bad_request", message: out.error }, 400) : json(out);
+  }
   let up: Response;
   try {
     up = await (deps.fetchImpl ?? fetch)(new URL(base).origin + "/" + op, {

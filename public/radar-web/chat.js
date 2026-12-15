@@ -5,9 +5,27 @@
   var $ = function (id) { return document.getElementById(id); };
   var token = function () { return localStorage.getItem(KEY); };
   var threads = []; try { threads = JSON.parse(localStorage.getItem(CKEY) || "[]"); } catch (e) { threads = []; }
-  var cur = null, busy = false, imgMode = false, webMode = false, pending = [];
+  var cur = null, busy = false, imgMode = false, stencilMode = false, webMode = false, pending = [];
   var audioEl = new Audio(); audioEl.playsInline = true;
 
+
+  var STENCIL_RE = /اسکیچ|اسکچ|استنسیل|استنسل|خط[\s‌]?کشی|لاین[\s‌]?آرت|طرح خطی|تریس|stencil|sketch|outline|line[\s-]?art|trace/i;
+  var GEN_RE = /(بساز|بکش|طراحی کن|طراحی بکن|draw|generate)[\s\S]{0,30}(طرح|تاتو|تصویر|عکس|لوگو|نقاشی)|(طرح|تاتو|تصویر|لوگو|نقاشی)[\s\S]{0,30}(بساز|بکش|طراحی کن|draw|generate)/i;
+  function lastImage() { for (var i = cur.msgs.length - 1; i >= 0; i--) { var m = cur.msgs[i]; if (m.images && m.images[0]) return m.images[0]; if (m.img) return m.img; } return null; }
+  function grayOf(url) {
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1000 / Math.max(im.width, im.height)), w = Math.max(32, Math.round(im.width * k)), h = Math.max(32, Math.round(im.height * k));
+        var c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+        var d = x.getImageData(0, 0, w, h).data, g = new Uint8Array(w * h), i, s = "";
+        for (i = 0; i < w * h; i++) g[i] = (d[i * 4] * 299 + d[i * 4 + 1] * 587 + d[i * 4 + 2] * 114) / 1000;
+        for (i = 0; i < g.length; i += 0x8000) s += String.fromCharCode.apply(null, g.subarray(i, i + 0x8000));
+        res({ w: w, h: h, gray: btoa(s) });
+      };
+      im.onerror = function () { rej(new Error("عکس خوانده نشد؛ دوباره پیوستش کن.")); }; im.src = url;
+    });
+  }
   function save() { try { localStorage.setItem(CKEY, JSON.stringify(threads.slice(0, 30))); } catch (e) { // storage full: drop images from old threads
       threads.forEach(function (t, i) { if (i > 0) t.msgs.forEach(function (m) { delete m.images; delete m.img; }); }); try { localStorage.setItem(CKEY, JSON.stringify(threads.slice(0, 20))); } catch (e2) {} } }
   function newThread() { cur = { id: Date.now(), title: "گفتگوی جدید", msgs: [] }; threads.unshift(cur); renderThreads(); render(); }
@@ -80,6 +98,7 @@
   $("tFile").onclick = function () { $("fileIn").setAttribute("accept", ".pdf,.txt,.md,.csv,.json,.docx,.xlsx"); $("fileIn").click(); };
   $("fileIn").onchange = function () { addFiles(this.files); this.value = ""; };
   $("camIn").onchange = function () { addFiles(this.files); this.value = ""; };
+  $("tStencil").onclick = function () { stencilMode = !stencilMode; this.classList.toggle("on", stencilMode); };
   $("tImg").onclick = function () { imgMode = !imgMode; this.classList.toggle("on", imgMode); $("txt").placeholder = imgMode ? "طرح رو توصیف کن (برای اصلاح، عکس اسکیچ رو هم پیوست کن)…" : "هر چی می‌خوای بپرس…"; };
   $("tWeb").onclick = function () { webMode = !webMode; this.classList.toggle("on", webMode); };
   $("newc").onclick = newThread;
@@ -117,7 +136,15 @@
     busy = true; $("send").disabled = true;
     var log = $("log"), node = log.lastChild;
     try {
-      if (imgMode && !voice) {
+      var sIntent = !voice && !imgMode && STENCIL_RE.test(text);
+      var srcImg = (!voice && (stencilMode || sIntent)) ? (images[0] || lastImage()) : null;
+      if (srcImg) {
+        am.content = "در حال ساخت استنسیل… ✏️"; node.replaceWith(node = bubble(am));
+        var sd = await (await api("stencil", await grayOf(srcImg))).json();
+        am.content = "استنسیل آماده است ✨\nخطوط اصلی پررنگ، دور سایه‌ها خط، و تیرگی‌ها با نقطه‌چین (هرچه تیره‌تر، متراکم‌تر)."; am.img = sd.image; am.provider = "استنسیل (بدون هوش مصنوعی)";
+      } else if (!voice && stencilMode) {
+        am.content = "📎 اول عکس را پیوست کن، بعد دوباره بفرست تا استنسیلش را بسازم.";
+      } else if (!voice && (imgMode || (!images.length && GEN_RE.test(text)))) {
         am.content = images.length ? "در حال اصلاح طرح… 🎨" : "در حال ساخت طرح… 🎨"; node.replaceWith(node = bubble(am));
         var d = await (await api("image", { prompt: text, images: images.length ? images : undefined, mode: "tattoo" })).json();
         am.content = images.length ? "طرح اصلاح‌شده آماده است:" : "طرح آماده است:"; am.img = d.image; am.provider = d.provider;
