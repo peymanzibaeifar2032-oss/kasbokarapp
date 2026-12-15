@@ -74,8 +74,8 @@ export async function handleChatProxy(request: Request, op: ChatOp, deps: ChatDe
         const up = await (deps.fetchImpl ?? fetch)(new URL(base).origin + "/image", {
           method: "POST",
           headers: { "content-type": "application/json", authorization: "Bearer " + relaySecret },
-          body: JSON.stringify({ mode: "stencil", w: ai.w, h: ai.h, images: [ai.image] }),
-          signal: AbortSignal.timeout(40_000),
+          body: JSON.stringify({ mode: "stencil", w: ai.w, h: ai.h, side: 2048, images: [ai.image] }),
+          signal: AbortSignal.timeout(55_000),
         });
         if (up.ok) {
           const r = (await up.json()) as { image?: unknown };
