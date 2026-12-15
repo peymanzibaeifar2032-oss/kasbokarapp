@@ -163,7 +163,7 @@ export function parseDataUrl(value: unknown, maxBytes: number): ParsedImage | nu
   return { mime: m[1]!, bytes, b64: m[2]!, dataUrl: value };
 }
 
-export type Attempt = { provider: ProviderId; ok: boolean; status?: number; reason?: string; code?: string; detail?: string; ms: number };
+export type Attempt = { provider: ProviderId; ok: boolean; status?: number; reason?: string; code?: string; detail?: string; ms: number; /** 1-based position among the Cloudflare accounts (only set for cloudflare) */ entry?: number };
 export type ConvertResult =
   | { ok: true; image: string; provider: ProviderId; providerName: string; attempts: Attempt[] }
   | { ok: false; attempts: Attempt[] };
@@ -356,26 +356,97 @@ async function callProvider(id: ProviderId, input: CallInput, env: StencilEnv, f
   return pngOrJpegDataUrl(j.data?.[0]?.b64_json ?? "");
 }
 
-/** Try every configured provider in order until one returns an image. */
+/** An extra Cloudflare account (own token), tried after the main one when it runs out of quota. */
+export type CfExtra = { accountId: string; token: string };
+
+// --- "exhausted until reset" memory -------------------------------------------------------------
+// When an account hits its limit we remember it, so later requests skip it instead of burning a call each time.
+// Daily limits last until the next quota reset (00:00 UTC = 03:30 Tehran); plain rate limits only 5 minutes.
+const exhaustedMap = new Map<string, number>();
+const RATE_COOLDOWN_MS = 5 * 60_000;
+
+/** Stable, secret-free key for one provider account (hash of the account id, never the token). */
+export function targetKey(provider: string, account = "") {
+  return `${provider}:${createHash("sha256").update(account.trim()).digest("hex").slice(0, 12)}`;
+}
+export function exhaustedUntil(key: string, now = Date.now()) {
+  const until = exhaustedMap.get(key) ?? 0;
+  if (until <= now) {
+    exhaustedMap.delete(key);
+    return 0;
+  }
+  return until;
+}
+export function markExhausted(key: string, until: number) {
+  exhaustedMap.set(key, until);
+}
+export function clearExhausted() {
+  exhaustedMap.clear();
+}
+/** True when the error means the daily allowance is used up (as opposed to a short rate limit). */
+export function isDailyLimit(e: { code?: string; detail?: string }) {
+  return e.code === "4006" || /daily|allocation|neurons|quota|exhausted/i.test(e.detail ?? "");
+}
+
+type Target = { p: ProviderInfo; env: StencilEnv; key: string; entry?: number };
+
+/** Ordered list of things to try: main Cloudflare, extra Cloudflare accounts, then the other providers. */
+export function buildTargets(env: StencilEnv, extraCf: CfExtra[] = []): Target[] {
+  const out: Target[] = [];
+  const seen = new Set<string>();
+  for (const p of PROVIDERS) {
+    if (p.id === "cloudflare") {
+      const accounts: { accountId: string; env: StencilEnv }[] = [];
+      if (providerEnabled(p, env)) accounts.push({ accountId: env.STENCIL_CF_ACCOUNT_ID!.trim(), env });
+      for (const x of extraCf) {
+        if (!x.accountId.trim() || !x.token.trim()) continue;
+        accounts.push({ accountId: x.accountId.trim(), env: { ...env, STENCIL_CF_ACCOUNT_ID: x.accountId.trim(), STENCIL_CF_API_TOKEN: x.token.trim() } });
+      }
+      let n = 0;
+      for (const acc of accounts) {
+        const key = targetKey("cloudflare", acc.accountId);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ p, env: acc.env, key, entry: ++n });
+      }
+    } else if (providerEnabled(p, env)) {
+      out.push({ p, env, key: targetKey(p.id) });
+    }
+  }
+  return out;
+}
+
+/**
+ * Try every configured provider/account in order until one returns an image.
+ * A limit (429, 4006, quota text) moves on to the next entry and the exhausted one is skipped until the reset.
+ */
 export async function convertWithFallback(
   input: { image: ParsedImage; small?: ParsedImage | null; aspect?: number; model?: string },
   env: StencilEnv,
   f: Fetcher = fetch,
   timeoutMs = 75_000,
+  extraCf: CfExtra[] = [],
+  now: () => number = Date.now,
 ): Promise<ConvertResult> {
   const attempts: Attempt[] = [];
   const call: CallInput = { image: input.image, small: input.small ?? input.image, aspect: input.aspect ?? 1, prompt: STENCIL_PROMPT, cfModel: input.model ? CF_MODELS[input.model] : undefined };
-  for (const p of enabledProviders(env)) {
+  for (const t of buildTargets(env, extraCf)) {
+    const p = t.p;
+    if (exhaustedUntil(t.key, now())) {
+      attempts.push({ provider: p.id, ok: false, status: 429, reason: "limit", detail: "skipped: limit already reached, waiting for reset", ms: 0, entry: t.entry });
+      continue;
+    }
     for (let tryNo = 0; tryNo < 2; tryNo++) {
       const t0 = Date.now();
       try {
-        const image = await callProvider(p.id, call, env, f, AbortSignal.timeout(timeoutMs));
+        const image = await callProvider(p.id, call, t.env, f, AbortSignal.timeout(timeoutMs));
         if (!image) throw new ProviderError(502, "empty");
-        attempts.push({ provider: p.id, ok: true, ms: Date.now() - t0 });
-        return { ok: true, image, provider: p.id, providerName: p.name, attempts };
+        attempts.push({ provider: p.id, ok: true, ms: Date.now() - t0, entry: t.entry });
+        return { ok: true, image, provider: p.id, providerName: t.entry && t.entry > 1 ? `${p.name} #${t.entry}` : p.name, attempts };
       } catch (err) {
         const e = err instanceof ProviderError ? err : new ProviderError(504, err instanceof Error && err.name === "TimeoutError" ? "timeout" : "network");
-        attempts.push({ provider: p.id, ok: false, status: e.status, reason: e.reason, code: e.code || undefined, detail: e.detail || undefined, ms: Date.now() - t0 });
+        attempts.push({ provider: p.id, ok: false, status: e.status, reason: e.reason, code: e.code || undefined, detail: e.detail || undefined, ms: Date.now() - t0, entry: t.entry });
+        if (e.reason === "limit") markExhausted(t.key, isDailyLimit(e) ? Date.parse(nextQuotaResetIso(new Date(now()))) : now() + RATE_COOLDOWN_MS);
         // A short network blip or a 5xx from the provider is worth one quick retry; limits, refusals and timeouts are not.
         const transient = e.reason === "network" || e.reason === "empty" || (e.status >= 500 && e.status !== 504);
         if (!transient || tryNo === 1) break;
@@ -385,8 +456,6 @@ export async function convertWithFallback(
   }
   return { ok: false, attempts };
 }
-
-
 
 const STORE_PREFIX = "stencil-ai-v1:";
 

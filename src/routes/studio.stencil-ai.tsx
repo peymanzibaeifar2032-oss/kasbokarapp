@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RefreshCw, Sparkles, Wifi } from "lucide-react";
+import { ArrowDown, ArrowUp, Layers, RefreshCw, Sparkles, Trash2, Wifi } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { SignedOutPanel } from "@/components/layout/auth-required";
@@ -14,7 +14,98 @@ export const Route = createFileRoute("/studio/stencil-ai")({
 });
 
 type Flags = { appKey: boolean; cloudflareAccount: boolean; cloudflareToken: boolean };
-type OwnerStatus = { ok: boolean; ready?: boolean; stored?: Flags; fromEnv?: Flags; error?: string };
+type EntryTest = { ok: boolean; message: string; at: string } | null;
+type PrimaryEntry = { account: string; exhaustedUntil: string | null; test: EntryTest };
+type ExtraEntry = { id: number; label: string; account: string; tokenSet: boolean; exhaustedUntil: string | null; test: EntryTest };
+type OwnerStatus = {
+  ok: boolean;
+  ready?: boolean;
+  stored?: Flags;
+  fromEnv?: Flags;
+  primary?: PrimaryEntry | null;
+  extras?: ExtraEntry[];
+  error?: string;
+};
+
+function tehranTime(iso: string) {
+  try {
+    return new Date(iso).toLocaleString("fa-IR", { timeZone: "Asia/Tehran", hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
+  } catch {
+    return "";
+  }
+}
+
+function EntryRow({
+  index,
+  title,
+  account,
+  exhaustedUntil,
+  test,
+  busy,
+  onTest,
+  onRemove,
+  onUp,
+  onDown,
+}: {
+  index: number;
+  title: string;
+  account: string;
+  exhaustedUntil: string | null;
+  test: EntryTest;
+  busy: boolean;
+  onTest: () => void;
+  onRemove?: () => void;
+  onUp?: () => void;
+  onDown?: () => void;
+}) {
+  return (
+    <li className="grid gap-2 rounded-2xl border border-border bg-white px-4 py-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-bold">
+          {index}. {title}
+        </span>
+        <span dir="ltr" className="text-xs text-muted">
+          {account}
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+        {exhaustedUntil ? (
+          <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-900">سهمیه تمام شده؛ تا {tehranTime(exhaustedUntil)} کنار گذاشته می‌شود</span>
+        ) : (
+          <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">آماده</span>
+        )}
+        {test ? (
+          <span className={`rounded-full px-3 py-1 ${test.ok ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}`}>
+            آخرین آزمایش: {test.ok ? "سالم" : "ناموفق"}
+          </span>
+        ) : (
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">آزمایش نشده</span>
+        )}
+      </div>
+      {test && !test.ok ? <p className="text-xs leading-6 text-red-800">{test.message}</p> : null}
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onTest}>
+          آزمایش اتصال
+        </Button>
+        {onUp ? (
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onUp} aria-label="بالاتر">
+            <ArrowUp className="size-4" />
+          </Button>
+        ) : null}
+        {onDown ? (
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onDown} aria-label="پایین‌تر">
+            <ArrowDown className="size-4" />
+          </Button>
+        ) : null}
+        {onRemove ? (
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onRemove} aria-label="حذف">
+            <Trash2 className="size-4" />
+          </Button>
+        ) : null}
+      </div>
+    </li>
+  );
+}
 type TestResult = {
   ok: boolean;
   reachable?: boolean;
@@ -59,6 +150,9 @@ function StencilAiPage() {
   const [cfApiToken, setCfApiToken] = useState("");
   const [cfAccountId, setCfAccountId] = useState("");
   const [appKey, setAppKey] = useState("");
+  const [xToken, setXToken] = useState("");
+  const [xAccount, setXAccount] = useState("");
+  const [xLabel, setXLabel] = useState("");
 
   const load = useCallback(async () => {
     setError("");
@@ -130,6 +224,48 @@ function StencilAiPage() {
     }
   }
 
+  async function extraOp(op: string, body: Record<string, unknown>, okMsg?: string) {
+    setBusy(true);
+    setError("");
+    try {
+      await api(`/api/stencil-ai?op=${op}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (okMsg) toast.success(okMsg);
+      await load();
+      return true;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "انجام نشد.";
+      setError(msg);
+      toast.error(msg);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function addExtra(e: FormEvent) {
+    e.preventDefault();
+    const ok = await extraOp("cf-add", { cfAccountId: xAccount.trim(), cfApiToken: xToken.trim(), label: xLabel.trim() }, "حساب پشتیبان اضافه شد. حالا آزمایش اتصالش را بزن.");
+    if (ok) {
+      setXToken("");
+      setXAccount("");
+      setXLabel("");
+    }
+  }
+
+  async function testExtra(id: number) {
+    setBusy(true);
+    try {
+      const data = await api<TestResult>("/api/stencil-ai?op=test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+      if (data.ok) toast.success(data.message || "اتصال برقرار است.");
+      else toast.error(data.message || data.error || "اتصال برقرار نشد.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "آزمایش انجام نشد.");
+    } finally {
+      setBusy(false);
+      await load();
+    }
+  }
+
   async function runTest() {
     setBusy(true);
     setError("");
@@ -138,6 +274,7 @@ function StencilAiPage() {
       setTest(data);
       if (data.ok) toast.success(data.message || "اتصال برقرار است.");
       else toast.error(data.message || data.error || "اتصال برقرار نشد.");
+      void load();
     } catch (err) {
       const msg = err instanceof Error ? err.message : "آزمایش انجام نشد.";
       setTest(null);
@@ -255,6 +392,54 @@ function StencilAiPage() {
               <li className="rounded-2xl bg-[#f6f4ff] px-4 py-3 text-sm leading-7">{test.message || test.error}</li>
             </ul>
           ) : null}
+        </section>
+
+        <section className="rounded-3xl border border-border bg-white p-4">
+          <h2 className="mb-2 flex items-center gap-2 font-bold">
+            <Layers className="size-4" /> ترتیب حساب‌ها (پشتیبان خودکار)
+          </h2>
+          <p className="mb-3 text-sm leading-7 text-muted">
+            اسکیچ همیشه اول از حساب شماره ۱ استفاده می‌کند. وقتی سهمیه‌اش تمام شد یا خطای محدودیت داد، خودکار می‌رود سراغ حساب بعدی و حساب تمام‌شده تا ساعت ۳:۳۰ بامداد (به وقت تهران) دوباره امتحان نمی‌شود. فقط وقتی همه تمام شده باشند، خطا نشان داده می‌شود.
+          </p>
+          <ul className="space-y-2">
+            {status?.primary ? (
+              <EntryRow
+                index={1}
+                title="حساب اصلی"
+                account={status.primary.account}
+                exhaustedUntil={status.primary.exhaustedUntil}
+                test={status.primary.test}
+                busy={busy || forbidden}
+                onTest={() => void runTest()}
+              />
+            ) : (
+              <li className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">حساب اصلی هنوز ثبت نشده.</li>
+            )}
+            {(status?.extras ?? []).map((x, i, all) => (
+              <EntryRow
+                key={x.id}
+                index={i + 2}
+                title={x.label || "حساب پشتیبان"}
+                account={x.account}
+                exhaustedUntil={x.exhaustedUntil}
+                test={x.test}
+                busy={busy || forbidden}
+                onTest={() => void testExtra(x.id)}
+                onRemove={() => void extraOp("cf-remove", { id: x.id }, "حذف شد.")}
+                onUp={i > 0 ? () => void extraOp("cf-move", { id: x.id, dir: "up" }) : undefined}
+                onDown={i < all.length - 1 ? () => void extraOp("cf-move", { id: x.id, dir: "down" }) : undefined}
+              />
+            ))}
+          </ul>
+          <form className="mt-4 grid gap-3" onSubmit={(e) => void addExtra(e)} autoComplete="off">
+            <h3 className="text-sm font-bold">افزودن حساب پشتیبان</h3>
+            <Input dir="ltr" className="h-12" value={xLabel} onChange={(e) => setXLabel(e.target.value)} placeholder="نام دلخواه (اختیاری)" maxLength={40} />
+            <Input type="password" name="cf-extra-account" autoComplete="off" dir="ltr" className="h-12" value={xAccount} onChange={(e) => setXAccount(e.target.value)} placeholder="شناسه ۳۲ حرفی حساب" />
+            <Input type="password" name="cf-extra-token" autoComplete="new-password" dir="ltr" className="h-12" value={xToken} onChange={(e) => setXToken(e.target.value)} placeholder="توکن API این حساب" />
+            <Button type="submit" disabled={busy || forbidden || !xAccount.trim() || !xToken.trim()} className="h-12 rounded-2xl font-bold">
+              افزودن به انتهای لیست
+            </Button>
+          </form>
         </section>
       </div>
     </Shell>

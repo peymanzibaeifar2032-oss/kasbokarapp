@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import { appKeyOk, convertWithFallback, corsHeaders, enabledProviders, mergeStencilEnv, parseDataUrl, sealSecret, unsealSecret, unpackStoredRow, STENCIL_PROMPT, STENCIL_NEGATIVE_PROMPT, STENCIL_PROMPT_TRACING, STENCIL_PROMPT_GUIDED, promptWithAvoid, configFlags, testCloudflare, reasonFrom, safeDetail, failureMessageFa, nextQuotaResetIso } from "./stencil-ai.ts";
+import { beforeEach, describe, it } from "node:test";
+import { appKeyOk, convertWithFallback, corsHeaders, enabledProviders, mergeStencilEnv, parseDataUrl, sealSecret, unsealSecret, unpackStoredRow, STENCIL_PROMPT, STENCIL_NEGATIVE_PROMPT, STENCIL_PROMPT_TRACING, STENCIL_PROMPT_GUIDED, promptWithAvoid, configFlags, testCloudflare, reasonFrom, safeDetail, failureMessageFa, nextQuotaResetIso, clearExhausted, exhaustedUntil, targetKey, buildTargets } from "./stencil-ai.ts";
 
 const PNG_1PX = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const img = parseDataUrl(`data:image/png;base64,${PNG_1PX}`, 10_000)!;
 
 describe("stencil ai proxy", () => {
+  beforeEach(() => clearExhausted());
+
   it("is closed until STENCIL_APP_KEY is set, and compares keys exactly", () => {
     assert.equal(appKeyOk("anything", {}), false);
     assert.equal(appKeyOk("short", { STENCIL_APP_KEY: "short" }), false);
@@ -165,6 +167,8 @@ describe("owner config flags and cloudflare test", () => {
 });
 
 describe("stencil ai real failure reasons", () => {
+  beforeEach(() => clearExhausted());
+
   const flagged = JSON.stringify({ errors: [{ message: "AiError: AiError: Your output has been flagged. Please choose another prompt / input image combination (23b9144d-8296-4db3-a66a-48bff2a30975)", code: 3030 }], success: false });
   const used = JSON.stringify({ errors: [{ message: "AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers Paid plan", code: 4006 }], success: false });
 
@@ -215,7 +219,92 @@ describe("stencil ai real failure reasons", () => {
   it("explains each reason in Persian, with the reset time for a limit", () => {
     assert.ok(failureMessageFa([{ provider: "cloudflare", ok: false, reason: "limit", ms: 1 }]).includes("۳:۳۰"));
     assert.ok(failureMessageFa([{ provider: "cloudflare", ok: false, reason: "refused", ms: 1 }]).includes("رد کرد"));
-    assert.ok(failureMessageFa([{ provider: "cloudflare", ok: false, reason: "http-400", ms: 1 }]).includes("ناشناخته"));
+    assert.ok(failureMessageFa([{ provider: "cloudflare", ok: false, reason: "http-400", ms: 1 }]).includes("خطا داد"));
     assert.equal(nextQuotaResetIso(new Date("2026-12-04T17:30:00Z")), "2026-12-05T00:00:00.000Z");
+  });
+
+  it("moves to the next Cloudflare account on a daily-limit error, and skips the exhausted one afterwards", async () => {
+    const accA = "a".repeat(32);
+    const accB = "b".repeat(32);
+    const calls: string[] = [];
+    const fake = (async (url: string) => {
+      calls.push(String(url).includes(accA) ? "A" : String(url).includes(accB) ? "B" : "other");
+      if (String(url).includes(accA)) {
+        return new Response(JSON.stringify({ errors: [{ code: 4006, message: "you have used up your daily free allocation of 10,000 neurons" }] }), { status: 429 });
+      }
+      return Response.json({ result: { image: PNG_1PX } });
+    }) as unknown as typeof fetch;
+    const env = { STENCIL_CF_ACCOUNT_ID: accA, STENCIL_CF_API_TOKEN: "tokA-secret-0000000000000" };
+    const extra = [{ accountId: accB, token: "tokB-secret-0000000000000" }];
+    const r1 = await convertWithFallback({ image: img }, env, fake, 5000, extra);
+    assert.equal(r1.ok, true);
+    assert.ok(r1.ok && r1.providerName.endsWith("#2"));
+    assert.deepEqual(calls, ["A", "B"]);
+    assert.deepEqual(r1.attempts.map((a) => [a.entry, a.ok, a.reason]), [[1, false, "limit"], [2, true, undefined]]);
+    assert.ok(exhaustedUntil(targetKey("cloudflare", accA)) > Date.now());
+    // second request must not touch the exhausted main account
+    calls.length = 0;
+    const r2 = await convertWithFallback({ image: img }, env, fake, 5000, extra);
+    assert.equal(r2.ok, true);
+    assert.deepEqual(calls, ["B"]);
+    assert.equal(r2.attempts[0]!.ms, 0);
+    assert.ok(!JSON.stringify([r1, r2]).includes("secret"));
+  });
+
+  it("fails only when every account is exhausted, then makes no calls until the reset", async () => {
+    let n = 0;
+    const fake = (async () => {
+      n++;
+      return new Response(JSON.stringify({ errors: [{ code: 4006, message: "daily free allocation used" }] }), { status: 429 });
+    }) as unknown as typeof fetch;
+    const env = { STENCIL_CF_ACCOUNT_ID: "a".repeat(32), STENCIL_CF_API_TOKEN: "t1" };
+    const extra = [{ accountId: "b".repeat(32), token: "t2" }];
+    const t0 = Date.parse("2026-12-15T10:00:00Z"); // 13:30 Tehran
+    const r1 = await convertWithFallback({ image: img }, env, fake, 5000, extra, () => t0);
+    assert.equal(r1.ok, false);
+    assert.equal(n, 2);
+    assert.ok(failureMessageFa(r1.attempts).includes("۳:۳۰"));
+    const r2 = await convertWithFallback({ image: img }, env, fake, 5000, extra, () => t0 + 3_600_000);
+    assert.equal(r2.ok, false);
+    assert.equal(n, 2); // nothing was called
+    // after the 00:00 UTC (03:30 Tehran) reset both are tried again
+    await convertWithFallback({ image: img }, env, fake, 5000, extra, () => Date.parse("2026-12-16T00:00:01Z"));
+    assert.equal(n, 4);
+  });
+
+  it("a plain rate limit only pauses an account for a few minutes; a 5xx falls through to the next account", async () => {
+    const accA = "a".repeat(32);
+    const accB = "b".repeat(32);
+    const calls: string[] = [];
+    let aMode: "rate" | "5xx" = "rate";
+    const fake = (async (url: string) => {
+      const who = String(url).includes(accA) ? "A" : "B";
+      calls.push(who);
+      if (who === "A") return aMode === "rate" ? new Response("Too many requests", { status: 429 }) : new Response("bad gateway", { status: 502 });
+      return Response.json({ result: { image: PNG_1PX } });
+    }) as unknown as typeof fetch;
+    const env = { STENCIL_CF_ACCOUNT_ID: accA, STENCIL_CF_API_TOKEN: "t1" };
+    const extra = [{ accountId: accB, token: "t2" }];
+    const t0 = Date.parse("2026-12-15T10:00:00Z");
+    await convertWithFallback({ image: img }, env, fake, 5000, extra, () => t0);
+    assert.deepEqual(calls, ["A", "B"]);
+    calls.length = 0;
+    await convertWithFallback({ image: img }, env, fake, 5000, extra, () => t0 + 60_000);
+    assert.deepEqual(calls, ["B"]); // still paused
+    calls.length = 0;
+    aMode = "5xx";
+    const r = await convertWithFallback({ image: img }, env, fake, 5000, extra, () => t0 + 6 * 60_000);
+    assert.equal(r.ok, true);
+    assert.deepEqual(calls, ["A", "A", "B"]); // A retried once on 502, then B
+  });
+
+  it("buildTargets orders main account, extra accounts, then other providers, without duplicates", () => {
+    const env = { STENCIL_CF_ACCOUNT_ID: "a".repeat(32), STENCIL_CF_API_TOKEN: "t", STENCIL_GEMINI_API_KEY: "g" };
+    const t = buildTargets(env, [
+      { accountId: "b".repeat(32), token: "t2" },
+      { accountId: "a".repeat(32), token: "t3" },
+      { accountId: "c".repeat(32), token: "t4" },
+    ]);
+    assert.deepEqual(t.map((x) => [x.p.id, x.entry]), [["cloudflare", 1], ["cloudflare", 2], ["cloudflare", 3], ["gemini", undefined]]);
   });
 });

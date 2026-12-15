@@ -2,9 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { auth, authConfigured } from "@/lib/auth/server";
 import { isStudioOwnerEmail } from "@/lib/studio-owner";
 import { allowRate, clientKey } from "@/lib/server/rate-limit";
-import { loadStoredSecrets, saveStoredSecrets } from "@/lib/server/stencil-ai-store";
+import { addCfExtra, listCfExtras, loadStoredSecrets, moveCfExtra, removeCfExtra, saveCfExtraTest, saveStoredSecrets } from "@/lib/server/stencil-ai-store";
 import {
   PROVIDERS,
+  clearExhausted,
+  exhaustedUntil,
+  targetKey,
   appKeyOk,
   convertWithFallback,
   failureMessageFa,
@@ -94,8 +97,10 @@ async function convert(request: Request) {
   const small = parseDataUrl(body?.imageSmall, 400_000);
   const aspect = typeof body?.aspect === "number" ? body.aspect : 1;
   const model = typeof body?.model === "string" ? body.model : undefined;
-  const result = await convertWithFallback({ image, small, aspect, model }, env);
-  const attempts = result.attempts.map((a) => ({ provider: a.provider, ok: a.ok, status: a.status, reason: a.reason, code: a.code, detail: a.detail, ms: a.ms }));
+  const secret = process.env.BETTER_AUTH_SECRET?.trim() || "";
+  const extras = secret ? (await listCfExtras(secret)).map((x) => ({ accountId: x.accountId, token: x.token })) : [];
+  const result = await convertWithFallback({ image, small, aspect, model }, env, fetch, 75_000, extras);
+  const attempts = result.attempts.map((a) => ({ provider: a.provider, entry: a.entry, ok: a.ok, status: a.status, reason: a.reason, code: a.code, detail: a.detail, ms: a.ms }));
   if (!result.ok) {
     // Real reason for the owner/app, no secrets: status, provider code and a sanitized message are safe to expose.
     console.warn("[stencil-ai] all providers failed", JSON.stringify(attempts));
@@ -118,6 +123,13 @@ const TEST_REASON_FA: Record<string, string> = {
   network: "از سرور به کلادفلر وصل نشد. ممکن است از این آی‌پی در دسترس نباشد.",
 };
 
+/** Last test result of the main account (kept in memory only; extra accounts keep theirs in the DB). */
+let primaryTest: { ok: boolean; message: string; at: string } | null = null;
+
+function maskAccount(id: string) {
+  return id.length >= 8 ? `${id.slice(0, 4)}…${id.slice(-4)}` : "…";
+}
+
 async function ownerStatus(request: Request) {
   if (!(await ownerRequest(request))) {
     return json(request, { ok: false, error: "فقط مدیر استودیو می‌تواند این صفحه را ببیند." }, 401);
@@ -126,8 +138,27 @@ async function ownerStatus(request: Request) {
   const secret = base.BETTER_AUTH_SECRET?.trim() || "";
   const stored = secret ? await loadStoredSecrets(secret) : null;
   const flags = configFlags(base, stored);
+  const merged = mergeStencilEnv(base, stored);
+  const iso = (ms: number) => (ms ? new Date(ms).toISOString() : null);
+  const primaryAccount = merged.STENCIL_CF_ACCOUNT_ID?.trim() ?? "";
+  const extras = secret ? await listCfExtras(secret) : [];
   return json(request, {
     ok: true,
+    primary: primaryAccount
+      ? {
+          account: maskAccount(primaryAccount),
+          exhaustedUntil: iso(exhaustedUntil(targetKey("cloudflare", primaryAccount))),
+          test: primaryTest,
+        }
+      : null,
+    extras: extras.map((x) => ({
+      id: x.id,
+      label: x.label,
+      account: maskAccount(x.accountId),
+      tokenSet: true,
+      exhaustedUntil: iso(exhaustedUntil(targetKey("cloudflare", x.accountId))),
+      test: x.lastTestAt ? { ok: Boolean(x.lastTestOk), message: x.lastTestMsg, at: x.lastTestAt } : null,
+    })),
     stored: flags.stored,
     fromEnv: flags.fromEnv,
     ready: Boolean(
@@ -142,15 +173,25 @@ async function testConnection(request: Request) {
   if (!(await ownerRequest(request))) {
     return json(request, { ok: false, error: "فقط مدیر استودیو می‌تواند اتصال را آزمایش کند." }, 401);
   }
-  if (!allowRate(`stencil-ai-test:${clientKey(request)}`, 8, 60 * 60 * 1000)) {
+  if (!allowRate(`stencil-ai-test:${clientKey(request)}`, 30, 60 * 60 * 1000)) {
     return json(request, { ok: false, error: "چند بار پشت‌سرهم آزمایش شد. کمی بعد دوباره بزن." }, 429);
   }
-  const env = await liveEnv();
+  const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
+  const extraId = typeof body?.id === "number" ? body.id : null;
+  let env = await liveEnv();
+  if (extraId != null) {
+    const secret = process.env.BETTER_AUTH_SECRET?.trim() || "";
+    const found = secret ? (await listCfExtras(secret)).find((x) => x.id === extraId) : undefined;
+    if (!found) return json(request, { ok: false, error: "این حساب پیدا نشد." }, 404);
+    env = { ...env, STENCIL_CF_ACCOUNT_ID: found.accountId, STENCIL_CF_API_TOKEN: found.token };
+  }
   const result = await testCloudflare(env);
   const message =
     result.ok
       ? "کلادفلر از همین سرور در دسترس است و توکن کار می‌کند."
       : TEST_REASON_FA[result.reason ?? ""] || "آزمایش اتصال انجام نشد.";
+  if (extraId != null) await saveCfExtraTest(extraId, result.ok, message).catch(() => undefined);
+  else primaryTest = { ok: result.ok, message, at: new Date().toISOString() };
   return json(request, {
     ok: result.ok,
     reachable: result.reachable,
@@ -195,7 +236,46 @@ async function configure(request: Request) {
     openai_key_enc: opt(body?.openaiKey, existing?.openaiKey ?? ""),
     xai_key_enc: opt(body?.xaiKey, existing?.xaiKey ?? ""),
   });
+  clearExhausted();
+  primaryTest = null;
   return json(request, { ok: true, stored: { appKey: true, cloudflareAccount: true, cloudflareToken: true } });
+}
+
+const MAX_EXTRA_CF = 8;
+
+/** Owner-only: add / remove / reorder the extra Cloudflare accounts used when the main one hits its limit. */
+async function manageExtras(request: Request, op: string) {
+  if (!(await ownerRequest(request))) {
+    return json(request, { ok: false, error: "فقط مدیر استودیو می‌تواند این تنظیمات را تغییر بدهد." }, 401);
+  }
+  const secret = process.env.BETTER_AUTH_SECRET?.trim();
+  if (!secret) return json(request, { ok: false, error: "ذخیره روی سرور الان ممکن نیست." }, 503);
+  const body = (await request.json().catch(() => null)) as { id?: unknown; dir?: unknown; cfAccountId?: unknown; cfApiToken?: unknown; label?: unknown } | null;
+  if (op === "cf-add") {
+    const accountId = typeof body?.cfAccountId === "string" ? body.cfAccountId.trim() : "";
+    const token = typeof body?.cfApiToken === "string" ? body.cfApiToken.trim() : "";
+    const label = typeof body?.label === "string" ? body.label.trim() : "";
+    if (!/^[a-fA-F0-9]{32}$/.test(accountId)) return json(request, { ok: false, error: "شناسه حساب کلادفلر درست نیست." }, 400);
+    if (token.length < 20) return json(request, { ok: false, error: "توکن کلادفلر کامل نیست." }, 400);
+    const existing = await listCfExtras(secret);
+    const main = (await liveEnv()).STENCIL_CF_ACCOUNT_ID?.trim().toLowerCase();
+    if (existing.length >= MAX_EXTRA_CF) return json(request, { ok: false, error: "حداکثر ۸ حساب پشتیبان ممکن است." }, 400);
+    if (main === accountId.toLowerCase() || existing.some((x) => x.accountId.toLowerCase() === accountId.toLowerCase())) {
+      return json(request, { ok: false, error: "این حساب قبلاً ثبت شده است." }, 400);
+    }
+    const id = await addCfExtra(secret, accountId, token, label);
+    clearExhausted();
+    return json(request, { ok: true, id });
+  }
+  const id = typeof body?.id === "number" ? body.id : NaN;
+  if (!Number.isInteger(id)) return json(request, { ok: false, error: "حساب نامعتبر است." }, 400);
+  if (op === "cf-remove") {
+    await removeCfExtra(id);
+    clearExhausted();
+    return json(request, { ok: true });
+  }
+  await moveCfExtra(id, body?.dir === "up" ? "up" : "down");
+  return json(request, { ok: true });
 }
 
 export const Route = createFileRoute("/api/stencil-ai")({
@@ -212,6 +292,7 @@ export const Route = createFileRoute("/api/stencil-ai")({
           const op = new URL(request.url).searchParams.get("op");
           if (op === "configure") return await configure(request);
           if (op === "test") return await testConnection(request);
+          if (op === "cf-add" || op === "cf-remove" || op === "cf-move") return await manageExtras(request, op);
           if (op === "owner-status") return await ownerStatus(request);
           return await convert(request);
         } catch {

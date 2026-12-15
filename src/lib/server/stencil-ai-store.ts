@@ -1,5 +1,5 @@
 import { getSql } from "@/lib/db";
-import { unpackStoredRow, type StoredStencilSecrets } from "@/lib/server/stencil-ai";
+import { sealSecret, unpackStoredRow, unsealSecret, type StoredStencilSecrets } from "@/lib/server/stencil-ai";
 
 async function ensureTable() {
   const sql = await getSql();
@@ -68,4 +68,92 @@ export async function saveStoredSecrets(enc: {
       enc.xai_key_enc || "",
     ],
   );
+}
+
+// ---- extra Cloudflare accounts (ordered fallback list). Own table; nothing else is touched. ----
+
+export type StoredCfExtra = {
+  id: number;
+  label: string;
+  accountId: string;
+  token: string;
+  lastTestOk: boolean | null;
+  lastTestAt: string | null;
+  lastTestMsg: string;
+};
+
+async function ensureExtraTable() {
+  const sql = await getSql();
+  await sql.query(`create table if not exists stencil_ai_cf_extra (
+    id serial primary key,
+    position integer not null default 0,
+    label text not null default '',
+    account_enc text not null,
+    token_enc text not null,
+    last_test_ok boolean,
+    last_test_at timestamptz,
+    last_test_msg text not null default '',
+    created_at timestamptz not null default now()
+  )`);
+  return sql;
+}
+
+export async function listCfExtras(serverSecret: string): Promise<StoredCfExtra[]> {
+  try {
+    const sql = await ensureExtraTable();
+    const rows = await sql.query<{
+      id: number;
+      label: string;
+      account_enc: string;
+      token_enc: string;
+      last_test_ok: boolean | null;
+      last_test_at: string | Date | null;
+      last_test_msg: string;
+    }>(`select id, label, account_enc, token_enc, last_test_ok, last_test_at, last_test_msg from stencil_ai_cf_extra order by position, id`);
+    return rows
+      .map((r) => ({
+        id: Number(r.id),
+        label: r.label,
+        accountId: unsealSecret(r.account_enc, serverSecret),
+        token: unsealSecret(r.token_enc, serverSecret),
+        lastTestOk: r.last_test_ok,
+        lastTestAt: r.last_test_at ? new Date(r.last_test_at).toISOString() : null,
+        lastTestMsg: r.last_test_msg || "",
+      }))
+      .filter((r) => r.accountId && r.token);
+  } catch {
+    return [];
+  }
+}
+
+export async function addCfExtra(serverSecret: string, accountId: string, token: string, label: string) {
+  const sql = await ensureExtraTable();
+  const rows = await sql.query<{ id: number }>(
+    `insert into stencil_ai_cf_extra (position, label, account_enc, token_enc)
+     values ((select coalesce(max(position), 0) + 1 from stencil_ai_cf_extra), $1, $2, $3) returning id`,
+    [label.slice(0, 40), sealSecret(accountId, serverSecret), sealSecret(token, serverSecret)],
+  );
+  return Number(rows[0]?.id);
+}
+
+export async function removeCfExtra(id: number) {
+  const sql = await ensureExtraTable();
+  await sql.query(`delete from stencil_ai_cf_extra where id=$1`, [id]);
+}
+
+/** Move one entry up or down in the order (swaps positions with its neighbour). */
+export async function moveCfExtra(id: number, dir: "up" | "down") {
+  const sql = await ensureExtraTable();
+  const rows = await sql.query<{ id: number }>(`select id from stencil_ai_cf_extra order by position, id`);
+  const ids = rows.map((r) => Number(r.id));
+  const i = ids.indexOf(id);
+  const j = dir === "up" ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j]!, ids[i]!];
+  for (let n = 0; n < ids.length; n++) await sql.query(`update stencil_ai_cf_extra set position=$1 where id=$2`, [n + 1, ids[n]]);
+}
+
+export async function saveCfExtraTest(id: number, ok: boolean, message: string) {
+  const sql = await ensureExtraTable();
+  await sql.query(`update stencil_ai_cf_extra set last_test_ok=$1, last_test_at=now(), last_test_msg=$2 where id=$3`, [ok, message.slice(0, 200), id]);
 }
