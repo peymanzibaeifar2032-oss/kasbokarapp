@@ -51,7 +51,10 @@
     cur.msgs.forEach(function (m) { log.appendChild(bubble(m)); });
     log.scrollTop = log.scrollHeight;
   }
-  function renderAtt() { $("att").innerHTML = pending.map(function (p, i) { return '<span class="chip">' + (p.image ? "🖼️" : "📄") + " " + esc(p.name) + ' <a href="#" data-i="' + i + '">✕</a></span>'; }).join(""); }
+  function renderAtt() {
+    $("att").innerHTML = pending.map(function (p, i) { return p.image ? '<span style="position:relative;display:inline-block"><img src="' + p.image + '" style="width:64px;height:64px;object-fit:cover;border-radius:10px;display:block"><a href="#" data-i="' + i + '" style="position:absolute;top:2px;right:2px;background:#000c;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;text-decoration:none;font-size:12px">✕</a></span>' : '<span class="chip">📄 ' + esc(p.name) + ' <a href="#" data-i="' + i + '">✕</a></span>'; }).join("");
+    $("txt").placeholder = pending.length ? "توضیح یا سؤالت درباره‌ی پیوست‌ها…" : (imgMode ? "طرح رو توصیف کن (برای اصلاح، عکس اسکیچ رو هم پیوست کن)…" : "هر چی می‌خوای بپرس…");
+  }
   $("att").onclick = function (e) { var i = e.target.getAttribute && e.target.getAttribute("data-i"); if (i !== null && i !== undefined) { e.preventDefault(); pending.splice(+i, 1); renderAtt(); } };
 
   function resizeImage(file) {
@@ -114,7 +117,7 @@
     try {
       if (imgMode && !voice) {
         am.content = images.length ? "در حال اصلاح طرح… 🎨" : "در حال ساخت طرح… 🎨"; node.replaceWith(node = bubble(am));
-        var d = await (await api("image", { prompt: text, image: images[0] || undefined, mode: "tattoo" })).json();
+        var d = await (await api("image", { prompt: text, images: images.length ? images : undefined, mode: "tattoo" })).json();
         am.content = images.length ? "طرح اصلاح‌شده آماده است:" : "طرح آماده است:"; am.img = d.image; am.provider = d.provider;
       } else {
         um.files = files.length ? files : undefined;
