@@ -447,3 +447,22 @@ describe("radar chat proxy", () => {
   });
 });
 
+
+describe("radar stencil op", () => {
+  it("makes a PNG stencil locally without calling the relay, and rejects bad input", async () => {
+    resetChatCaps();
+    const SECRET = "c".repeat(40);
+    const env = { RADAR_RESEARCH_TOKEN_SECRET: SECRET, RADAR_SEARCH_BASE_URL: "https://relay.example.workers.dev/search", RADAR_SEARCH_RELAY_SECRET: "r".repeat(32) };
+    const { token } = issueResearchToken(SECRET, "phone");
+    let called = 0;
+    const fetchImpl = (async () => { called++; return new Response("x"); }) as typeof fetch;
+    const w = 64, h = 64; const g = new Uint8Array(w * h).fill(230);
+    for (let y = 16; y < 48; y++) for (let x = 16; x < 48; x++) g[y * w + x] = 20;
+    const mk = (b: unknown) => new Request("https://x.test/api/radar-research?op=stencil", { method: "POST", headers: { authorization: "Bearer " + token }, body: JSON.stringify(b) });
+    const ok = await handleChatProxy(mk({ w, h, gray: Buffer.from(g).toString("base64") }), "stencil", { env, fetchImpl });
+    const j = (await ok.json()) as { image?: string };
+    assert.equal(ok.status, 200); assert.match(j.image ?? "", /^data:image\/png;base64,/); assert.equal(called, 0);
+    const bad = await handleChatProxy(mk({ w, h, gray: "AAAA" }), "stencil", { env, fetchImpl });
+    assert.equal(bad.status, 400);
+  });
+});
