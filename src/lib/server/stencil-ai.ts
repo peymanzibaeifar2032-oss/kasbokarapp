@@ -163,7 +163,7 @@ export function parseDataUrl(value: unknown, maxBytes: number): ParsedImage | nu
   return { mime: m[1]!, bytes, b64: m[2]!, dataUrl: value };
 }
 
-export type Attempt = { provider: ProviderId; ok: boolean; status?: number; reason?: string; code?: string; detail?: string; ms: number; /** 1-based position among the Cloudflare accounts (only set for cloudflare) */ entry?: number };
+export type Attempt = { provider: ProviderId; ok: boolean; status?: number; reason?: string; code?: string; detail?: string; ms: number; /** 1-based position among the Cloudflare accounts (only set for cloudflare) */ entry?: number; /** slot id from the admin list, e.g. cf:main, pol:kontext */ slot?: string };
 export type ConvertResult =
   | { ok: true; image: string; provider: ProviderId; providerName: string; attempts: Attempt[] }
   | { ok: false; attempts: Attempt[] };
@@ -357,7 +357,7 @@ async function callProvider(id: ProviderId, input: CallInput, env: StencilEnv, f
 }
 
 /** An extra Cloudflare account (own token), tried after the main one when it runs out of quota. */
-export type CfExtra = { accountId: string; token: string };
+export type CfExtra = { accountId: string; token: string; id?: number; label?: string };
 
 // --- "exhausted until reset" memory -------------------------------------------------------------
 // When an account hits its limit we remember it, so later requests skip it instead of burning a call each time.
@@ -388,36 +388,133 @@ export function isDailyLimit(e: { code?: string; detail?: string }) {
   return e.code === "4006" || /daily|allocation|neurons|quota|exhausted/i.test(e.detail ?? "");
 }
 
-type Target = { p: ProviderInfo; env: StencilEnv; key: string; entry?: number };
+// --- ordered slots (accounts and models) managed from the admin page ---------------------------------
 
-/** Ordered list of things to try: main Cloudflare, extra Cloudflare accounts, then the other providers. */
-export function buildTargets(env: StencilEnv, extraCf: CfExtra[] = []): Target[] {
-  const out: Target[] = [];
-  const seen = new Set<string>();
-  for (const p of PROVIDERS) {
-    if (p.id === "cloudflare") {
-      const accounts: { accountId: string; env: StencilEnv }[] = [];
-      if (providerEnabled(p, env)) accounts.push({ accountId: env.STENCIL_CF_ACCOUNT_ID!.trim(), env });
-      for (const x of extraCf) {
-        if (!x.accountId.trim() || !x.token.trim()) continue;
-        accounts.push({ accountId: x.accountId.trim(), env: { ...env, STENCIL_CF_ACCOUNT_ID: x.accountId.trim(), STENCIL_CF_API_TOKEN: x.token.trim() } });
-      }
-      let n = 0;
-      for (const acc of accounts) {
-        const key = targetKey("cloudflare", acc.accountId);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        out.push({ p, env: acc.env, key, entry: ++n });
-      }
-    } else if (providerEnabled(p, env)) {
-      out.push({ p, env, key: targetKey(p.id) });
-    }
+export type SlotProvider = ProviderId | "agnes";
+export type SlotCost = "free-quota" | "free-credit" | "paid" | "pending";
+
+/** Pollinations image-to-image models that are not marked paid_only in its public catalog (checked 2026-12-15). */
+export const POLLINATIONS_MODELS: { slot: string; model: string; name: string; defaultEnabled: boolean }[] = [
+  { slot: "pol:klein", model: "klein", name: "Pollinations · FLUX.2 klein 4B", defaultEnabled: true },
+  { slot: "pol:kontext", model: "black-forest-labs/flux.1-kontext-pro", name: "Pollinations · FLUX.1 Kontext Pro", defaultEnabled: false },
+  { slot: "pol:flex", model: "black-forest-labs/flux.2-flex", name: "Pollinations · FLUX.2 flex", defaultEnabled: false },
+  { slot: "pol:mai27flash", model: "microsoft/mai-image-2.7-flash", name: "Pollinations · MAI Image 2.7 flash", defaultEnabled: false },
+  { slot: "pol:mai26flash", model: "microsoft/mai-image-2.6-flash", name: "Pollinations · MAI Image 2.6 flash", defaultEnabled: false },
+  { slot: "pol:mai27", model: "microsoft/mai-image-2.7", name: "Pollinations · MAI Image 2.7", defaultEnabled: false },
+  { slot: "pol:mai26", model: "microsoft/mai-image-2.6", name: "Pollinations · MAI Image 2.6", defaultEnabled: false },
+];
+
+export type SlotPref = { id: string; enabled: boolean };
+
+export type SlotInfo = {
+  id: string;
+  provider: SlotProvider;
+  kind: "cf-main" | "cf-extra" | "pollinations" | "other";
+  name: string;
+  model?: string;
+  cost: SlotCost;
+  /** false = shown in the panel but cannot be called yet (waiting for a key / API wiring) */
+  wired: boolean;
+  /** credentials are present */
+  ready: boolean;
+  enabled: boolean;
+  /** exhaustion-memory key (Pollinations models share one balance, so they share one key) */
+  key: string;
+  extraId?: number;
+  account?: string;
+  env: StencilEnv;
+};
+
+/** Every slot in the owner's order. Unknown ids are dropped; new slots are appended in the default order. */
+export function listSlots(env: StencilEnv, extraCf: CfExtra[] = [], prefs: SlotPref[] | null = null): SlotInfo[] {
+  const has = (k: string) => Boolean(env[k]?.trim());
+  const defaults: { s: SlotInfo; def: boolean }[] = [];
+  const mainAccount = env.STENCIL_CF_ACCOUNT_ID?.trim() ?? "";
+  defaults.push({
+    def: true,
+    s: {
+      id: "cf:main", provider: "cloudflare", kind: "cf-main", name: "Cloudflare · حساب اصلی", cost: "free-quota",
+      wired: true, ready: has("STENCIL_CF_ACCOUNT_ID") && has("STENCIL_CF_API_TOKEN"), enabled: true,
+      key: targetKey("cloudflare", mainAccount), account: mainAccount, env,
+    },
+  });
+  extraCf.forEach((x, i) => {
+    const acc = x.accountId.trim();
+    const tok = x.token.trim();
+    defaults.push({
+      def: true,
+      s: {
+        id: `cf:x${x.id ?? i + 1}`, provider: "cloudflare", kind: "cf-extra", name: x.label?.trim() ? `Cloudflare · ${x.label.trim()}` : `Cloudflare · حساب پشتیبان ${i + 1}`,
+        cost: "free-quota", wired: true, ready: Boolean(acc && tok), enabled: true, key: targetKey("cloudflare", acc), extraId: x.id, account: acc,
+        env: { ...env, STENCIL_CF_ACCOUNT_ID: acc, STENCIL_CF_API_TOKEN: tok },
+      },
+    });
+  });
+  for (const m of POLLINATIONS_MODELS) {
+    const model = m.slot === "pol:klein" ? env.STENCIL_POLLINATIONS_MODEL?.trim() || m.model : m.model;
+    defaults.push({
+      def: m.defaultEnabled,
+      s: {
+        id: m.slot, provider: "pollinations", kind: "pollinations", name: m.name, model, cost: "free-credit", wired: true,
+        ready: has("STENCIL_POLLINATIONS_KEY"), enabled: true, key: targetKey("pollinations"), env: { ...env, STENCIL_POLLINATIONS_MODEL: model },
+      },
+    });
   }
+  const other: [string, ProviderId, string, string, SlotCost][] = [
+    ["gemini", "gemini", "Google Gemini image", "STENCIL_GEMINI_API_KEY", "paid"],
+    ["openai", "openai", "OpenAI gpt-image", "STENCIL_OPENAI_API_KEY", "paid"],
+    ["xai", "xai", "xAI Grok Imagine", "STENCIL_XAI_API_KEY", "paid"],
+  ];
+  for (const [id, provider, name, envKey, cost] of other) {
+    defaults.push({ def: true, s: { id, provider, kind: "other", name, cost, wired: true, ready: has(envKey), enabled: true, key: targetKey(id), env } });
+  }
+  // Agnes AI: slot only, waits for the owner's key (STENCIL_AGNES_API_KEY) and API wiring; never called.
+  defaults.push({
+    def: false,
+    s: { id: "agnes", provider: "agnes", kind: "other", name: "Agnes AI (منتظر کلید)", cost: "pending", wired: false, ready: has("STENCIL_AGNES_API_KEY"), enabled: false, key: targetKey("agnes"), env },
+  });
+  const byId = new Map(defaults.map((d) => [d.s.id, d]));
+  const out: SlotInfo[] = [];
+  const used = new Set<string>();
+  for (const p of prefs ?? []) {
+    const d = byId.get(p.id);
+    if (!d || used.has(p.id)) continue;
+    used.add(p.id);
+    out.push({ ...d.s, enabled: Boolean(p.enabled) });
+  }
+  for (const d of defaults) if (!used.has(d.s.id)) out.push({ ...d.s, enabled: d.def });
   return out;
 }
 
+type Target = { p: ProviderInfo; env: StencilEnv; key: string; entry?: number; slotId: string; name: string };
+
+/** Ordered list of things to try. `preferred` (a slot id chosen by the app) is tried first when it is usable. */
+export function buildTargets(env: StencilEnv, extraCf: CfExtra[] = [], prefs: SlotPref[] | null = null, preferred?: string): Target[] {
+  const out: Target[] = [];
+  const seen = new Set<string>();
+  let cfN = 0;
+  for (const s of listSlots(env, extraCf, prefs)) {
+    if (!s.enabled || !s.ready || !s.wired) continue;
+    const p = PROVIDERS.find((x) => x.id === s.provider);
+    if (!p) continue;
+    // one entry per Cloudflare account, one per Pollinations model, one per other provider
+    const dedupe = s.kind === "pollinations" ? s.id : s.key;
+    if (seen.has(dedupe)) continue;
+    seen.add(dedupe);
+    out.push({ p, env: s.env, key: s.key, slotId: s.id, name: s.kind === "pollinations" ? s.name : s.provider === "cloudflare" ? p.name : p.name, entry: s.provider === "cloudflare" ? ++cfN : undefined });
+  }
+  const i = preferred ? out.findIndex((t) => t.slotId === preferred) : -1;
+  if (i > 0) out.unshift(...out.splice(i, 1));
+  return out;
+}
+
+/** Slot ids the app may send in "model" (besides the old dev / klein9 / klein Cloudflare aliases). */
+export function isSlotModel(model: string | undefined) {
+  return Boolean(model && /^(cf:main|cf:x\d+|pol:[a-z0-9]+|gemini|openai|xai)$/.test(model));
+}
+
 /**
- * Try every configured provider/account in order until one returns an image.
+ * Try every enabled provider/account/model in order until one returns an image.
  * A limit (429, 4006, quota text) moves on to the next entry and the exhausted one is skipped until the reset.
  */
 export async function convertWithFallback(
@@ -427,13 +524,15 @@ export async function convertWithFallback(
   timeoutMs = 75_000,
   extraCf: CfExtra[] = [],
   now: () => number = Date.now,
+  prefs: SlotPref[] | null = null,
 ): Promise<ConvertResult> {
   const attempts: Attempt[] = [];
   const call: CallInput = { image: input.image, small: input.small ?? input.image, aspect: input.aspect ?? 1, prompt: STENCIL_PROMPT, cfModel: input.model ? CF_MODELS[input.model] : undefined };
-  for (const t of buildTargets(env, extraCf)) {
+  const preferred = isSlotModel(input.model) ? input.model : undefined;
+  for (const t of buildTargets(env, extraCf, prefs, preferred)) {
     const p = t.p;
     if (exhaustedUntil(t.key, now())) {
-      attempts.push({ provider: p.id, ok: false, status: 429, reason: "limit", detail: "skipped: limit already reached, waiting for reset", ms: 0, entry: t.entry });
+      attempts.push({ provider: p.id, ok: false, status: 429, reason: "limit", detail: "skipped: limit already reached, waiting for reset", ms: 0, entry: t.entry, slot: t.slotId });
       continue;
     }
     for (let tryNo = 0; tryNo < 2; tryNo++) {
@@ -441,12 +540,15 @@ export async function convertWithFallback(
       try {
         const image = await callProvider(p.id, call, t.env, f, AbortSignal.timeout(timeoutMs));
         if (!image) throw new ProviderError(502, "empty");
-        attempts.push({ provider: p.id, ok: true, ms: Date.now() - t0, entry: t.entry });
-        return { ok: true, image, provider: p.id, providerName: t.entry && t.entry > 1 ? `${p.name} #${t.entry}` : p.name, attempts };
+        attempts.push({ provider: p.id, ok: true, ms: Date.now() - t0, entry: t.entry, slot: t.slotId });
+        return { ok: true, image, provider: p.id, providerName: p.id === "pollinations" ? t.name : t.entry && t.entry > 1 ? `${p.name} #${t.entry}` : p.name, attempts };
       } catch (err) {
         const e = err instanceof ProviderError ? err : new ProviderError(504, err instanceof Error && err.name === "TimeoutError" ? "timeout" : "network");
-        attempts.push({ provider: p.id, ok: false, status: e.status, reason: e.reason, code: e.code || undefined, detail: e.detail || undefined, ms: Date.now() - t0, entry: t.entry });
-        if (e.reason === "limit") markExhausted(t.key, isDailyLimit(e) ? Date.parse(nextQuotaResetIso(new Date(now()))) : now() + RATE_COOLDOWN_MS);
+        attempts.push({ provider: p.id, ok: false, status: e.status, reason: e.reason, code: e.code || undefined, detail: e.detail || undefined, ms: Date.now() - t0, entry: t.entry, slot: t.slotId });
+        const reset = Date.parse(nextQuotaResetIso(new Date(now())));
+        if (e.reason === "limit") markExhausted(t.key, isDailyLimit(e) ? reset : now() + RATE_COOLDOWN_MS);
+        // Pollinations: an empty free-credit balance (402 / billing) lasts until the next daily reset.
+        else if (e.reason === "billing" && p.id === "pollinations") markExhausted(t.key, reset);
         // A short network blip or a 5xx from the provider is worth one quick retry; limits, refusals and timeouts are not.
         const transient = e.reason === "network" || e.reason === "empty" || (e.status >= 500 && e.status !== 504);
         if (!transient || tryNo === 1) break;
@@ -455,6 +557,23 @@ export async function convertWithFallback(
     }
   }
   return { ok: false, attempts };
+}
+
+/** Tiny key check for Pollinations (reads the account balance; generates nothing, spends nothing). */
+export async function testPollinations(env: StencilEnv, f: typeof fetch = fetch, timeoutMs = 12_000): Promise<CloudflareTest> {
+  const key = env.STENCIL_POLLINATIONS_KEY?.trim() ?? "";
+  if (!key) return { ok: false, reachable: false, tokenOk: false, accountOk: false, ms: 0, reason: "not-configured" };
+  const t0 = Date.now();
+  try {
+    const res = await f("https://gen.pollinations.ai/account/balance", { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(timeoutMs) });
+    void res.arrayBuffer().catch(() => undefined);
+    const ms = Date.now() - t0;
+    if (res.status === 401 || res.status === 403) return { ok: false, reachable: true, tokenOk: false, accountOk: false, ms, reason: "auth" };
+    if (!res.ok) return { ok: false, reachable: true, tokenOk: false, accountOk: false, ms, reason: `http-${res.status}` };
+    return { ok: true, reachable: true, tokenOk: true, accountOk: true, ms };
+  } catch {
+    return { ok: false, reachable: false, tokenOk: false, accountOk: false, ms: Date.now() - t0, reason: "network" };
+  }
 }
 
 const STORE_PREFIX = "stencil-ai-v1:";

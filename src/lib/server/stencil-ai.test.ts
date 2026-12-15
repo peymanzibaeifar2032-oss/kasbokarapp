@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
-import { appKeyOk, convertWithFallback, corsHeaders, enabledProviders, mergeStencilEnv, parseDataUrl, sealSecret, unsealSecret, unpackStoredRow, STENCIL_PROMPT, STENCIL_NEGATIVE_PROMPT, STENCIL_PROMPT_TRACING, STENCIL_PROMPT_GUIDED, promptWithAvoid, configFlags, testCloudflare, reasonFrom, safeDetail, failureMessageFa, nextQuotaResetIso, clearExhausted, exhaustedUntil, targetKey, buildTargets } from "./stencil-ai.ts";
+import { appKeyOk, convertWithFallback, corsHeaders, enabledProviders, mergeStencilEnv, parseDataUrl, sealSecret, unsealSecret, unpackStoredRow, STENCIL_PROMPT, STENCIL_NEGATIVE_PROMPT, STENCIL_PROMPT_TRACING, STENCIL_PROMPT_GUIDED, promptWithAvoid, configFlags, testCloudflare, reasonFrom, safeDetail, failureMessageFa, nextQuotaResetIso, clearExhausted, exhaustedUntil, targetKey, buildTargets, listSlots, testPollinations, POLLINATIONS_MODELS } from "./stencil-ai.ts";
 
 const PNG_1PX = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const img = parseDataUrl(`data:image/png;base64,${PNG_1PX}`, 10_000)!;
@@ -306,5 +306,110 @@ describe("stencil ai real failure reasons", () => {
       { accountId: "c".repeat(32), token: "t4" },
     ]);
     assert.deepEqual(t.map((x) => [x.p.id, x.entry]), [["cloudflare", 1], ["cloudflare", 2], ["cloudflare", 3], ["gemini", undefined]]);
+  });
+
+  it("fails over across mixed providers: Cloudflare main, Cloudflare extra, then Pollinations", async () => {
+    const accA = "a".repeat(32);
+    const accB = "b".repeat(32);
+    const calls: string[] = [];
+    const models: string[] = [];
+    const fake = (async (url: string, init?: RequestInit) => {
+      const u = String(url);
+      if (u.includes("pollinations")) {
+        calls.push("P");
+        models.push(String((init!.body as FormData).get("model")));
+        return Response.json({ data: [{ b64_json: PNG_1PX }] });
+      }
+      calls.push(u.includes(accA) ? "A" : "B");
+      if (u.includes(accA)) return new Response(JSON.stringify({ errors: [{ code: 4006, message: "daily free allocation used" }] }), { status: 429 });
+      return new Response("Too many requests", { status: 429 });
+    }) as unknown as typeof fetch;
+    const env = { STENCIL_CF_ACCOUNT_ID: accA, STENCIL_CF_API_TOKEN: "t1", STENCIL_POLLINATIONS_KEY: "pk-secret-123456" };
+    const extra = [{ accountId: accB, token: "t2" }];
+    const t0 = Date.parse("2026-12-15T10:00:00Z");
+    const r1 = await convertWithFallback({ image: img }, env, fake, 5000, extra, () => t0);
+    assert.equal(r1.ok, true);
+    assert.equal(r1.ok && r1.provider, "pollinations");
+    assert.ok(r1.ok && r1.providerName.includes("klein"));
+    assert.deepEqual(calls, ["A", "B", "P"]);
+    assert.deepEqual(models, ["klein"]);
+    assert.deepEqual(r1.attempts.map((a) => a.slot), ["cf:main", "cf:x1", "pol:klein"]);
+    // 1 minute later: A is exhausted until reset, B only paused for 5 minutes, so both are skipped
+    calls.length = 0;
+    await convertWithFallback({ image: img }, env, fake, 5000, extra, () => t0 + 60_000);
+    assert.deepEqual(calls, ["P"]);
+    // 6 minutes later B is tried again, A still skipped
+    calls.length = 0;
+    await convertWithFallback({ image: img }, env, fake, 5000, extra, () => t0 + 6 * 60_000);
+    assert.deepEqual(calls, ["B", "P"]);
+    assert.ok(!JSON.stringify(r1.attempts).includes("secret"));
+  });
+
+  it("an empty Pollinations balance (402) pauses all Pollinations models until the reset", async () => {
+    const calls: string[] = [];
+    const fake = (async (url: string) => {
+      const u = String(url);
+      calls.push(u.includes("pollinations") ? "P" : "G");
+      if (u.includes("pollinations")) return new Response(JSON.stringify({ error: { message: "insufficient pollen balance" } }), { status: 402 });
+      return Response.json({ candidates: [{ content: { parts: [{ inlineData: { data: PNG_1PX } }] } }] });
+    }) as unknown as typeof fetch;
+    const env = { STENCIL_POLLINATIONS_KEY: "pk-123456789", STENCIL_GEMINI_API_KEY: "g" };
+    const prefs = [{ id: "pol:klein", enabled: true }, { id: "pol:kontext", enabled: true }, { id: "gemini", enabled: true }];
+    const r = await convertWithFallback({ image: img }, env, fake, 5000, [], () => Date.parse("2026-12-15T10:00:00Z"), prefs);
+    assert.equal(r.ok && r.provider, "gemini");
+    assert.deepEqual(calls, ["P", "G"]); // kontext was skipped without a call
+    assert.deepEqual(r.attempts.map((a) => [a.slot, a.reason]), [["pol:klein", "billing"], ["pol:kontext", "limit"], ["gemini", undefined]]);
+  });
+
+  it("multi-model selection: owner order, on/off switches and the model the app asks for", async () => {
+    const seen: string[] = [];
+    const fake = (async (_u: string, init?: RequestInit) => {
+      seen.push(String((init!.body as FormData).get("model")));
+      return Response.json({ data: [{ b64_json: PNG_1PX }] });
+    }) as unknown as typeof fetch;
+    const env = { STENCIL_POLLINATIONS_KEY: "pk-123456789", STENCIL_AGNES_API_KEY: "agnes-key" };
+    // default: only FLUX.2 klein is on; the other models are off until the owner enables them
+    assert.deepEqual(buildTargets(env).map((t) => t.slotId), ["pol:klein"]);
+    const prefs = [
+      { id: "pol:flex", enabled: true },
+      { id: "pol:klein", enabled: false },
+      { id: "pol:kontext", enabled: true },
+      { id: "agnes", enabled: true },
+      { id: "bogus", enabled: true },
+    ];
+    assert.deepEqual(buildTargets(env, [], prefs).map((t) => t.slotId), ["pol:flex", "pol:kontext"]); // klein off, agnes never called, bogus dropped
+    await convertWithFallback({ image: img }, env, fake, 5000, [], Date.now, prefs);
+    assert.deepEqual(seen, ["black-forest-labs/flux.2-flex"]);
+    // the app picks a model: it goes first; a disabled or unknown id is ignored
+    seen.length = 0;
+    await convertWithFallback({ image: img, model: "pol:kontext" }, env, fake, 5000, [], Date.now, prefs);
+    assert.deepEqual(seen, ["black-forest-labs/flux.1-kontext-pro"]);
+    seen.length = 0;
+    await convertWithFallback({ image: img, model: "pol:klein" }, env, fake, 5000, [], Date.now, prefs);
+    assert.deepEqual(seen, ["black-forest-labs/flux.2-flex"]);
+    seen.length = 0;
+    await convertWithFallback({ image: img, model: "nonsense" }, env, fake, 5000, [], Date.now, prefs);
+    assert.deepEqual(seen, ["black-forest-labs/flux.2-flex"]);
+  });
+
+  it("listSlots keeps the owner's order, appends new slots, and shows slots without keys as not ready", () => {
+    const slots = listSlots({}, [], [{ id: "xai", enabled: false }, { id: "cf:main", enabled: true }]);
+    assert.deepEqual(slots.slice(0, 2).map((s) => [s.id, s.enabled, s.ready]), [["xai", false, false], ["cf:main", true, false]]);
+    assert.equal(slots.length, 1 + POLLINATIONS_MODELS.length + 3 + 1); // main + models + gemini/openai/xai + agnes
+    const ids = slots.map((s) => s.id);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.ok(ids.includes("agnes") && ids.includes("pol:mai27flash"));
+    assert.equal(slots.find((s) => s.id === "agnes")!.wired, false);
+  });
+
+  it("testPollinations checks the key without generating anything", async () => {
+    const ok = (async (u: string) => {
+      assert.ok(String(u).endsWith("/account/balance"));
+      return new Response("{}", { status: 200 });
+    }) as unknown as typeof fetch;
+    const bad = (async () => new Response("{}", { status: 401 })) as unknown as typeof fetch;
+    assert.equal((await testPollinations({ STENCIL_POLLINATIONS_KEY: "k" }, ok)).ok, true);
+    assert.equal((await testPollinations({ STENCIL_POLLINATIONS_KEY: "k" }, bad)).reason, "auth");
+    assert.equal((await testPollinations({}, ok)).reason, "not-configured");
   });
 });

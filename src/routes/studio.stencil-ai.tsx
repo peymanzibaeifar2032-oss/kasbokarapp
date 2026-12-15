@@ -17,7 +17,24 @@ type Flags = { appKey: boolean; cloudflareAccount: boolean; cloudflareToken: boo
 type EntryTest = { ok: boolean; message: string; at: string } | null;
 type PrimaryEntry = { account: string; exhaustedUntil: string | null; test: EntryTest };
 type ExtraEntry = { id: number; label: string; account: string; tokenSet: boolean; exhaustedUntil: string | null; test: EntryTest };
+type SlotRow = {
+  id: string;
+  name: string;
+  provider: string;
+  model?: string;
+  cost: "free-quota" | "free-credit" | "paid" | "pending";
+  wired: boolean;
+  ready: boolean;
+  enabled: boolean;
+  account?: string;
+  extraId?: number;
+  canTest: boolean;
+  exhaustedUntil: string | null;
+  test: EntryTest;
+};
 type OwnerStatus = {
+  slots?: SlotRow[];
+  keys?: { pollinations: boolean; agnes: boolean };
   ok: boolean;
   ready?: boolean;
   stored?: Flags;
@@ -35,58 +52,75 @@ function tehranTime(iso: string) {
   }
 }
 
-function EntryRow({
+type TestResult = {
+  ok: boolean;
+  reachable?: boolean;
+  tokenOk?: boolean;
+  accountOk?: boolean;
+  ms?: number;
+  message?: string;
+  error?: string;
+};
+
+const COST_FA: Record<SlotRow["cost"], string> = {
+  "free-quota": "رایگان · سهمیه روزانه",
+  "free-credit": "رایگان · با اعتبار رایگان کلید",
+  paid: "پولی · فقط اگر خودت کلید گذاشتی",
+  pending: "منتظر کلید",
+};
+
+function SlotItem({
   index,
-  title,
-  account,
-  exhaustedUntil,
-  test,
+  slot,
   busy,
   onTest,
   onRemove,
   onUp,
   onDown,
+  onToggle,
 }: {
   index: number;
-  title: string;
-  account: string;
-  exhaustedUntil: string | null;
-  test: EntryTest;
+  slot: SlotRow;
   busy: boolean;
   onTest: () => void;
   onRemove?: () => void;
   onUp?: () => void;
   onDown?: () => void;
+  onToggle: () => void;
 }) {
+  const state = !slot.wired ? "منتظر کلید و اتصال" : !slot.ready ? "کلید ندارد" : !slot.enabled ? "غیرفعال" : slot.exhaustedUntil ? `سهمیه تمام شده؛ تا ${tehranTime(slot.exhaustedUntil)} کنار گذاشته می‌شود` : "آماده";
+  const stateCls = !slot.wired || !slot.ready || !slot.enabled ? "bg-slate-100 text-slate-700" : slot.exhaustedUntil ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800";
   return (
     <li className="grid gap-2 rounded-2xl border border-border bg-white px-4 py-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-bold">
-          {index}. {title}
+          {index}. {slot.name}
         </span>
         <span dir="ltr" className="text-xs text-muted">
-          {account}
+          {slot.account ?? ""}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-        {exhaustedUntil ? (
-          <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-900">سهمیه تمام شده؛ تا {tehranTime(exhaustedUntil)} کنار گذاشته می‌شود</span>
-        ) : (
-          <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">آماده</span>
-        )}
-        {test ? (
-          <span className={`rounded-full px-3 py-1 ${test.ok ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}`}>
-            آخرین آزمایش: {test.ok ? "سالم" : "ناموفق"}
+        <span className={`rounded-full px-3 py-1 ${stateCls}`}>{state}</span>
+        <span className="rounded-full bg-[#f6f4ff] px-3 py-1 text-[#5b43d6]">{COST_FA[slot.cost]}</span>
+        {slot.test ? (
+          <span className={`rounded-full px-3 py-1 ${slot.test.ok ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}`}>
+            آخرین آزمایش: {slot.test.ok ? "سالم" : "ناموفق"}
           </span>
-        ) : (
+        ) : slot.canTest ? (
           <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-700">آزمایش نشده</span>
-        )}
+        ) : null}
       </div>
-      {test && !test.ok ? <p className="text-xs leading-6 text-red-800">{test.message}</p> : null}
+      {slot.test && !slot.test.ok ? <p className="text-xs leading-6 text-red-800">{slot.test.message}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onTest}>
-          آزمایش اتصال
+        <Button type="button" variant="outline" size="sm" disabled={busy || !slot.wired} onClick={onToggle}>
+          {slot.enabled ? "غیرفعال کن" : "فعال کن"}
         </Button>
+        {slot.canTest ? (
+          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onTest}>
+            آزمایش اتصال
+          </Button>
+        ) : null}
         {onUp ? (
           <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onUp} aria-label="بالاتر">
             <ArrowUp className="size-4" />
@@ -106,15 +140,6 @@ function EntryRow({
     </li>
   );
 }
-type TestResult = {
-  ok: boolean;
-  reachable?: boolean;
-  tokenOk?: boolean;
-  accountOk?: boolean;
-  ms?: number;
-  message?: string;
-  error?: string;
-};
 
 function Flag({ on, label }: { on: boolean; label: string }) {
   return (
@@ -153,6 +178,7 @@ function StencilAiPage() {
   const [xToken, setXToken] = useState("");
   const [xAccount, setXAccount] = useState("");
   const [xLabel, setXLabel] = useState("");
+  const [polKey, setPolKey] = useState("");
 
   const load = useCallback(async () => {
     setError("");
@@ -252,10 +278,20 @@ function StencilAiPage() {
     }
   }
 
-  async function testExtra(id: number) {
+  async function saveSlots(next: SlotRow[]) {
+    await extraOp("slots-save", { slots: next.map((s) => ({ id: s.id, enabled: s.enabled })) });
+  }
+
+  async function savePolKey(e: FormEvent) {
+    e.preventDefault();
+    const ok = await extraOp("configure", { pollinationsKey: polKey.trim() }, "کلید Pollinations ذخیره شد. آزمایش اتصالش را بزن.");
+    if (ok) setPolKey("");
+  }
+
+  async function testExtra(slot: string) {
     setBusy(true);
     try {
-      const data = await api<TestResult>("/api/stencil-ai?op=test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+      const data = await api<TestResult>("/api/stencil-ai?op=test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slot }) });
       if (data.ok) toast.success(data.message || "اتصال برقرار است.");
       else toast.error(data.message || data.error || "اتصال برقرار نشد.");
     } catch (err) {
@@ -399,38 +435,40 @@ function StencilAiPage() {
             <Layers className="size-4" /> ترتیب حساب‌ها (پشتیبان خودکار)
           </h2>
           <p className="mb-3 text-sm leading-7 text-muted">
-            اسکیچ همیشه اول از حساب شماره ۱ استفاده می‌کند. وقتی سهمیه‌اش تمام شد یا خطای محدودیت داد، خودکار می‌رود سراغ حساب بعدی و حساب تمام‌شده تا ساعت ۳:۳۰ بامداد (به وقت تهران) دوباره امتحان نمی‌شود. فقط وقتی همه تمام شده باشند، خطا نشان داده می‌شود.
+            اسکیچ همیشه اول از ردیف شماره ۱ استفاده می‌کند. وقتی سهمیه‌اش تمام شد یا خطای محدودیت داد، خودکار می‌رود سراغ ردیف فعال بعدی و حساب تمام‌شده تا ساعت ۳:۳۰ بامداد (به وقت تهران) دوباره امتحان نمی‌شود. فقط وقتی همه تمام شده باشند، خطا نشان داده می‌شود.
           </p>
           <ul className="space-y-2">
-            {status?.primary ? (
-              <EntryRow
-                index={1}
-                title="حساب اصلی"
-                account={status.primary.account}
-                exhaustedUntil={status.primary.exhaustedUntil}
-                test={status.primary.test}
-                busy={busy || forbidden}
-                onTest={() => void runTest()}
-              />
-            ) : (
-              <li className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">حساب اصلی هنوز ثبت نشده.</li>
-            )}
-            {(status?.extras ?? []).map((x, i, all) => (
-              <EntryRow
-                key={x.id}
-                index={i + 2}
-                title={x.label || "حساب پشتیبان"}
-                account={x.account}
-                exhaustedUntil={x.exhaustedUntil}
-                test={x.test}
-                busy={busy || forbidden}
-                onTest={() => void testExtra(x.id)}
-                onRemove={() => void extraOp("cf-remove", { id: x.id }, "حذف شد.")}
-                onUp={i > 0 ? () => void extraOp("cf-move", { id: x.id, dir: "up" }) : undefined}
-                onDown={i < all.length - 1 ? () => void extraOp("cf-move", { id: x.id, dir: "down" }) : undefined}
-              />
-            ))}
+            {(status?.slots ?? []).map((s, i, all) => {
+              const swap = (j: number) => {
+                const next = [...all];
+                [next[i], next[j]] = [next[j]!, next[i]!];
+                void saveSlots(next);
+              };
+              return (
+                <SlotItem
+                  key={s.id}
+                  index={i + 1}
+                  slot={s}
+                  busy={busy || forbidden}
+                  onTest={() => void testExtra(s.id)}
+                  onToggle={() => void saveSlots(all.map((x) => (x.id === s.id ? { ...x, enabled: !x.enabled } : x)))}
+                  onRemove={s.extraId != null ? () => void extraOp("cf-remove", { id: s.extraId }, "حذف شد.") : undefined}
+                  onUp={i > 0 ? () => swap(i - 1) : undefined}
+                  onDown={i < all.length - 1 ? () => swap(i + 1) : undefined}
+                />
+              );
+            })}
           </ul>
+          <form className="mt-4 grid gap-3" onSubmit={(e) => void savePolKey(e)} autoComplete="off">
+            <h3 className="text-sm font-bold">کلید Pollinations (رایگان)</h3>
+            <p className="text-xs leading-6 text-muted">
+              Pollinations برای ساخت تصویر کلید لازم دارد. کلید رایگان را از enter.pollinations.ai بگیر؛ اعتبار رایگان آن محدود است و همه مدل‌های Pollinations از یک اعتبار مصرف می‌کنند. وضعیت: {status?.keys?.pollinations ? "ثبت شده" : "ثبت نشده"}.
+            </p>
+            <Input type="password" name="pollinations-key" autoComplete="new-password" dir="ltr" className="h-12" value={polKey} onChange={(e) => setPolKey(e.target.value)} placeholder={status?.keys?.pollinations ? "برای جایگزینی، کلید تازه را بنویس" : "کلید Pollinations"} />
+            <Button type="submit" variant="outline" disabled={busy || forbidden || polKey.trim().length < 8} className="h-12 rounded-2xl font-bold">
+              ذخیره کلید
+            </Button>
+          </form>
           <form className="mt-4 grid gap-3" onSubmit={(e) => void addExtra(e)} autoComplete="off">
             <h3 className="text-sm font-bold">افزودن حساب پشتیبان</h3>
             <Input dir="ltr" className="h-12" value={xLabel} onChange={(e) => setXLabel(e.target.value)} placeholder="نام دلخواه (اختیاری)" maxLength={40} />

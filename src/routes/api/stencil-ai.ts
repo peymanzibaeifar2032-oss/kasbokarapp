@@ -2,11 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { auth, authConfigured } from "@/lib/auth/server";
 import { isStudioOwnerEmail } from "@/lib/studio-owner";
 import { allowRate, clientKey } from "@/lib/server/rate-limit";
-import { addCfExtra, listCfExtras, loadStoredSecrets, moveCfExtra, removeCfExtra, saveCfExtraTest, saveStoredSecrets } from "@/lib/server/stencil-ai-store";
+import { addCfExtra, listCfExtras, loadSlotPrefs, loadStoredSecrets, moveCfExtra, removeCfExtra, saveCfExtraTest, saveSlotPrefs, saveStoredSecrets } from "@/lib/server/stencil-ai-store";
 import {
   PROVIDERS,
   clearExhausted,
   exhaustedUntil,
+  listSlots,
+  testPollinations,
+  type SlotPref,
   targetKey,
   appKeyOk,
   convertWithFallback,
@@ -70,6 +73,11 @@ async function status(request: Request) {
     reason,
     dailyLimit: 150,
     hourlyLimit: 20,
+    // Models the app may send in "model": Cloudflare aliases plus every enabled, usable slot id.
+    cloudflareModels: ["dev", "klein9", "klein"],
+    models: listSlots(gated, await extraCreds(), await loadSlotPrefs())
+      .filter((s) => s.enabled && s.ready && s.wired)
+      .map((s) => ({ id: s.id, name: s.name, provider: s.provider })),
     providers: PROVIDERS.map((p) => ({
       id: p.id,
       name: p.name,
@@ -99,8 +107,9 @@ async function convert(request: Request) {
   const model = typeof body?.model === "string" ? body.model : undefined;
   const secret = process.env.BETTER_AUTH_SECRET?.trim() || "";
   const extras = secret ? (await listCfExtras(secret)).map((x) => ({ accountId: x.accountId, token: x.token })) : [];
-  const result = await convertWithFallback({ image, small, aspect, model }, env, fetch, 75_000, extras);
-  const attempts = result.attempts.map((a) => ({ provider: a.provider, entry: a.entry, ok: a.ok, status: a.status, reason: a.reason, code: a.code, detail: a.detail, ms: a.ms }));
+  const prefs = await loadSlotPrefs();
+  const result = await convertWithFallback({ image, small, aspect, model }, env, fetch, 75_000, extras, Date.now, prefs);
+  const attempts = result.attempts.map((a) => ({ provider: a.provider, slot: a.slot, entry: a.entry, ok: a.ok, status: a.status, reason: a.reason, code: a.code, detail: a.detail, ms: a.ms }));
   if (!result.ok) {
     // Real reason for the owner/app, no secrets: status, provider code and a sanitized message are safe to expose.
     console.warn("[stencil-ai] all providers failed", JSON.stringify(attempts));
@@ -126,6 +135,14 @@ const TEST_REASON_FA: Record<string, string> = {
 /** Last test result of the main account (kept in memory only; extra accounts keep theirs in the DB). */
 let primaryTest: { ok: boolean; message: string; at: string } | null = null;
 
+async function extraCreds() {
+  const secret = process.env.BETTER_AUTH_SECRET?.trim() || "";
+  return secret ? (await listCfExtras(secret)).map((x) => ({ id: x.id, label: x.label, accountId: x.accountId, token: x.token })) : [];
+}
+
+/** Last test results of slots that are not stored in the DB (main account, Pollinations). In memory only. */
+const slotTests = new Map<string, { ok: boolean; message: string; at: string }>();
+
 function maskAccount(id: string) {
   return id.length >= 8 ? `${id.slice(0, 4)}…${id.slice(-4)}` : "…";
 }
@@ -142,8 +159,29 @@ async function ownerStatus(request: Request) {
   const iso = (ms: number) => (ms ? new Date(ms).toISOString() : null);
   const primaryAccount = merged.STENCIL_CF_ACCOUNT_ID?.trim() ?? "";
   const extras = secret ? await listCfExtras(secret) : [];
+  const slots = listSlots(merged, extras.map((x) => ({ id: x.id, label: x.label, accountId: x.accountId, token: x.token })), await loadSlotPrefs()).map((s) => {
+    const ex = s.extraId != null ? extras.find((x) => x.id === s.extraId) : undefined;
+    const test = ex ? (ex.lastTestAt ? { ok: Boolean(ex.lastTestOk), message: ex.lastTestMsg, at: ex.lastTestAt } : null) : (slotTests.get(s.id) ?? (s.id === "cf:main" ? primaryTest : null));
+    return {
+      id: s.id,
+      name: s.name,
+      provider: s.provider,
+      model: s.provider === "pollinations" ? s.model : undefined,
+      cost: s.cost,
+      wired: s.wired,
+      ready: s.ready,
+      enabled: s.enabled,
+      account: s.account ? maskAccount(s.account) : undefined,
+      extraId: s.extraId,
+      canTest: s.wired && s.ready && (s.provider === "cloudflare" || s.provider === "pollinations"),
+      exhaustedUntil: iso(exhaustedUntil(s.key)),
+      test,
+    };
+  });
   return json(request, {
     ok: true,
+    slots,
+    keys: { pollinations: Boolean(merged.STENCIL_POLLINATIONS_KEY?.trim()), agnes: Boolean(merged.STENCIL_AGNES_API_KEY?.trim()) },
     primary: primaryAccount
       ? {
           account: maskAccount(primaryAccount),
@@ -176,9 +214,19 @@ async function testConnection(request: Request) {
   if (!allowRate(`stencil-ai-test:${clientKey(request)}`, 30, 60 * 60 * 1000)) {
     return json(request, { ok: false, error: "چند بار پشت‌سرهم آزمایش شد. کمی بعد دوباره بزن." }, 429);
   }
-  const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
-  const extraId = typeof body?.id === "number" ? body.id : null;
+  const body = (await request.json().catch(() => null)) as { id?: unknown; slot?: unknown } | null;
+  const slotId = typeof body?.slot === "string" ? body.slot : "";
+  let extraId = typeof body?.id === "number" ? body.id : null;
+  if (/^cf:x\d+$/.test(slotId)) extraId = Number(slotId.slice(4));
   let env = await liveEnv();
+  if (slotId.startsWith("pol:")) {
+    const r = await testPollinations(env);
+    const message = r.ok ? "کلید Pollinations کار می‌کند." : r.reason === "not-configured" ? "هنوز کلید Pollinations ثبت نشده." : r.reason === "auth" ? "کلید Pollinations قبول نشد." : r.reason === "network" ? "از سرور به Pollinations وصل نشد." : "آزمایش اتصال انجام نشد.";
+    // all Pollinations models share one key, so one result is shown on every Pollinations row
+    const at = new Date().toISOString();
+    for (const m of ["klein", "kontext", "flex", "mai27flash", "mai26flash", "mai27", "mai26"]) slotTests.set(`pol:${m}`, { ok: r.ok, message, at });
+    return json(request, { ok: r.ok, reachable: r.reachable, tokenOk: r.tokenOk, accountOk: r.accountOk, ms: r.ms, message });
+  }
   if (extraId != null) {
     const secret = process.env.BETTER_AUTH_SECRET?.trim() || "";
     const found = secret ? (await listCfExtras(secret)).find((x) => x.id === extraId) : undefined;
@@ -191,7 +239,10 @@ async function testConnection(request: Request) {
       ? "کلادفلر از همین سرور در دسترس است و توکن کار می‌کند."
       : TEST_REASON_FA[result.reason ?? ""] || "آزمایش اتصال انجام نشد.";
   if (extraId != null) await saveCfExtraTest(extraId, result.ok, message).catch(() => undefined);
-  else primaryTest = { ok: result.ok, message, at: new Date().toISOString() };
+  else {
+    primaryTest = { ok: result.ok, message, at: new Date().toISOString() };
+    slotTests.set("cf:main", primaryTest);
+  }
   return json(request, {
     ok: result.ok,
     reachable: result.reachable,
@@ -219,9 +270,9 @@ async function configure(request: Request) {
   } | null;
   const existing = await loadStoredSecrets(secret);
   const take = (v: unknown, prev: string) => (typeof v === "string" && v.trim() ? v.trim() : prev);
-  const appKey = take(body?.appKey, existing?.appKey ?? "");
-  const cfAccountId = take(body?.cfAccountId, existing?.cfAccountId ?? "");
-  const cfApiToken = take(body?.cfApiToken, existing?.cfApiToken ?? "");
+  const appKey = take(body?.appKey, existing?.appKey || process.env.STENCIL_APP_KEY?.trim() || "");
+  const cfAccountId = take(body?.cfAccountId, existing?.cfAccountId || process.env.STENCIL_CF_ACCOUNT_ID?.trim() || "");
+  const cfApiToken = take(body?.cfApiToken, existing?.cfApiToken || process.env.STENCIL_CF_API_TOKEN?.trim() || "");
   if (appKey.length < 12) return json(request, { ok: false, error: "رمز اپ باید حداقل ۱۲ حرف باشد." }, 400);
   if (!/^[a-fA-F0-9]{32}$/.test(cfAccountId)) return json(request, { ok: false, error: "شناسه حساب کلادفلر درست نیست." }, 400);
   if (cfApiToken.length < 20) return json(request, { ok: false, error: "توکن کلادفلر کامل نیست." }, 400);
@@ -242,6 +293,29 @@ async function configure(request: Request) {
 }
 
 const MAX_EXTRA_CF = 8;
+
+/** Owner-only: save the order and on/off switches of every slot (accounts and models). */
+async function saveSlots(request: Request) {
+  if (!(await ownerRequest(request))) {
+    return json(request, { ok: false, error: "فقط مدیر استودیو می‌تواند این تنظیمات را تغییر بدهد." }, 401);
+  }
+  const body = (await request.json().catch(() => null)) as { slots?: unknown } | null;
+  const secret = process.env.BETTER_AUTH_SECRET?.trim() || "";
+  const env = await liveEnv();
+  const known = new Set(listSlots(env, await extraCreds(), null).map((s) => s.id));
+  const prefs: SlotPref[] = [];
+  const seen = new Set<string>();
+  for (const item of Array.isArray(body?.slots) ? (body!.slots as unknown[]) : []) {
+    const it = item as { id?: unknown; enabled?: unknown };
+    if (typeof it?.id !== "string" || !known.has(it.id) || seen.has(it.id)) continue;
+    seen.add(it.id);
+    prefs.push({ id: it.id, enabled: it.enabled !== false });
+  }
+  if (!prefs.length || !secret) return json(request, { ok: false, error: "فهرست معتبر نیست." }, 400);
+  await saveSlotPrefs(prefs);
+  clearExhausted();
+  return json(request, { ok: true });
+}
 
 /** Owner-only: add / remove / reorder the extra Cloudflare accounts used when the main one hits its limit. */
 async function manageExtras(request: Request, op: string) {
@@ -292,6 +366,7 @@ export const Route = createFileRoute("/api/stencil-ai")({
           const op = new URL(request.url).searchParams.get("op");
           if (op === "configure") return await configure(request);
           if (op === "test") return await testConnection(request);
+          if (op === "slots-save") return await saveSlots(request);
           if (op === "cf-add" || op === "cf-remove" || op === "cf-move") return await manageExtras(request, op);
           if (op === "owner-status") return await ownerStatus(request);
           return await convert(request);

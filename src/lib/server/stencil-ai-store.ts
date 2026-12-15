@@ -157,3 +157,37 @@ export async function saveCfExtraTest(id: number, ok: boolean, message: string) 
   const sql = await ensureExtraTable();
   await sql.query(`update stencil_ai_cf_extra set last_test_ok=$1, last_test_at=now(), last_test_msg=$2 where id=$3`, [ok, message.slice(0, 200), id]);
 }
+
+// ---- order + on/off switches for every slot (accounts and models). Own table. ----
+
+import type { SlotPref } from "@/lib/server/stencil-ai";
+
+async function ensureSlotTable() {
+  const sql = await getSql();
+  await sql.query(`create table if not exists stencil_ai_slots (
+    slot_id text primary key,
+    position integer not null,
+    enabled boolean not null default true,
+    updated_at timestamptz not null default now()
+  )`);
+  return sql;
+}
+
+/** null = the owner never saved an order, so the built-in default order applies. */
+export async function loadSlotPrefs(): Promise<SlotPref[] | null> {
+  try {
+    const sql = await ensureSlotTable();
+    const rows = await sql.query<{ slot_id: string; enabled: boolean }>(`select slot_id, enabled from stencil_ai_slots order by position`);
+    return rows.length ? rows.map((r) => ({ id: r.slot_id, enabled: Boolean(r.enabled) })) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveSlotPrefs(prefs: SlotPref[]) {
+  const sql = await ensureSlotTable();
+  await sql.query(`delete from stencil_ai_slots`);
+  for (let i = 0; i < prefs.length; i++) {
+    await sql.query(`insert into stencil_ai_slots (slot_id, position, enabled) values ($1,$2,$3)`, [prefs[i]!.id, i + 1, prefs[i]!.enabled]);
+  }
+}
