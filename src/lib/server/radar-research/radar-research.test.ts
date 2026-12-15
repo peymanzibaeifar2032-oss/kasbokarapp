@@ -412,3 +412,62 @@ describe("radar research sync", () => {
     assert.equal(p.paired, true);
   });
 });
+
+// ---------- RADAR chat proxy ----------
+import { handleChatProxy, resetChatCaps } from "./chat-proxy.ts";
+describe("radar chat proxy", () => {
+  const SECRET = "c".repeat(40);
+  const env = { RADAR_RESEARCH_TOKEN_SECRET: SECRET, RADAR_SEARCH_BASE_URL: "https://relay.example.workers.dev/search", RADAR_SEARCH_RELAY_SECRET: "r".repeat(32) };
+  const req = (tok: string | null, body = '{"messages":[{"role":"user","content":"hi"}]}') =>
+    new Request("https://x.test/api/radar-research?op=chat", { method: "POST", headers: tok ? { authorization: "Bearer " + tok } : {}, body });
+  it("refuses without a valid token and never calls the relay", async () => {
+    resetChatCaps();
+    let called = 0;
+    const res = await handleChatProxy(req(null), "chat", { env, fetchImpl: (async () => { called++; return new Response("x"); }) as typeof fetch });
+    assert.equal(res.status, 401); assert.equal(called, 0);
+  });
+  it("forwards to <relay origin>/chat with the server-side secret and streams back", async () => {
+    resetChatCaps();
+    const { token } = issueResearchToken(SECRET, "phone");
+    let url = "", auth = "";
+    const fetchImpl = (async (u: string | URL, init?: RequestInit) => { url = String(u); auth = String((init?.headers as Record<string, string>).authorization); return new Response('data: {"d":"سلام"}\n\n', { headers: { "content-type": "text/event-stream" } }); }) as typeof fetch;
+    const res = await handleChatProxy(req(token), "chat", { env, fetchImpl });
+    assert.equal(res.status, 200); assert.equal(url, "https://relay.example.workers.dev/chat"); assert.equal(auth, "Bearer " + "r".repeat(32));
+    assert.match(await res.text(), /سلام/);
+  });
+  it("checks Google-login approval and applies the per-person daily cap", async () => {
+    resetChatCaps();
+    const { token } = issueResearchToken(SECRET, "g.42");
+    const ok = (async () => new Response("{}")) as typeof fetch;
+    const pending = await handleChatProxy(req(token), "image", { env, fetchImpl: ok, access: async () => ({ status: "pending", dailyLimit: null }) });
+    assert.equal(pending.status, 401);
+    let last = 0; const t0 = Date.now();
+    for (let i = 0; i < 26; i++) last = (await handleChatProxy(req(token), "image", { env, fetchImpl: ok, access: async () => ({ status: "approved", dailyLimit: null }), now: () => t0 + i * 61_000 })).status;
+    assert.equal(last, 429);
+  });
+});
+
+
+describe("radar stencil op", () => {
+  it("makes a PNG stencil locally without calling the relay, and rejects bad input", async () => {
+    resetChatCaps();
+    const SECRET = "c".repeat(40);
+    const env = { RADAR_RESEARCH_TOKEN_SECRET: SECRET, RADAR_SEARCH_BASE_URL: "https://relay.example.workers.dev/search", RADAR_SEARCH_RELAY_SECRET: "r".repeat(32) };
+    const { token } = issueResearchToken(SECRET, "phone");
+    let called = 0;
+    const fetchImpl = (async () => { called++; return new Response("x"); }) as typeof fetch;
+    const w = 64, h = 64; const g = new Uint8Array(w * h).fill(230);
+    for (let y = 16; y < 48; y++) for (let x = 16; x < 48; x++) g[y * w + x] = 20;
+    const mk = (b: unknown) => new Request("https://x.test/api/radar-research?op=stencil", { method: "POST", headers: { authorization: "Bearer " + token }, body: JSON.stringify(b) });
+    const ok = await handleChatProxy(mk({ w, h, gray: Buffer.from(g).toString("base64") }), "stencil", { env, fetchImpl });
+    const j = (await ok.json()) as { image?: string };
+    assert.equal(ok.status, 200); assert.match(j.image ?? "", /^data:image\/png;base64,/); assert.equal(called, 1); // relay failed -> local fallback
+    const bad = await handleChatProxy(mk({ w, h, gray: "AAAA" }), "stencil", { env, fetchImpl });
+    assert.equal(bad.status, 400);
+    let sent: { mode?: string; images?: string[] } = {};
+    const aiFetch = (async (_u: unknown, init?: RequestInit) => { sent = JSON.parse(String(init?.body)); return new Response(JSON.stringify({ image: "data:image/jpeg;base64,/9j/AAAA" }), { status: 200 }); }) as typeof fetch;
+    const ai = await handleChatProxy(mk({ w, h, gray: Buffer.from(g).toString("base64") }), "stencil", { env, fetchImpl: aiFetch });
+    const aj = (await ai.json()) as { image?: string; provider?: string };
+    assert.equal(aj.provider, "ai-stencil"); assert.equal(sent.mode, "stencil"); assert.match(sent.images?.[0] ?? "", /^data:image\/png;base64,/);
+  });
+});
