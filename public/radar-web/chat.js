@@ -140,8 +140,9 @@
       var srcImg = (!voice && (stencilMode || sIntent)) ? (images[0] || lastImage()) : null;
       if (srcImg) {
         am.content = "در حال ساخت استنسیل… ✏️"; node.replaceWith(node = bubble(am));
-        var sd = await (await api("stencil", await grayOf(srcImg))).json();
-        am.content = "استنسیل آماده است ✨\nخطوط اصلی پررنگ، دور سایه‌ها خط، و تیرگی‌ها با نقطه‌چین (هرچه تیره‌تر، متراکم‌تر)."; am.img = sd.image; am.provider = "استنسیل (بدون هوش مصنوعی)";
+        var sd = await Promise.race([(async function () { return (await api("stencil", await grayOf(srcImg))).json(); })(), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("ساخت استنسیل طول کشید؛ دوباره امتحان کن.")); }, 80000); })]);
+        if (!sd || typeof sd.image !== "string") throw new Error("استنسیل ساخته نشد؛ دوباره امتحان کن.");
+        am.content = "استنسیل آماده است ✨\nخطوط تمیز، همه‌ی سایه‌ها نقطه‌چین (هرچه تیره‌تر، پرتراکم‌تر) و فقط تیره‌ترین جاها سیاه."; am.img = sd.image; am.provider = sd.provider === "ai-stencil" ? "استنسیل نقطه‌ای (هوش مصنوعی)" : "استنسیل (بدون هوش مصنوعی)";
       } else if (!voice && stencilMode) {
         am.content = "📎 اول عکس را پیوست کن، بعد دوباره بفرست تا استنسیلش را بسازم.";
       } else if (!voice && (imgMode || (!images.length && GEN_RE.test(text)))) {

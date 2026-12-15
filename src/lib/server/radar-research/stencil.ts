@@ -107,29 +107,41 @@ export function makeStencilLayers(gray: Uint8Array, w: number, h: number, opts: 
   dropSmall(dark, w, h, Math.round(70 * s * s), 1);
   dropSmall(dark, w, h, Math.round(40 * s * s), 0);
 
-  // ---- 2) SHADOWS: mid-shadow band boundary as evenly spaced dots
-  const bs = blur(sm, w, h, 3.2 * s);
-  const tSh = quantile(bs, Math.min(0.6, Math.max(0.15, 0.36 * (opts.shadow ?? 1))));
-  let sh: Uint8Array = new Uint8Array(n);
-  for (let i = 0; i < n; i++) sh[i] = bs[i] <= tSh ? 1 : 0;
-  const r2 = Math.max(1, Math.round(2.5 * s));
-  sh = morph(morph(sh, w, h, r2, false), w, h, r2, true);
-  sh = morph(morph(sh, w, h, r2, true), w, h, r2, false);
-  dropSmall(sh, w, h, Math.round(400 * s * s), 1);
-  dropSmall(sh, w, h, Math.round(250 * s * s), 0);
-  const darkNear = morph(dark, w, h, Math.max(2, Math.round(3 * s)), true);
+  // ---- 2) SHADOWS: every tone except the darkest band becomes stipple (blue-noise error diffusion on a dot grid)
+  const bs = blur(sm, w, h, 1.4 * s);
+  const tW = Math.min(225, Math.max(150, quantile(bs, 0.97) - 45)); // lighter than this stays pure white
+  const span = Math.max(30, tW - tDark);
+  const c = Math.max(2, (2.6 * s) / Math.sqrt(Math.max(0.5, opts.dots ?? 1)));
+  const gw = Math.ceil(w / c), gh = Math.ceil(h / c);
+  const tone = new Float32Array(gw * gh);
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+    let acc = 0, cnt = 0;
+    for (let y = Math.floor(gy * c); y < Math.min(h, Math.floor((gy + 1) * c)); y++) for (let x = Math.floor(gx * c); x < Math.min(w, Math.floor((gx + 1) * c)); x++) { acc += bs[y * w + x]; cnt++; }
+    const v = cnt ? acc / cnt : 255;
+    const t = Math.max(0, Math.min(1, (tW - v) / span));
+    tone[gy * gw + gx] = t < 0.1 ? 0 : Math.pow(t, 1.7) * 0.8 * (opts.shadow ?? 1);
+  }
+  let seed = 1234567;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+  const err = new Float32Array(gw * gh);
   const shadows = new Uint8Array(n);
-  const sup = new Uint8Array(n);
-  const spacing = Math.max(4, Math.round(6.5 * s / Math.max(0.5, opts.dots ?? 1)));
-  const dotR = Math.max(1, 1.15 * s);
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    const i = y * w + x;
-    if (!sh[i] || (sh[i - 1] && sh[i + 1] && sh[i - w] && sh[i + w])) continue; // boundary pixel of shadow region
-    if (darkNear[i] || sup[i]) continue;
-    stamp(shadows, w, h, x, y, dotR);
-    // suppress nearby boundary so dots are evenly spaced along the contour
-    const R = spacing, R2 = R * R;
-    for (let yy = -R; yy <= R; yy++) for (let xx = -R; xx <= R; xx++) { if (xx * xx + yy * yy > R2) continue; const px = x + xx, py = y + yy; if (px >= 0 && px < w && py >= 0 && py < h) sup[py * w + px] = 1; }
+  const darkNear = morph(dark, w, h, 1, true);
+  for (let gy = 0; gy < gh; gy++) {
+    const ltr = gy % 2 === 0;
+    for (let k = 0; k < gw; k++) {
+      const gx = ltr ? k : gw - 1 - k, i = gy * gw + gx;
+      if (tone[i] <= 0) { err[i] = 0; continue; }
+      const v = tone[i] + err[i];
+      const on = v >= 0.5 + (rnd() - 0.5) * 0.15;
+      const e = v - (on ? 1 : 0);
+      const dx = ltr ? 1 : -1;
+      if (gx + dx >= 0 && gx + dx < gw) err[i + dx] += (e * 7) / 16;
+      if (gy + 1 < gh) { if (gx - dx >= 0 && gx - dx < gw) err[i + gw - dx] += (e * 3) / 16; err[i + gw] += (e * 5) / 16; if (gx + dx >= 0 && gx + dx < gw) err[i + gw + dx] += e / 16; }
+      if (!on) continue;
+      const cx = Math.round((gx + 0.5 + (rnd() - 0.5) * 0.6) * c), cy = Math.round((gy + 0.5 + (rnd() - 0.5) * 0.6) * c);
+      if (cx < 0 || cy < 0 || cx >= w || cy >= h || darkNear[cy * w + cx]) continue;
+      stamp(shadows, w, h, cx, cy, Math.max(0.75, (0.6 + 0.55 * tone[i]) * s));
+    }
   }
 
   // ---- 1) LINES: Canny-style on the smoothed image
@@ -155,7 +167,7 @@ export function makeStencilLayers(gray: Uint8Array, w: number, h: number, opts: 
   for (let i = 0; i < n; i++) if (nms[i] >= hiT) { edge[i] = 1; stack[sp++] = i; }
   while (sp) { const p = stack[--sp]; const x = p % w, y = (p / w) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 1 || yy < 1 || xx >= w - 1 || yy >= h - 1) continue; const q = yy * w + xx; if (!edge[q] && nms[q] >= loT) { edge[q] = 1; stack[sp++] = q; } } }
   dropSmall(edge, w, h, Math.round(22 * s), 1); // short fragments = texture noise
-  const lines = morph(edge, w, h, 1, true); // uniform stroke ~3px
+  const lines = s >= 1.2 ? morph(edge, w, h, 1, true) : edge; // thin pen line
 
   // ---- combine (darks over lines over shadow dots)
   const combined = new Uint8Array(n).fill(255);
@@ -191,7 +203,7 @@ export function encodePng(gray: Uint8Array, w: number, h: number): Uint8Array {
 
 export const STENCIL_MAX_SIDE = 1400;
 export const STENCIL_MAX_PIXELS = 1_600_000;
-const WORK_SIDE = 820;
+const WORK_SIDE = 1000;
 
 /** Area-average downscale so the CPU cost on the server stays small (~0.5 s). */
 function downscale(g: Uint8Array, w: number, h: number): { g: Uint8Array; w: number; h: number } {
@@ -226,4 +238,19 @@ export function stencilFromBody(body: unknown): { image: string; w: number; h: n
   const res: { image: string; w: number; h: number; layers?: { lines: string; shadows: string; darks: string } } = { image: png(L.combined, d.w, d.h), w: d.w, h: d.h };
   if (b.layers === true) res.layers = { lines: png(L.lines, d.w, d.h), shadows: png(L.shadows, d.w, d.h), darks: png(L.darks, d.w, d.h) };
   return res;
+}
+
+/** Grayscale PNG (max side 768) of a valid stencil request, as input for the AI stencil; null if the body is invalid. */
+export function stencilAiInput(body: unknown): { image: string; w: number; h: number } | null {
+  const b = body as { w?: unknown; h?: unknown; gray?: unknown } | null;
+  const w = Number(b?.w), h = Number(b?.h);
+  if (!Number.isInteger(w) || !Number.isInteger(h) || w < 32 || h < 32 || w > STENCIL_MAX_SIDE || h > STENCIL_MAX_SIDE || w * h > STENCIL_MAX_PIXELS) return null;
+  if (typeof b?.gray !== "string" || !/^[A-Za-z0-9+/=]+$/.test(b.gray)) return null;
+  const bytes = Uint8Array.from(Buffer.from(b.gray, "base64"));
+  if (bytes.length !== w * h) return null;
+  const k = Math.min(1, 768 / Math.max(w, h));
+  const W = Math.max(32, Math.round(w * k)), H = Math.max(32, Math.round(h * k));
+  const out = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) out[y * W + x] = bytes[Math.min(h - 1, Math.floor(y / k)) * w + Math.min(w - 1, Math.floor(x / k))];
+  return { image: png(out, W, H), w, h };
 }
