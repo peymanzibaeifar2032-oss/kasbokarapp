@@ -24,6 +24,7 @@ async function deps(): Promise<HandlerDeps> {
 
 async function post(request: Request) {
   const op = new URL(request.url).searchParams.get("op");
+  if (op === "ping") return (await import("@/lib/server/radar-research/chat-proxy")).handleStreamPing();
   if (op) {
     const { handleChatProxy, isChatOp } = await import("@/lib/server/radar-research/chat-proxy");
     if (!isChatOp(op)) return new Response(JSON.stringify({ v: 1, error: "bad_request" }), { status: 400, headers: { "Content-Type": "application/json" } });

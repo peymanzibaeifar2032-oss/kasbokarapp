@@ -75,6 +75,19 @@ export async function handleChatProxy(request: Request, op: ChatOp, deps: ChatDe
     return json({ v: 1, error: "server", message: "سرور هوش مصنوعی در دسترس نیست؛ دوباره امتحان کن." }, 502);
   }
   if (up.status === 401 || up.status === 403) return json({ v: 1, error: "not_configured", message: "اتصال سرور به هوش مصنوعی برقرار نیست." }, 503);
-  const headers: Record<string, string> = { "Content-Type": up.headers.get("content-type") ?? "application/json", "Cache-Control": "no-store", "X-Accel-Buffering": "no" };
+  const headers: Record<string, string> = { "Content-Type": up.headers.get("content-type") ?? "application/json", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" };
   return new Response(up.body, { status: up.status, headers });
+}
+
+/** Public, harmless streaming self-test (no auth, no upstream, no data): 6 SSE events 400 ms apart. Used to verify the proxy chain does not buffer. */
+export function handleStreamPing(): Response {
+  const enc = new TextEncoder(); let i = 0;
+  const body = new ReadableStream<Uint8Array>({
+    async pull(c) {
+      if (i >= 6) { c.close(); return; }
+      await new Promise((r) => setTimeout(r, 400));
+      c.enqueue(enc.encode("data: " + JSON.stringify({ n: i++, t: Date.now() }) + "\n\n"));
+    },
+  });
+  return new Response(body, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no" } });
 }
