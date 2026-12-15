@@ -74,8 +74,10 @@
     }
     renderAtt();
   }
-  $("attach").onclick = function () { $("fileIn").click(); };
+  $("attach").onclick = function () { $("fileIn").setAttribute("accept", "image/*,.pdf,.txt,.md,.csv,.json,.docx,.xlsx"); $("fileIn").click(); };
   $("tCam").onclick = function () { $("camIn").click(); };
+  $("tGal").onclick = function () { $("fileIn").setAttribute("accept", "image/*"); $("fileIn").click(); };
+  $("tFile").onclick = function () { $("fileIn").setAttribute("accept", ".pdf,.txt,.md,.csv,.json,.docx,.xlsx"); $("fileIn").click(); };
   $("fileIn").onchange = function () { addFiles(this.files); this.value = ""; };
   $("camIn").onchange = function () { addFiles(this.files); this.value = ""; };
   $("tImg").onclick = function () { imgMode = !imgMode; this.classList.toggle("on", imgMode); $("txt").placeholder = imgMode ? "طرح رو توصیف کن (برای اصلاح، عکس اسکیچ رو هم پیوست کن)…" : "هر چی می‌خوای بپرس…"; };
