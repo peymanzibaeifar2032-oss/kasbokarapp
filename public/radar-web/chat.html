@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>رادار — چت هوش مصنوعی</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="رادار">
+<link rel="manifest" href="/radar-web/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/radar-web/icon-192.png">
+<style>
+@font-face{font-family:V;src:url(/radar/assets/vazirmatn_regular.ttf)}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:V,Tahoma,sans-serif;background:#0B1026;color:#e9e9f5;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:#10163a;border-bottom:1px solid #232a55}
+header h1{font-size:17px;margin:0;flex:1}header a,header button,header select{font:inherit;font-size:13px;color:#cfd0ff;background:#232a52;border:0;border-radius:10px;padding:7px 10px;text-decoration:none;max-width:130px}
+#log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 13px;border-radius:18px;line-height:1.9;font-size:15px;word-wrap:break-word;white-space:normal}
+.u{align-self:flex-start;background:#7c5cff;color:#fff;border-bottom-right-radius:6px}.a{align-self:flex-end;background:#161c3d;border:1px solid #262c55;border-bottom-left-radius:6px}
+.m img{max-width:100%;border-radius:12px;display:block;margin-top:6px}.m pre{background:#0b0f26;padding:8px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:13px}
+.m code{background:#0b0f26;border-radius:5px;padding:0 4px}.m h3,.m h4{margin:6px 0 2px;font-size:16px}.m ul,.m ol{margin:4px 0;padding-right:20px}
+.badge{font-size:11px;color:#9a9cc8;margin-top:4px}.src a{color:#a99bff;font-size:12px;display:block;word-break:break-all}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 6px}.chip{font-size:12px;background:#232a52;border-radius:12px;padding:4px 9px}
+footer{padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:#10163a;border-top:1px solid #232a55}
+.bar{display:flex;gap:6px;align-items:flex-end}textarea{flex:1;font:inherit;font-size:16px;resize:none;max-height:140px;padding:10px 12px;border-radius:18px;border:1px solid #2d3463;background:#0f1430;color:#fff}
+.ib{font:inherit;border:0;border-radius:50%;width:44px;height:44px;flex:none;background:#232a52;color:#fff;font-size:20px;cursor:pointer}.ib.p{background:#7c5cff}.ib.on{background:#e0457b}
+.tools{display:flex;gap:6px;margin-bottom:6px;overflow-x:auto}.tools button{font:inherit;font-size:13px;border:0;border-radius:12px;padding:7px 10px;background:#232a52;color:#e9e9f5;white-space:nowrap}.tools button.on{background:#e0457b}
+#voice{position:fixed;inset:0;background:rgba(8,10,30,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9}
+#orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#9b84ff,#5a3fe0);box-shadow:0 0 60px #7c5cff;transition:transform .15s}#vstate{font-size:18px}#vtext{max-width:86%;text-align:center;color:#b9bbe0;line-height:1.9;max-height:30vh;overflow:auto}
+#voice button{font:inherit;border:0;border-radius:16px;padding:12px 26px;background:#e0457b;color:#fff;font-size:16px}
+.welcome{color:#a9abc8;text-align:center;margin:auto;line-height:2;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>💬 چت با هوش مصنوعی</h1><select id="threads" title="گفتگوها"></select><button id="newc">＋ جدید</button><a href="/radar-web/">تحقیق</a></header>
+<div id="log"></div>
+<div class="chips" id="att"></div>
+<footer>
+  <div class="tools">
+    <button id="tImg">🎨 طرح تاتو بساز / اصلاح کن</button>
+    <button id="tWeb">🌐 جست‌وجوی وب</button>
+    <button id="tVoice">🎙️ مکالمه صوتی</button>
+    <button id="tCam">📷 دوربین</button>
+  </div>
+  <div class="bar">
+    <button class="ib" id="attach" title="عکس یا فایل">📎</button>
+    <textarea id="txt" rows="1" placeholder="هر چی می‌خوای بپرس…"></textarea>
+    <button class="ib" id="mic" title="ضبط صدا">🎤</button>
+    <button class="ib p" id="send" title="ارسال">➤</button>
+  </div>
+  <input type="file" id="fileIn" accept="image/*,.pdf,.txt,.md,.csv,.json,.docx,.xlsx" multiple hidden>
+  <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+</footer>
+<div id="voice"><div id="orb"></div><div id="vstate">گوش می‌دم…</div><div id="vtext"></div><button id="vstop">پایان مکالمه</button></div>
+<script src="/radar-web/chat.js"></script>
+</body>
+</html>

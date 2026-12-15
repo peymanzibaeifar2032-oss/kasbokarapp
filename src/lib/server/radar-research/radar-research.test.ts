@@ -412,3 +412,38 @@ describe("radar research sync", () => {
     assert.equal(p.paired, true);
   });
 });
+
+// ---------- RADAR chat proxy ----------
+import { handleChatProxy, resetChatCaps } from "./chat-proxy.ts";
+describe("radar chat proxy", () => {
+  const SECRET = "c".repeat(40);
+  const env = { RADAR_RESEARCH_TOKEN_SECRET: SECRET, RADAR_SEARCH_BASE_URL: "https://relay.example.workers.dev/search", RADAR_SEARCH_RELAY_SECRET: "r".repeat(32) };
+  const req = (tok: string | null, body = '{"messages":[{"role":"user","content":"hi"}]}') =>
+    new Request("https://x.test/api/radar-research?op=chat", { method: "POST", headers: tok ? { authorization: "Bearer " + tok } : {}, body });
+  it("refuses without a valid token and never calls the relay", async () => {
+    resetChatCaps();
+    let called = 0;
+    const res = await handleChatProxy(req(null), "chat", { env, fetchImpl: (async () => { called++; return new Response("x"); }) as typeof fetch });
+    assert.equal(res.status, 401); assert.equal(called, 0);
+  });
+  it("forwards to <relay origin>/chat with the server-side secret and streams back", async () => {
+    resetChatCaps();
+    const { token } = issueResearchToken(SECRET, "phone");
+    let url = "", auth = "";
+    const fetchImpl = (async (u: string | URL, init?: RequestInit) => { url = String(u); auth = String((init?.headers as Record<string, string>).authorization); return new Response('data: {"d":"سلام"}\n\n', { headers: { "content-type": "text/event-stream" } }); }) as typeof fetch;
+    const res = await handleChatProxy(req(token), "chat", { env, fetchImpl });
+    assert.equal(res.status, 200); assert.equal(url, "https://relay.example.workers.dev/chat"); assert.equal(auth, "Bearer " + "r".repeat(32));
+    assert.match(await res.text(), /سلام/);
+  });
+  it("checks Google-login approval and applies the per-person daily cap", async () => {
+    resetChatCaps();
+    const { token } = issueResearchToken(SECRET, "g.42");
+    const ok = (async () => new Response("{}")) as typeof fetch;
+    const pending = await handleChatProxy(req(token), "image", { env, fetchImpl: ok, access: async () => ({ status: "pending", dailyLimit: null }) });
+    assert.equal(pending.status, 401);
+    let last = 0; const t0 = Date.now();
+    for (let i = 0; i < 26; i++) last = (await handleChatProxy(req(token), "image", { env, fetchImpl: ok, access: async () => ({ status: "approved", dailyLimit: null }), now: () => t0 + i * 61_000 })).status;
+    assert.equal(last, 429);
+  });
+});
+
