@@ -436,13 +436,13 @@ function PeymanBio() {
                 "اندروید و آیفون / Android & iPhone",
               ]}
               shots={[
-                { src: "/bio/apps/radar-dashboard.webp", w: 780, h: 1688, fa: "داشبورد", en: "Dashboard" },
-                { src: "/bio/apps/radar-capture.webp", w: 780, h: 1600, fa: "ثبت سریع و مالی", en: "Quick capture and finances" },
-                { src: "/bio/apps/radar-projects.webp", w: 780, h: 1600, fa: "پروژه‌ها", en: "Projects" },
-                { src: "/bio/apps/radar-settings.webp", w: 780, h: 1688, fa: "پشتیبان‌گیری؛ داده روی گوشی می‌ماند", en: "Backup; data stays on the phone" },
+                { src: "/bio/apps/radar-chat-176.webp", w: 780, h: 1688, fa: "چت هوش مصنوعی رادار", en: "RADAR AI chat" },
+                { src: "/bio/apps/radar-attach-176.webp", w: 780, h: 1688, fa: "پیوست عکس و فایل، گالری و دوربین", en: "Attach a photo or file, gallery and camera" },
+                { src: "/bio/apps/radar-stencil-176.webp", w: 780, h: 1688, fa: "ساخت استنسیل نقطه‌ای از طرح (نمونه)", en: "Stipple stencil made from a design (sample)" },
+                { src: "/bio/apps/radar-voice-176.webp", w: 780, h: 1688, fa: "مکالمه صوتی و جست‌وجوی وب", en: "Voice conversation and web search" },
               ]}
-              shotNoteFa="تصویرها از دادهٔ نمونهٔ آزمایشی گرفته شده‌اند، نه از اطلاعات شخصی."
-              shotNoteEn="Screenshots use sample test data, not personal records."
+              shotNoteFa="تصویرها از نسخهٔ وب رادار (نسخهٔ آیفون) با محتوای نمونهٔ آزمایشی گرفته شده‌اند، نه از اطلاعات شخصی."
+              shotNoteEn="Screenshots are from the RADAR web app (iPhone version) with sample test content, not personal records."
               href="/download/radar.apk"
               versionFa="نسخه ۱.۷.۷ · ۳ مگابایت"
               versionEn="Version 1.7.7 · 3.0 MB"
