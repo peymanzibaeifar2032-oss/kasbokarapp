@@ -1,5 +1,5 @@
 // RADAR web: caches only the app shell; research/API calls always go to the network.
-const C = "radar-web-v7";
+const C = "radar-web-v8";
 const SHELL = ["/radar-web/", "/radar-web/app.js", "/radar-web/chat.html", "/radar-web/chat.js", "/radar-web/manifest.webmanifest", "/radar-web/icon-192.png", "/radar/assets/vazirmatn_regular.ttf"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

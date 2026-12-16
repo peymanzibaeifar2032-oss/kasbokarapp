@@ -10,6 +10,13 @@
 
 
   var STENCIL_RE = /اسکیچ|اسکچ|استنسیل|استنسل|خط[\s‌]?کشی|لاین[\s‌]?آرت|طرح خطی|تریس|stencil|sketch|outline|line[\s-]?art|trace/i;
+  // fake tool call a model may print instead of an image ({"action":"dalle.text2im","action_input":"{\"prompt\":...}"})
+  function toolPrompt(t) {
+    t = String(t || "");
+    if (!/action_input|text2im|dall-?e|"action"\s*:/i.test(t)) return null;
+    var m = /prompt\\*"\s*:\s*\\*"([\s\S]*?)\\*"\s*[,}\n]/i.exec(t);
+    return m ? m[1].replace(/\\+n/g, " ").replace(/\\+/g, "").replace(/\s+/g, " ").trim().slice(0, 1500) || null : null;
+  }
   var GEN_RE = /(بساز|بکش|طراحی کن|طراحی بکن|draw|generate)[\s\S]{0,30}(طرح|تاتو|تصویر|عکس|لوگو|نقاشی)|(طرح|تاتو|تصویر|لوگو|نقاشی)[\s\S]{0,30}(بساز|بکش|طراحی کن|draw|generate)/i;
   function lastImage() { for (var i = cur.msgs.length - 1; i >= 0; i--) { var m = cur.msgs[i]; if (m.images && m.images[0]) return m.images[0]; if (m.img) return m.img; } return null; }
   function grayOf(url) {
@@ -151,7 +158,8 @@
         am.content = images.length ? "طرح اصلاح‌شده آماده است:" : "طرح آماده است:"; am.img = d.image; am.provider = d.provider;
       } else {
         um.files = files.length ? files : undefined;
-        var reqBody = { messages: histMsgs(), web: webMode || undefined, voice: !!voice };
+        var reqBody = { messages: histMsgs(), web: webMode || undefined, voice: !!voice, caps: ["gen"] };
+        var gen = null;
         delete um.files;
         var spoken = 0, streamErr = null;
         var emit = function (fin) {
@@ -175,14 +183,25 @@
               if (line.indexOf("data:") !== 0) continue;
               var ev; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
               if (ev.p) { am.provider = ev.p; am.sources = ev.s; }
+              if (ev.gen) gen = { prompt: ev.gen, mode: ev.mode, say: ev.say };
               if (ev.d) { am.content += ev.d; emit(false); }
               if (ev.e) am.content += "\n\n(پاسخ نیمه‌کاره ماند)";
             }
             if (Date.now() - last > 80) { last = Date.now(); var nn = bubble(am); node.replaceWith(nn); node = nn; log.scrollTop = log.scrollHeight; }
           }
         } catch (e) { streamErr = e; }
-        if (!am.content && !(streamErr && /وارد شو|تأیید|سهم|سقف/.test(streamErr.message || ""))) {
-          try { var d2 = await (await api("chat", Object.assign({ stream: false }, reqBody))).json(); if (d2.text) { am.content = d2.text; am.provider = d2.provider; am.sources = d2.s; } } catch (e2) { streamErr = streamErr || e2; }
+        if (!am.content && !gen && !(streamErr && /وارد شو|تأیید|سهم|سقف/.test(streamErr.message || ""))) {
+          try { var d2 = await (await api("chat", Object.assign({ stream: false }, reqBody))).json(); if (d2.gen) gen = { prompt: d2.gen, mode: d2.mode, say: d2.say }; else if (d2.text) { am.content = d2.text; am.provider = d2.provider; am.sources = d2.s; } } catch (e2) { streamErr = streamErr || e2; }
+        }
+        if (!gen && toolPrompt(am.content)) gen = { prompt: toolPrompt(am.content), mode: "free" };
+        if (gen) {
+          am.content = "در حال ساخت تصویر… 🎨"; am.sources = undefined; var gn = bubble(am); node.replaceWith(gn); node = gn;
+          if (onSent) onSent(gen.say || "تصویر را دارم می‌سازم.");
+          var gd = await Promise.race([(async function () { return (await api("image", { prompt: gen.prompt, mode: gen.mode === "tattoo" ? "tattoo" : "free" })).json(); })(), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("ساخت تصویر طول کشید؛ دوباره امتحان کن.")); }, 130000); })]);
+          if (!gd || typeof gd.image !== "string") throw new Error("تصویر ساخته نشد؛ دوباره امتحان کن.");
+          am.content = "تصویر آماده است ✨"; am.img = gd.image; am.provider = gd.provider;
+          if (onSent) onSent("تصویر آماده شد؛ روی صفحه ببینش.");
+          spoken = am.content.length;
         }
         if (!am.content) throw new Error((streamErr && streamErr.message && streamErr.message !== "idle") ? streamErr.message : "سرور دیر جواب داد؛ دوباره امتحان کن.");
         emit(true);
@@ -259,6 +278,8 @@
       speakChain = Promise.resolve();
       var ans = await send(t, true, function (sn) { $("vtext").textContent = sn.slice(0, 400); $("vstate").textContent = "دارم جواب می‌دم… 🔊"; speakChain = speakChain.then(function () { return voiceOn ? speak(sn) : null; }); });
       if (!voiceOn) break;
+      var lm = cur.msgs[cur.msgs.length - 1];
+      if (lm && lm.img) { var vim = document.createElement("img"); vim.src = lm.img; vim.style.cssText = "max-width:100%;max-height:26vh;border-radius:12px;display:block;margin:8px auto"; $("vtext").appendChild(vim); }
       if (!ans) { $("vtext").textContent = (cur.msgs[cur.msgs.length - 1] || {}).content || "خطا"; await new Promise(function (r) { setTimeout(r, 2500); }); continue; }
       await speakChain;
     }
