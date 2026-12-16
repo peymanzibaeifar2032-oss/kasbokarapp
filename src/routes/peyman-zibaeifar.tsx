@@ -423,17 +423,17 @@ function PeymanBio() {
               icon="/bio/apps/radar-icon.webp"
               iconAlt="آیکون اپ رادار"
               color="from-slate-900 to-cyan-700"
-              descFa="رادار یک اپ اندروید شخصی و آفلاین است که پیمان برای سازمان‌دادن کار و ایده‌های روزمره ساخته. به اینترنت وصل نمی‌شود و هیچ داده‌ای به سرور یا این سایت فرستاده نمی‌شود؛ همه چیز روی همان گوشی می‌ماند. محیطش شامل داشبورد روزانه، ثبت سریع (ایده، یادداشت، کار، فرصت، درآمد و هزینه)، پروژه‌ها، رادار فرصت‌ها، حافظهٔ دیجیتال با جست‌وجو و برچسب، بخش مالی، و پشتیبان‌گیری و بازیابی فایل JSON است. ظاهر تیره و رنگی دارد."
-              descEn="RADAR is Peyman's personal, offline-first Android app for organizing everyday work and ideas. It does not connect to the internet, and nothing is sent to a server or to this website — your data stays on the phone. Its workspace includes a daily dashboard, quick capture (ideas, notes, tasks, opportunities, income and expenses), projects, an Opportunity Radar, digital memory with search and tags, personal finances, and JSON backup and restore. The interface is dark and colorful."
+              descFa="رادار ۱.۷.۶ دستیار شخصی پیمان برای کار، پروژه‌ها، فرصت‌ها و مالی است و یک چت هوش مصنوعی هم دارد. در چت می‌توانی سؤال بپرسی و جواب بگیری، تصویر بسازی یا طرح تاتو را اصلاح کنی، با صدا حرف بزنی و جواب را با صدا بشنوی، در وب جست‌وجو کنی، و عکس از گالری یا فایل را همراه پیام بفرستی. با «استنسیل / اسکیچ» یک طرح به استنسیل تاتو با خطوط واضح و سایه‌های نقطه‌چین تبدیل می‌شود. اطلاعات شخصی روی خود گوشی می‌ماند. استفاده از چت هوش مصنوعی با ورود و تأیید مدیر است. رادار هم به‌صورت اپ اندروید و هم نسخهٔ وب برای آیفون در دسترس است."
+              descEn="RADAR 1.7.6 is Peyman's personal assistant for work, projects, opportunities and finances, and it also includes an AI chat. In the chat you can ask questions, generate images or edit a tattoo design, talk by voice and hear spoken answers, search the web, and attach a photo from the gallery or a file to your message. The “Stencil / Sketch” option turns a design into a tattoo stencil with clear lines and stippled shading. Personal data stays on the phone. Using the AI chat requires sign-in and admin approval. RADAR is available as an Android app and as a web app for iPhone."
               chips={[
-                "آفلاین / Offline-first",
-                "داشبورد / Dashboard",
-                "ثبت سریع / Quick capture",
-                "پروژه‌ها / Projects",
-                "رادار فرصت‌ها / Opportunity Radar",
-                "حافظه دیجیتال / Digital memory",
-                "مالی / Finances",
-                "پشتیبان و بازیابی / Backup & restore",
+                "چت هوش مصنوعی / AI chat",
+                "ساخت تصویر / Image generation",
+                "گفتگوی صوتی / Voice",
+                "جست‌وجوی وب / Web search",
+                "پیوست عکس و فایل / Photo & file attach",
+                "استنسیل تاتو / Tattoo stencil",
+                "پروژه‌ها و مالی / Projects & finances",
+                "اندروید و آیفون / Android & iPhone",
               ]}
               shots={[
                 { src: "/bio/apps/radar-dashboard.webp", w: 780, h: 1688, fa: "داشبورد", en: "Dashboard" },
