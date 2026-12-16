@@ -412,9 +412,9 @@ function PeymanBio() {
                   </figcaption>
                 </figure>
               }
-              href="https://kasbokarapp.netlify.app/downloads/noghte-khat-latest.apk"
-              versionFa="نسخه ۰.۳.۰ · ۶۰۱ کیلوبایت"
-              versionEn="Version 0.3.0 · 601 KB"
+              href="/api/noghte-khat-apk"
+              versionFa="نسخه ۰.۵.۸ · ۶۵۶ کیلوبایت"
+              versionEn="Version 0.5.8 · 656 KB"
             />
 
             <FeaturedApp
@@ -443,10 +443,46 @@ function PeymanBio() {
               ]}
               shotNoteFa="تصویرها از دادهٔ نمونهٔ آزمایشی گرفته شده‌اند، نه از اطلاعات شخصی."
               shotNoteEn="Screenshots use sample test data, not personal records."
-              href="https://kasbokarapp.netlify.app/downloads/radar-0.1.0.apk"
-              versionFa="نسخه ۰.۱.۰ · ۷۸۲ کیلوبایت"
-              versionEn="Version 0.1.0 · 782 KB"
+              href="/download/radar.apk"
+              versionFa="نسخه ۱.۷.۶ · ۳ مگابایت"
+              versionEn="Version 1.7.6 · 3.0 MB"
             />
+          </div>
+
+
+          {/* Latest versions of all apps */}
+          <div className="mt-10 rounded-3xl border border-border bg-surface p-5 shadow-sm">
+            <h3 className="text-lg font-bold">اپ‌های من — آخرین نسخه‌ها</h3>
+            <p className="mt-1 text-sm font-medium text-fg/80" dir="ltr">My Apps — latest versions</p>
+            <p className="mt-2 text-sm leading-7 text-muted">
+              همهٔ اپ‌هایی که ساخته‌ایم، با آخرین نسخهٔ منتشرشده و لینک دانلود یا باز کردن.
+            </p>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {LATEST_APPS.map((app) => (
+                <li key={app.href} className="flex flex-col rounded-2xl border border-border bg-muted/10 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-bold">{app.name}</p>
+                      <p className="text-xs text-muted" dir="ltr">{app.nameEn}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-border bg-surface px-2.5 py-1 text-xs font-medium text-fg/80">
+                      {app.versionFa}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm leading-7 text-fg/80">{app.desc}</p>
+                  {app.note ? <p className="text-xs leading-6 text-muted">{app.note}</p> : null}
+                  <a
+                    href={app.href}
+                    {...(app.open ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="mt-3 inline-flex min-h-10 items-center gap-2 self-start rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-fg"
+                  >
+                    {app.open ? <ExternalLink className="size-4" /> : <Download className="size-4" />}
+                    {app.open ? "باز کردن" : "دانلود اندروید"}
+                    <span className="text-xs opacity-80" dir="ltr">{app.open ? "Open" : "Download"}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <h3 className="mt-10 text-lg font-bold">اپلیکیشن‌های ساخته‌شده برای تاتو</h3>
@@ -458,7 +494,7 @@ function PeymanBio() {
               title="تقویم نوبت رنگی"
               titleEn="Colorful Appointment Calendar"
               desc="اپلیکیشن مدیریت نوبت‌های تاتو با تقویم شمسی، ثبت اطلاعات مشتری، سبک کار، محل بدن و وضعیت پرداخت. مناسب برای استودیوها و هنرمندان مستقل."
-              href="/downloads/taghvim-nobat-colorful-1.15.3-test.apk"
+              href="https://kasbokarapp.netlify.app/downloads/taghvim-nobat-colorful-1.16.1-test.apk"
               color="from-blue-500 to-cyan-500"
             />
             <AppCard
@@ -509,6 +545,75 @@ function PeymanBio() {
     </Shell>
   );
 }
+
+const LATEST_APPS: { name: string; nameEn: string; versionFa: string; desc: string; note?: string; href: string; open?: boolean }[] = [
+  {
+    name: "رادار — اندروید",
+    nameEn: "RADAR for Android",
+    versionFa: "نسخه ۱.۷.۶",
+    desc: "دستیار شخصی کار، پروژه، فرصت‌ها و مالی، همراه با چت هوش مصنوعی و ساخت استنسیل.",
+    note: "بخش تحقیق رادار نیاز به تأیید دارد.",
+    href: "/download/radar.apk",
+  },
+  {
+    name: "رادار — آیفون (نسخهٔ وب)",
+    nameEn: "RADAR for iPhone (web app)",
+    versionFa: "نسخهٔ وب",
+    desc: "چت هوش مصنوعی رادار در مرورگر آیفون؛ می‌توان آن را به صفحهٔ اصلی اضافه کرد.",
+    note: "استفاده نیاز به تأیید دارد.",
+    href: "/radar-web/chat.html",
+    open: true,
+  },
+  {
+    name: "نقطه‌خط",
+    nameEn: "Noghte-Khat",
+    versionFa: "نسخه ۰.۵.۸",
+    desc: "تبدیل عکس به استنسیل تاتو با خط واضح و سایهٔ نقطه‌چین.",
+    href: "/api/noghte-khat-apk",
+  },
+  {
+    name: "تقویم نوبت رنگی",
+    nameEn: "Colorful Appointment Calendar",
+    versionFa: "نسخه ۱.۱۶.۱",
+    desc: "مدیریت نوبت‌های تاتو با تقویم شمسی.",
+    href: "https://kasbokarapp.netlify.app/downloads/taghvim-nobat-colorful-1.16.1-test.apk",
+  },
+  {
+    name: "آموزش تاتو (کلاس آموزش تاتو)",
+    nameEn: "Tattoo Class",
+    versionFa: "نسخه ۱.۶.۱",
+    desc: "دورهٔ آموزشی تاتو برای هنرجویان.",
+    href: "https://kasbokarapp.netlify.app/downloads/tattoo-class-1.6.1.apk",
+  },
+  {
+    name: "تاتوهاب",
+    nameEn: "TattooHub",
+    versionFa: "نسخه ۱.۲.۱",
+    desc: "شبکهٔ اجتماعی و آموزش تاتوآرتیست‌ها.",
+    href: "/downloads/tattoohub-1.2.1.apk",
+  },
+  {
+    name: "حسابداری فروشگاه تاتو",
+    nameEn: "Tattoo Shop Accounting",
+    versionFa: "نسخه ۰.۳.۰",
+    desc: "حسابداری و مدیریت فروشگاه لوازم تاتو.",
+    href: "https://github.com/peymanzibaeifar2032-oss/kasbokarapp/releases/download/shop-acc-v0.3.0/shop-acc-0.3.0.apk",
+  },
+  {
+    name: "موتور جستجوی منابع",
+    nameEn: "Resource Search Engine",
+    versionFa: "نسخه ۱.۰.۰",
+    desc: "جستجوی ویدیوهای یوتیوب، اپ‌های گیت‌هاب و منابع آموزشی رایگان.",
+    href: "/downloads/search-engine-1.0.0.apk",
+  },
+  {
+    name: "پژواک",
+    nameEn: "Echo",
+    versionFa: "نسخه ۰.۱.۰",
+    desc: "بازی پازل آرام و آفلاین با موج نور.",
+    href: "https://kasbokarapp.netlify.app/downloads/echo-0.1.0.apk",
+  },
+];
 
 type AppShot = { src: string; w: number; h: number; fa: string; en: string };
 
