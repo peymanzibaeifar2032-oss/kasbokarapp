@@ -246,15 +246,14 @@
       var t0 = Date.now(), lastLoud = 0, spoke = false;
       (function tick() {
         if (mr.state !== "recording") { ctx.close(); return; }
-        if (micFinish) { micFinish = false; if (spoke || Date.now() - t0 > 800) spoke = true; mr.stop(); ctx.close(); return; }
+        if (micFinish) { micFinish = false; lastSpoke = true; lastManual = true; mr.stop(); ctx.close(); return; }
         an.getByteTimeDomainData(data); var peak = 0; for (var i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i] - 128));
         $("orb").style.transform = "scale(" + (1 + Math.min(peak, 60) / 120) + ")";
         var now = Date.now(); if (peak > 12) { lastLoud = now; spoke = true; }
-        if ((spoke && now - lastLoud > 1400) || now - t0 > 25000 || (!spoke && now - t0 > 9000)) { mr.stop(); ctx.close(); return; }
+        if ((spoke && now - lastLoud > 1400) || now - t0 > 25000 || (!spoke && now - t0 > 9000)) { lastSpoke = spoke; mr.stop(); ctx.close(); return; }
         requestAnimationFrame(tick);
       })();
     }
-    if (autoStop) lastSpoke = spoke;
     return done;
   }
   async function transcribe(blob) {
@@ -275,7 +274,8 @@
   // ---------- hands-free voice conversation ----------
   var voiceOn = false, speakChain = Promise.resolve();
   // 1.7.8 mic mute: micMuted = don't start listening again; micFinish = stop current recording and send what was said
-  var micMuted = false, micFinish = false, lastSpoke = false;
+  var micMuted = false, micFinish = false, lastSpoke = false, lastManual = false;
+  function mt() { return micMuted ? " (میکروفن قطع است)" : ""; }
   function setMuteUi() {
     var b = $("vmute"); if (!b) return;
     b.textContent = micMuted ? "🎙️ وصل میکروفن" : "🔇 قطع میکروفن";
@@ -302,17 +302,18 @@
         if (!voiceOn) break;
       }
       $("vstate").textContent = "گوش می‌دم… 🎧";
-      var blob;
+      var blob; lastSpoke = false; lastManual = false;
       try { blob = await recordOnce(true); } catch (e) { $("vstate").textContent = "میکروفون در دسترس نیست."; voiceOn = false; break; }
-      if (!lastSpoke && micMuted) continue;  // muted before saying anything: nothing to send
-      lastSpoke = false;
       if (!voiceOn) break;
-      $("vstate").textContent = "دارم می‌فهمم…"; $("orb").style.transform = "scale(1)";
-      var t = ""; try { t = await transcribe(blob); } catch (e) { $("vstate").textContent = e.message; }
-      if (!t.trim()) continue;
-      $("vtext").textContent = "تو: " + t; $("vstate").textContent = "دارم فکر می‌کنم… 💭";
+      var manual = lastManual;
+      if (!lastSpoke && !manual) continue;  // nothing said (silence timeout)
+      $("vstate").textContent = "دارم می‌فهمم…" + mt(); $("orb").style.transform = "scale(1)";
+      var t = ""; try { t = await transcribe(blob); } catch (e) { try { await new Promise(function (r) { setTimeout(r, 700); }); t = await transcribe(blob); } catch (e2) { $("vstate").textContent = e2.message; } }
+      if (!voiceOn) break;
+      if (!t.trim()) { if (manual) { $("vstate").textContent = "صدایت به متن تبدیل نشد؛ دوباره امتحان کن."; await new Promise(function (r) { setTimeout(r, 2500); }); } continue; }
+      $("vtext").textContent = "تو: " + t; $("vstate").textContent = "دارم فکر می‌کنم… 💭" + mt();
       speakChain = Promise.resolve();
-      var ans = await send(t, true, function (sn) { $("vtext").textContent = sn.slice(0, 400); $("vstate").textContent = "دارم جواب می‌دم… 🔊"; speakChain = speakChain.then(function () { return voiceOn ? speak(sn) : null; }); });
+      var ans = await send(t, true, function (sn) { $("vtext").textContent = sn.slice(0, 400); $("vstate").textContent = "دارم جواب می‌دم… 🔊" + mt(); speakChain = speakChain.then(function () { return voiceOn ? speak(sn) : null; }); });
       if (!voiceOn) break;
       var lm = cur.msgs[cur.msgs.length - 1];
       if (lm && lm.img) { var vim = document.createElement("img"); vim.src = lm.img; vim.style.cssText = "max-width:100%;max-height:26vh;border-radius:12px;display:block;margin:8px auto"; $("vtext").appendChild(vim); }
