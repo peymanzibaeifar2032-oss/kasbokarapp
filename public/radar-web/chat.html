@@ -31,6 +31,9 @@ footer{padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:#1016
 #orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#9b84ff,#5a3fe0);box-shadow:0 0 60px #7c5cff;transition:transform .15s}#vstate{font-size:18px}#vtext{max-width:86%;text-align:center;color:#b9bbe0;line-height:1.9;max-height:30vh;overflow:auto}
 #voice button{font:inherit;border:0;border-radius:16px;padding:12px 26px;background:#e0457b;color:#fff;font-size:16px}
 .welcome{color:#a9abc8;text-align:center;margin:auto;line-height:2;padding:20px}
+#voice button#vmute{background:#2e9e6b}#voice button#vmute.muted{background:#3a3f6b;border:1px solid #9b84ff}
+.m,.m *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.cpb{display:block;margin-top:6px;font:inherit;font-size:12px;border:0;border-radius:8px;padding:3px 9px;background:rgba(255,255,255,.14);color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -56,7 +59,7 @@ footer{padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:#1016
   <input type="file" id="fileIn" accept="image/*,.pdf,.txt,.md,.csv,.json,.docx,.xlsx" multiple hidden>
   <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
 </footer>
-<div id="voice"><div id="orb"></div><div id="vstate">گوش می‌دم…</div><div id="vtext"></div><button id="vstop">پایان مکالمه</button></div>
+<div id="voice"><div id="orb"></div><div id="vstate">گوش می‌دم…</div><div id="vtext"></div><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><button id="vmute">🔇 قطع میکروفن</button><button id="vstop">پایان مکالمه</button></div></div>
 <script src="/radar-web/chat.js"></script>
 </body>
 </html>
