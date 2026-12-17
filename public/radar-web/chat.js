@@ -67,7 +67,26 @@
     if (m.img && /^data:image\/[a-z+]+;base64,/.test(m.img)) h += '<img src="' + m.img + '"><a class="badge" download="radar-tattoo.png" href="' + m.img + '">⬇️ ذخیره تصویر</a>';
     if (m.sources && m.sources.length) h += '<div class="src">' + m.sources.map(function (s, i) { var u = safeUrl(s.url); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">[' + (i + 1) + "] " + esc(s.title || u) + "</a>" : ""; }).join("") + "</div>";
     if (m.provider) h += '<div class="badge">⚡ ' + esc(m.provider) + "</div>";
-    d.innerHTML = h; return d;
+    d.innerHTML = h;
+    if (m.content && m.content.trim() && m.content !== "…") {
+      var cb = document.createElement("button"); cb.type = "button"; cb.className = "cpb"; cb.textContent = "📋 کپی";
+      cb.onclick = function (e) { e.stopPropagation(); copyText(m.content, cb); };
+      d.appendChild(cb);
+    }
+    return d;
+  }
+  function copyText(text, btn) {
+    function ok() { var o = btn.textContent; btn.textContent = "✅ کپی شد"; setTimeout(function () { btn.textContent = o; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta);
+      var sel = window.getSelection(), range = sel.rangeCount ? sel.getRangeAt(0) : null;
+      ta.contentEditable = "true"; ta.readOnly = false; ta.select(); ta.setSelectionRange(0, text.length);
+      var done = false; try { done = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta); if (range) { sel.removeAllRanges(); sel.addRange(range); }
+      if (done) ok(); else alert("کپی نشد؛ متن را لمس طولانی کن و انتخاب کن.");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
   }
   function render() {
     var log = $("log"); log.innerHTML = "";
@@ -227,6 +246,7 @@
       var t0 = Date.now(), lastLoud = 0, spoke = false;
       (function tick() {
         if (mr.state !== "recording") { ctx.close(); return; }
+        if (micFinish) { micFinish = false; if (spoke || Date.now() - t0 > 800) spoke = true; mr.stop(); ctx.close(); return; }
         an.getByteTimeDomainData(data); var peak = 0; for (var i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i] - 128));
         $("orb").style.transform = "scale(" + (1 + Math.min(peak, 60) / 120) + ")";
         var now = Date.now(); if (peak > 12) { lastLoud = now; spoke = true; }
@@ -234,6 +254,7 @@
         requestAnimationFrame(tick);
       })();
     }
+    if (autoStop) lastSpoke = spoke;
     return done;
   }
   async function transcribe(blob) {
@@ -253,6 +274,13 @@
 
   // ---------- hands-free voice conversation ----------
   var voiceOn = false, speakChain = Promise.resolve();
+  // 1.7.8 mic mute: micMuted = don't start listening again; micFinish = stop current recording and send what was said
+  var micMuted = false, micFinish = false, lastSpoke = false;
+  function setMuteUi() {
+    var b = $("vmute"); if (!b) return;
+    b.textContent = micMuted ? "🎙️ وصل میکروفن" : "🔇 قطع میکروفن";
+    b.className = micMuted ? "muted" : "";
+  }
   function hasFa() { try { return speechSynthesis.getVoices().some(function (v) { return /^fa/i.test(v.lang); }); } catch (e) { return false; } }
   function speak(text) {
     return new Promise(async function (res) {
@@ -268,8 +296,16 @@
   }
   async function voiceLoop() {
     while (voiceOn) {
+      if (micMuted) {
+        $("vstate").textContent = "میکروفن قطع است 🔇 — برای صحبت دوباره «وصل میکروفن» را بزنید"; $("orb").style.transform = "scale(1)";
+        while (voiceOn && micMuted) await new Promise(function (r) { setTimeout(r, 150); });
+        if (!voiceOn) break;
+      }
       $("vstate").textContent = "گوش می‌دم… 🎧";
-      var blob; try { blob = await recordOnce(true); } catch (e) { $("vstate").textContent = "میکروفون در دسترس نیست."; voiceOn = false; break; }
+      var blob;
+      try { blob = await recordOnce(true); } catch (e) { $("vstate").textContent = "میکروفون در دسترس نیست."; voiceOn = false; break; }
+      if (!lastSpoke && micMuted) continue;  // muted before saying anything: nothing to send
+      lastSpoke = false;
       if (!voiceOn) break;
       $("vstate").textContent = "دارم می‌فهمم…"; $("orb").style.transform = "scale(1)";
       var t = ""; try { t = await transcribe(blob); } catch (e) { $("vstate").textContent = e.message; }
@@ -287,9 +323,14 @@
   $("tVoice").onclick = function () {
     if (!token()) return;
     audioEl.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; audioEl.play().catch(function () {});
-    voiceOn = true; $("voice").style.display = "flex"; $("vtext").textContent = ""; voiceLoop();
+    voiceOn = true; micMuted = false; micFinish = false; setMuteUi(); $("voice").style.display = "flex"; $("vtext").textContent = ""; voiceLoop();
   };
-  $("vstop").onclick = function () { voiceOn = false; if (rec && rec.state === "recording") rec.stop(); audioEl.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); $("voice").style.display = "none"; };
+  $("vmute").onclick = function () {
+    if (!micMuted) { micMuted = true; if (rec && rec.state === "recording") micFinish = true; }
+    else { micMuted = false; micFinish = false; }
+    setMuteUi();
+  };
+  $("vstop").onclick = function () { voiceOn = false; micMuted = false; micFinish = false; if (rec && rec.state === "recording") rec.stop(); audioEl.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); $("voice").style.display = "none"; };
 
   // token handed back from Google login (/radar-web/#token=...) is stored by app.js; accept it here too.
   var h = new URLSearchParams(location.hash.slice(1)); if (h.get("token")) { localStorage.setItem(KEY, h.get("token")); history.replaceState(null, "", location.pathname); }
