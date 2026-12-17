@@ -308,9 +308,9 @@
       var manual = lastManual;
       if (!lastSpoke && !manual) continue;  // nothing said (silence timeout)
       $("vstate").textContent = "دارم می‌فهمم…" + mt(); $("orb").style.transform = "scale(1)";
-      var t = ""; try { t = await transcribe(blob); } catch (e) { try { await new Promise(function (r) { setTimeout(r, 700); }); t = await transcribe(blob); } catch (e2) { $("vstate").textContent = e2.message; } }
+      var t = ""; try { t = await transcribe(blob); } catch (e) { try { await new Promise(function (r) { setTimeout(r, 700); }); t = await transcribe(blob); } catch (e2) { $("vtext").textContent = "⚠️ سؤالت ضبط شد ولی به سرور نرسید (" + (e2.message || "اینترنت/سرور") + ")؛ دوباره بپرس."; continue; } }
       if (!voiceOn) break;
-      if (!t.trim()) { if (manual) { $("vstate").textContent = "صدایت به متن تبدیل نشد؛ دوباره امتحان کن."; await new Promise(function (r) { setTimeout(r, 2500); }); } continue; }
+      if (!t.trim()) { if (manual) { $("vtext").textContent = "صدایت به متن تبدیل نشد؛ دوباره بپرس."; if (!micMuted) await new Promise(function (r) { setTimeout(r, 2500); }); } continue; }
       $("vtext").textContent = "تو: " + t; $("vstate").textContent = "دارم فکر می‌کنم… 💭" + mt();
       speakChain = Promise.resolve();
       var ans = await send(t, true, function (sn) { $("vtext").textContent = sn.slice(0, 400); $("vstate").textContent = "دارم جواب می‌دم… 🔊" + mt(); speakChain = speakChain.then(function () { return voiceOn ? speak(sn) : null; }); });
