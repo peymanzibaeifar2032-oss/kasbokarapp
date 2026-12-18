@@ -24,6 +24,7 @@ async function deps(): Promise<HandlerDeps> {
 
 async function post(request: Request) {
   const op = new URL(request.url).searchParams.get("op");
+  if (op === "opportunities") return (await import("@/lib/server/radar-research/opportunities")).handleOpportunities(request, { access: (await deps()).access });
   if (op === "ping") return (await import("@/lib/server/radar-research/chat-proxy")).handleStreamPing();
   if (op) {
     const { handleChatProxy, isChatOp } = await import("@/lib/server/radar-research/chat-proxy");
@@ -37,7 +38,10 @@ async function post(request: Request) {
 export const Route = createFileRoute("/api/radar-research")({
   server: {
     handlers: {
-      GET: async ({ request }) => handleResearchStatus(request, await deps()),
+      GET: async ({ request }) => {
+        if (new URL(request.url).searchParams.get("op") === "opportunities") return (await import("@/lib/server/radar-research/opportunities")).handleOpportunities(request, { access: (await deps()).access });
+        return handleResearchStatus(request, await deps());
+      },
       POST: async ({ request }) => post(request),
     },
   },

@@ -423,8 +423,8 @@ function PeymanBio() {
               icon="/bio/apps/radar-icon.webp"
               iconAlt="آیکون اپ رادار"
               color="from-slate-900 to-cyan-700"
-              descFa="رادار ۱.۷.۱۰ دستیار شخصی پیمان برای کار، پروژه‌ها، فرصت‌ها و مالی است و یک چت هوش مصنوعی هم دارد. در چت می‌توانی سؤال بپرسی و جواب بگیری، تصویر بسازی یا طرح تاتو را اصلاح کنی، با صدا حرف بزنی و جواب را با صدا بشنوی، در وب جست‌وجو کنی، و عکس از گالری یا فایل را همراه پیام بفرستی. با «استنسیل / اسکیچ» یک طرح به استنسیل تاتو با خطوط واضح و سایه‌های نقطه‌چین تبدیل می‌شود. اطلاعات شخصی روی خود گوشی می‌ماند. استفاده از چت هوش مصنوعی با ورود و تأیید مدیر است. رادار هم به‌صورت اپ اندروید و هم نسخهٔ وب برای آیفون در دسترس است."
-              descEn="RADAR 1.7.10 is Peyman's personal assistant for work, projects, opportunities and finances, and it also includes an AI chat. In the chat you can ask questions, generate images or edit a tattoo design, talk by voice and hear spoken answers, search the web, and attach a photo from the gallery or a file to your message. The “Stencil / Sketch” option turns a design into a tattoo stencil with clear lines and stippled shading. Personal data stays on the phone. Using the AI chat requires sign-in and admin approval. RADAR is available as an Android app and as a web app for iPhone."
+              descFa="رادار ۱.۸.۰ دستیار شخصی پیمان برای کار، پروژه‌ها، فرصت‌ها و مالی است و یک چت هوش مصنوعی هم دارد. در چت می‌توانی سؤال بپرسی و جواب بگیری، تصویر بسازی یا طرح تاتو را اصلاح کنی، با صدا حرف بزنی و جواب را با صدا بشنوی، در وب جست‌وجو کنی، و عکس از گالری یا فایل را همراه پیام بفرستی. با «استنسیل / اسکیچ» یک طرح به استنسیل تاتو با خطوط واضح و سایه‌های نقطه‌چین تبدیل می‌شود. اطلاعات شخصی روی خود گوشی می‌ماند. استفاده از چت هوش مصنوعی با ورود و تأیید مدیر است. رادار هم به‌صورت اپ اندروید و هم نسخهٔ وب برای آیفون در دسترس است."
+              descEn="RADAR 1.8.0 is Peyman's personal assistant for work, projects, opportunities and finances, and it also includes an AI chat. In the chat you can ask questions, generate images or edit a tattoo design, talk by voice and hear spoken answers, search the web, and attach a photo from the gallery or a file to your message. The “Stencil / Sketch” option turns a design into a tattoo stencil with clear lines and stippled shading. Personal data stays on the phone. Using the AI chat requires sign-in and admin approval. RADAR is available as an Android app and as a web app for iPhone."
               chips={[
                 "چت هوش مصنوعی / AI chat",
                 "ساخت تصویر / Image generation",
@@ -444,8 +444,8 @@ function PeymanBio() {
               shotNoteFa="تصویرها از نسخهٔ وب رادار (نسخهٔ آیفون) با محتوای نمونهٔ آزمایشی گرفته شده‌اند، نه از اطلاعات شخصی."
               shotNoteEn="Screenshots are from the RADAR web app (iPhone version) with sample test content, not personal records."
               href="/download/radar.apk"
-              versionFa="نسخه ۱.۷.۱۰ · ۳٫۱ مگابایت"
-              versionEn="Version 1.7.10 · 3.1 MB"
+              versionFa="نسخه ۱.۸.۰ · ۳٫۱ مگابایت"
+              versionEn="Version 1.8.0 · 3.1 MB"
             />
           </div>
 
@@ -550,7 +550,7 @@ const LATEST_APPS: { name: string; nameEn: string; versionFa: string; desc: stri
   {
     name: "رادار — اندروید",
     nameEn: "RADAR for Android",
-    versionFa: "نسخه ۱.۷.۱۰",
+    versionFa: "نسخه ۱.۸.۰",
     desc: "دستیار شخصی کار، پروژه، فرصت‌ها و مالی، همراه با چت هوش مصنوعی و ساخت استنسیل.",
     note: "بخش تحقیق رادار نیاز به تأیید دارد.",
     href: "/download/radar.apk",
