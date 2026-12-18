@@ -189,6 +189,8 @@ export function extractContacts(sourceUrl: string, text: string, links: string[]
   const all = [...links];
   for (const m of text.matchAll(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)) all.push("mailto:" + m[0]);
   for (const m of text.matchAll(/https?:\/\/[^\s"'<>)\]]+/gi)) all.push(m[0].replace(/[.,;:]+$/, ""));
+  const boardName = jobBoard ? host.split(".")[0].toLowerCase() : "";
+  const ownBoard = (u: string) => !!boardName && u.toLowerCase().includes(boardName);
   const emails: string[] = [], insta: string[] = [], wa: string[] = [], tg: string[] = [], tels: string[] = [], apply: string[] = [], fb: string[] = [], li: string[] = [], sites: string[] = [];
   for (const raw of all) {
     const l = raw.trim();
@@ -208,14 +210,14 @@ export function extractContacts(sourceUrl: string, text: string, links: string[]
   }
   if (!jobBoard && host) sites.push("https://" + host + "/");
   emails.slice(0, 2).forEach((e) => add("email", e));
-  insta.slice(0, 2).forEach((e) => add("instagram", e));
+  insta.filter((e) => !ownBoard(e)).slice(0, 2).forEach((e) => add("instagram", e));
   wa.slice(0, 1).forEach((e) => add("whatsapp", e));
   tg.slice(0, 1).forEach((e) => add("telegram", e));
   tels.slice(0, 1).forEach((e) => add("phone", e));
   apply.slice(0, 1).forEach((e) => add("apply", e));
   sites.forEach((e) => add("website", e));
-  fb.slice(0, 1).forEach((e) => add("facebook", e));
-  li.slice(0, 1).forEach((e) => add("linkedin", e));
+  fb.filter((e) => !ownBoard(e)).slice(0, 1).forEach((e) => add("facebook", e));
+  li.filter((e) => !ownBoard(e)).slice(0, 1).forEach((e) => add("linkedin", e));
   return out;
 }
 
