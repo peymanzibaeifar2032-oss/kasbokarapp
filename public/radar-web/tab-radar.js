@@ -82,16 +82,17 @@
       var res = await R.apiOp("opportunities", refresh ? { refresh: true } : undefined, refresh ? "POST" : "GET");
       var data = await res.json();
       if (data && Array.isArray(data.items)) {
-        var existing = R.loadJson(R.KEYS.globalOpp, null);
-        if (data.items.length || !existing) {
+        if (data.items.length) {
           R.saveJson(R.KEYS.globalOpp, {
             updatedAt: data.updatedAt || Date.now(),
             updatedAtFa: data.updatedAtFa || R.fmtDateTime(data.updatedAt || Date.now()),
             items: data.items
           });
+          if (data.message) R.toast(data.message);
+          else if (refresh) R.toast("فرصت‌ها به‌روز شد ✅");
+        } else {
+          errMsg = data.message || "الان فرصتی از سرور دریافت نشد؛ چند ثانیه بعد روی «آپدیت فرصت‌ها» بزن.";
         }
-        if (data.message) R.toast(data.message);
-        else if (refresh) R.toast("فرصت‌ها به‌روز شد ✅");
       } else if (data && data.message) {
         errMsg = data.message;
       }
@@ -178,7 +179,7 @@
     var gData = R.loadJson(R.KEYS.globalOpp, null);
     if (!autoChecked && R.getToken()) {
       autoChecked = true;
-      var stale = !gData || !gData.updatedAt || (Date.now() - gData.updatedAt >= DAY_MS);
+      var stale = !gData || !gData.updatedAt || !Array.isArray(gData.items) || !gData.items.length || (Date.now() - gData.updatedAt >= DAY_MS);
       if (stale) { fetchGlobal(false); return; }
     }
 
