@@ -1,58 +1,83 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>رادار — تحقیق</title>
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#0B1026">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="رادار">
-<link rel="manifest" href="/radar-web/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/radar-web/icon-192.png">
-<link rel="icon" href="/radar-web/icon-192.png">
-<style>
-@font-face{font-family:V;src:url(/radar/assets/vazirmatn_regular.ttf)}
-*{box-sizing:border-box}body{margin:0;font-family:V,Tahoma,sans-serif;background:#0B1026;color:#e9e9f5;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 24px)}
-main{max-width:640px;margin:auto}h1{font-size:22px;margin:4px 0 2px}.muted{color:#a9abc8;font-size:14px;line-height:1.9}
-.card{background:#151a36;border:1px solid #262c55;border-radius:18px;padding:14px;margin-top:12px}
-button,.btn{font:inherit;border:0;border-radius:14px;padding:13px 16px;background:#7c5cff;color:#fff;font-weight:700;width:100%;margin-top:10px;cursor:pointer;display:block;text-align:center;text-decoration:none}
-button.ghost{background:#232a52}button:disabled{opacity:.6}
-input,textarea,select{font:inherit;width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #2d3463;background:#0f1430;color:#fff}
-label{font-size:14px;color:#c9cbe6;display:block;margin-top:10px}
-.src{border-top:1px solid #262c55;padding-top:10px;margin-top:10px}.src a{color:#a99bff;word-break:break-all}.tag{font-size:12px;background:#232a52;border-radius:10px;padding:2px 8px;margin-left:6px}
-.row{display:flex;gap:8px}.row>*{flex:1}.err{color:#ff9db0}.ok{color:#8ff0bf}ul{padding-right:18px;line-height:1.9}
-.hide{display:none}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <title>رادار — نسخه آیفون</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B1026">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="رادار">
+  <link rel="manifest" href="/radar-web/manifest.json">
+  <link rel="apple-touch-icon" href="/radar-web/icon-192.png">
+  <link rel="icon" href="/radar-web/icon-192.png">
+  <link rel="stylesheet" href="/radar-web/styles.css">
 </head>
 <body>
-<main>
-  <h1>📡 رادار — تحقیق</h1>
-  <a class="btn" href="/radar-web/chat.html" style="background:linear-gradient(90deg,#7c5cff,#e0457b);font-size:17px">💬 چت با هوش مصنوعی (عکس، طرح تاتو، صدا)</a>
-  <div class="muted">نسخه وب برای آیفون و هر مرورگر. از Safari: «اشتراک‌گذاری» ← «Add to Home Screen» تا مثل اپ نصب شود.</div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <section id="login" class="card hide">
-    <div id="loginMsg" class="muted">برای تحقیق با حساب گوگل وارد شو. بار اول، مدیر باید دسترسی‌ات را تأیید کند.</div>
-    <a class="btn" href="/api/radar-login?app=web">ورود با گوگل</a>
-  </section>
+  <div id="appShell" class="app-shell">
+    <section id="view-home" class="tab-view active" aria-label="خانه"></section>
+    <section id="view-chat" class="tab-view chat-view" aria-label="چت و تماس صوتی"></section>
+    <section id="view-projects" class="tab-view" aria-label="پروژه‌ها"></section>
+    <section id="view-radar" class="tab-view" aria-label="رادار فرصت‌ها"></section>
+    <section id="view-research" class="tab-view" aria-label="تحقیق"></section>
+    <section id="view-more" class="tab-view" aria-label="بیشتر"></section>
+  </div>
 
-  <section id="app" class="hide">
-    <div class="card">
-      <div id="who" class="muted"></div>
-      <label>موضوع تحقیق<input id="title" maxlength="160" placeholder="مثلاً: یادگیری طراحی تاتو با Procreate"></label>
-      <label>هدف (اختیاری)<input id="goal" maxlength="400" placeholder="به کجا می‌خواهی برسی؟"></label>
-      <label>سؤال یا تمرکز (اختیاری)<textarea id="focus" rows="2" maxlength="400"></textarea></label>
-      <label>نوع تحقیق<select id="type"><option value="question">تحقیق سریع (کم‌مصرف)</option><option value="initial">تحقیق اولیه کامل</option><option value="problem">حل مشکل</option><option value="similar">نمونه‌های مشابه</option></select></label>
-      <button id="go">شروع تحقیق</button>
-      <div id="state" class="muted" style="margin-top:8px"></div>
+  <!-- Voice Call Overlay -->
+  <div id="voiceOverlay" class="voice-overlay" role="dialog" aria-modal="true" aria-label="تماس صوتی">
+    <div>
+      <div class="badge violet">🎙️ تماس صوتی هوشمند رادار</div>
+      <div id="voiceState" style="margin-top:12px;font-size:17px;font-weight:700">آماده گفتگو…</div>
     </div>
-    <div id="result"></div>
-    <div class="row"><button class="ghost" id="hist">تحقیق‌های قبلی</button><button class="ghost" id="out">خروج</button></div>
-    <div id="history"></div>
-  </section>
-</main>
-<script src="/radar-web/app.js"></script>
+    <div id="voiceOrb" class="voice-orb">🎙️</div>
+    <div id="voiceTranscript" class="voice-transcript muted">صحبت کن؛ بعد از مکث کوتاه پاسخ می‌دهم.</div>
+    <div class="row-wrap" style="justify-content:center;width:100%;max-width:420px">
+      <button id="voiceMuteBtn" type="button" class="btn-ghost flex1">🔇 قطع میکروفن</button>
+      <button id="voiceRetryBtn" type="button" class="btn-amber hide">🔄 تلاش مجدد</button>
+      <button id="voiceEndBtn" type="button" class="btn-coral">✕ پایان</button>
+    </div>
+  </div>
+
+  <!-- Reusable Bottom Sheet Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="modalSheet" class="modal-sheet"></div>
+  </div>
+
+  <!-- Bottom Navigation (6 tabs matching RADAR Android 1.8.0) -->
+  <nav class="bottom-nav" aria-label="منوی اصلی">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item active" data-tab="home">
+        <span class="nav-ico">🏠</span><span>خانه</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="chat">
+        <span class="nav-ico">💬</span><span>چت</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="projects">
+        <span class="nav-ico">🚀</span><span>پروژه‌ها</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="radar">
+        <span class="nav-ico">📡</span><span>فرصت‌ها</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="research">
+        <span class="nav-ico">🔎</span><span>تحقیق</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="more">
+        <span class="nav-ico">🧩</span><span>بیشتر</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="/radar-web/core.js"></script>
+  <script src="/radar-web/tab-home.js"></script>
+  <script src="/radar-web/tab-chat.js"></script>
+  <script src="/radar-web/tab-projects.js"></script>
+  <script src="/radar-web/tab-radar.js"></script>
+  <script src="/radar-web/tab-research.js"></script>
+  <script src="/radar-web/tab-more.js"></script>
+  <script src="/radar-web/app.js"></script>
 </body>
 </html>
