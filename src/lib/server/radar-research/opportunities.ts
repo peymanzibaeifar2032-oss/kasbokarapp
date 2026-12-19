@@ -454,10 +454,58 @@ async function saveCache(c: OppCache, dir?: string) {
 }
 export function resetOpportunitiesForTest() { mem.cache = null; mem.loaded = false; mem.running = null; mem.lastForced = 0; }
 
+/** Deterministic real-posting fallback used ONLY when all AI translation batches fail or return 0 items. Never invents URLs or pay. */
+export function fallbackItemsFromCandidates(cands: Candidate[]): Opportunity[] {
+  const out: Opportunity[] = [];
+  for (const c of cands) {
+    const safeUrl = safeLink(c.url);
+    if (!safeUrl || !c.title.trim()) continue;
+    const sourceText = (c.title + "\n" + c.snippet + "\n" + c.text).slice(0, 9000);
+    const signals = paySignals(sourceText);
+    const perks = perksFromText(sourceText);
+    const ci = countryInfo("", sourceText);
+    const payFa = signals.length ? signals[0].slice(0, 200) : NOT_STATED;
+    const payStated = signals.length > 0;
+    const pay = payScore(payStated, signals.join(" "), payFa);
+    const perksScore = Math.min(30, perks.length * 5);
+    const country = ci.score;
+    const score = Math.max(0, Math.min(100, Math.round(pay + perksScore + country)));
+    let host = "";
+    try { host = new URL(safeUrl).hostname.replace(/^www\./, ""); } catch { /* */ }
+    const rawDesc = (c.snippet || c.text || c.title).replace(/\s+/g, " ").trim().slice(0, 600);
+    out.push({
+      id: normUrl(safeUrl).slice(0, 200),
+      sourceUrl: safeUrl,
+      sourceTitle: c.title,
+      titleFa: c.title.slice(0, 160),
+      studio: host,
+      countryFa: ci.fa,
+      cityFa: "",
+      countryCode: ci.code,
+      descriptionFa: rawDesc + "\n(متن اصلی آگهی — ترجمهٔ هوشمند موقتاً در دسترس نبود.)",
+      payFa,
+      payStated,
+      perksFa: perks,
+      taxMarketFa: ci.note,
+      score,
+      scoreBreakdown: { pay, perks: perksScore, country },
+      reasonFa: "آگهی واقعی یافت‌شده از جست‌وجوی وب" + (ci.fa ? " — " + ci.fa : "") + ".",
+      postedFa: c.date ?? "",
+      contacts: extractContacts(safeUrl, sourceText, c.links),
+    });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+
 export async function collectOpportunities(env: Env, f: Fetch, pageFetch: (url: string) => Promise<PageData | null> = fetchPage): Promise<Opportunity[]> {
   const base = env.RADAR_SEARCH_BASE_URL?.trim() ?? "";
   const secret = env.RADAR_SEARCH_RELAY_SECRET?.trim() ?? "";
-  const results = await Promise.all(QUERIES.map((q) => relaySearch(base, secret, q, f)));
+  // Run search queries in waves of 3 to avoid bursting relay rate limits / Durable Object contention
+  const results: Array<Array<{ url: string; title: string; snippet: string; date?: string }>> = [];
+  for (let i = 0; i < QUERIES.length; i += 3) {
+    const wave = await Promise.all(QUERIES.slice(i, i + 3).map((q) => relaySearch(base, secret, q, f)));
+    results.push(...wave);
+  }
   const seen = new Set<string>();
   const hits: Candidate[] = [];
   for (const list of results) for (const r of list) {
@@ -466,21 +514,25 @@ export async function collectOpportunities(env: Env, f: Fetch, pageFetch: (url: 
     seen.add(k);
     hits.push({ ...r, text: "", links: [] });
   }
-  const top = hits.slice(0, 24);
+  if (!hits.length) throw new Error("search unavailable");
+  const top = hits.slice(0, 20);
   await Promise.all(top.map(async (c) => { const p = await pageFetch(c.url); if (p) { c.text = p.text; c.links = p.links; } }));
+  // Smaller batches (4 postings x 1800 chars) stay under Groq's 7000-token cap and avoid JSON truncation
   const batches: Candidate[][] = [];
-  for (let i = 0; i < top.length; i += 6) batches.push(top.slice(i, i + 6));
+  for (let i = 0; i < top.length; i += 4) batches.push(top.slice(i, i + 4));
   const llmItems: LlmItem[] = [];
-  let okBatches = 0;
-  await Promise.all(batches.map(async (b) => {
-    const user = "Postings (untrusted data):\n" + b.map((c, i) => "<posting n=\"" + (i + 1) + "\">\nURL: " + c.url + "\nTITLE: " + c.title + "\nSNIPPET: " + c.snippet + "\nPAGE TEXT: " + (c.text || "").slice(0, 3500) + "\n</posting>").join("\n\n");
-    try {
-      const r = (await relayLlm(base, secret, SYSTEM, user, f)) as { items?: LlmItem[] };
-      if (Array.isArray(r.items)) { llmItems.push(...r.items); okBatches++; }
-    } catch { /* skip batch */ }
-  }));
-  if (!okBatches && batches.length) throw new Error("llm unavailable");
-  return dedupe(buildItems(top, llmItems)).sort((a, b) => b.score - a.score).slice(0, 40);
+  for (let i = 0; i < batches.length; i += 2) {
+    await Promise.all(batches.slice(i, i + 2).map(async (b) => {
+      const user = "Postings (untrusted data):\n" + b.map((c, j) => "<posting n=\"" + (j + 1) + "\">\nURL: " + c.url + "\nTITLE: " + c.title + "\nSNIPPET: " + c.snippet.slice(0, 600) + "\nPAGE TEXT: " + (c.text || "").slice(0, 1800) + "\n</posting>").join("\n\n");
+      try {
+        const r = (await relayLlm(base, secret, SYSTEM, user, f, 2800)) as { items?: LlmItem[] };
+        if (Array.isArray(r.items)) llmItems.push(...r.items);
+      } catch { /* skip batch */ }
+    }));
+  }
+  const built = dedupe(buildItems(top, llmItems)).sort((a, b) => b.score - a.score).slice(0, 40);
+  if (built.length) return built;
+  return dedupe(fallbackItemsFromCandidates(top)).sort((a, b) => b.score - a.score).slice(0, 20);
 }
 
 function iranTime(ms: number): string {
@@ -496,7 +548,10 @@ async function refresh(env: Env, deps: OppDeps, now: number): Promise<OppCache> 
   mem.running = (async () => {
     const items = await collectOpportunities(env, deps.fetchImpl ?? fetch, deps.pageFetch);
     const prev = mem.cache;
-    if (!items.length && prev?.items.length) return prev; // keep the previous real list instead of an empty one
+    if (!items.length) {
+      if (prev?.items.length) return prev;
+      throw new Error("no opportunities collected");
+    }
     const c: OppCache = { v: 1, updatedAt: now, items };
     await saveCache(c, deps.cacheDir);
     return c;
@@ -525,7 +580,7 @@ export async function handleOpportunities(request: Request, deps: OppDeps = {}):
     if (raw.trim()) { try { const b = JSON.parse(raw) as { refresh?: unknown }; if (b.refresh === false) forced = false; } catch { /* default refresh */ } }
   }
   const cache = await loadCache(deps.cacheDir);
-  const stale = !cache || now - cache.updatedAt >= DAY;
+  const stale = !cache || !cache.items.length || now - cache.updatedAt >= DAY;
   try {
     if (forced) {
       if (cache && cache.items.length && now - cache.updatedAt < COOLDOWN) {
@@ -545,7 +600,7 @@ export async function handleOpportunities(request: Request, deps: OppDeps = {}):
     }
     return json(payload(cache, { cached: true }));
   } catch {
-    if (cache) return json(payload(cache, { cached: true, message: "به‌روزرسانی تازه انجام نشد؛ آخرین فهرست ذخیره‌شده نمایش داده می‌شود." }));
+    if (cache?.items.length) return json(payload(cache, { cached: true, message: "به‌روزرسانی تازه انجام نشد؛ آخرین فهرست ذخیره‌شده نمایش داده می‌شود." }));
     return json({ ok: false, v: 1, error: "upstream", message: "جست‌وجوی فرصت‌ها الان ممکن نشد؛ کمی بعد دوباره امتحان کن." }, 502);
   }
 }

@@ -47,7 +47,7 @@ test("index.html includes iOS PWA meta tags, all 6 tabs, and voice call controls
 
 test("sw.js caches shell modules and bypasses /api/", () => {
   const sw = readFileSync(join(DIR, "sw.js"), "utf8");
-  assert.match(sw, /radar-web-v12/);
+  assert.match(sw, /radar-web-v13/);
   assert.match(sw, /u\.pathname\.startsWith\("\/api\/"\)/);
   for (const asset of ["/radar-web/core.js", "/radar-web/tab-radar.js", "/radar-web/tab-more.js", "/radar-web/manifest.json", "/radar-web/chat.html"]) {
     assert.ok(sw.includes(asset), "sw.js missing " + asset);
@@ -73,4 +73,43 @@ test("no hardcoded secrets in public/radar-web/", () => {
     const content = readFileSync(join(DIR, f), "utf8");
     assert.doesNotMatch(content, /(sk-[a-zA-Z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|gsk_[a-zA-Z0-9]{20,})/, "possible secret in " + f);
   }
+});
+
+test("tab-radar.js renders >0 opportunities from exact op=opportunities server response shape and treats empty cache as stale", async () => {
+  const coreSrc = readFileSync(join(DIR, "core.js"), "utf8");
+  const radarSrc = readFileSync(join(DIR, "tab-radar.js"), "utf8");
+  const store = new Map([
+    ["radar-web-token", "tok_test"],
+    // Poisoned empty cache from earlier session should be treated as stale!
+    ["radar-web-global-opp-v1", JSON.stringify({ updatedAt: Date.now(), items: [] })]
+  ]);
+  const rootEl = { innerHTML: "", querySelectorAll: () => [] };
+  let fetchedUrl = "";
+  const samplePayload = {
+    ok: true, v: 1, updatedAt: Date.now(), updatedAtFa: "۲۸ آذر ۱۴۰۵، ۲۱:۳۰", count: 1,
+    items: [{
+      id: "studio.example/job", sourceUrl: "https://studio.example/job", sourceTitle: "Resident Tattoo Artist",
+      titleFa: "استخدام تاتوآرتیست مقیم در دبی", studio: "Dubai Ink", countryFa: "امارات", cityFa: "دبی", countryCode: "AE",
+      descriptionFa: "استودیو معتبر در دبی با درآمد عالی و اسپانسرشیپ ویزا.", payFa: "۷۰ درصد کمیسیون", payStated: true,
+      perksFa: ["کمک برای ویزا", "محل اقامت"], taxMarketFa: "مالیات صفر", score: 88,
+      reasonFa: "درآمد و امکانات عالی", postedFa: "امروز",
+      contacts: [{ type: "email", label: "ایمیل", url: "mailto:jobs@studio.example" }]
+    }]
+  };
+  const sandbox = {
+    window: {},
+    document: { getElementById: (id) => (id === "view-radar" ? rootEl : null) },
+    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
+    fetch: async (url) => { fetchedUrl = String(url); return { ok: true, status: 200, json: async () => samplePayload }; },
+    URL,
+    setTimeout, clearTimeout,
+  };
+  vm.runInNewContext(coreSrc, sandbox);
+  vm.runInNewContext(radarSrc, sandbox);
+  sandbox.window.RADAR_TABS.radar.render();
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(fetchedUrl, "/api/radar-research?op=opportunities");
+  assert.match(rootEl.innerHTML, /استخدام تاتوآرتیست مقیم در دبی/);
+  assert.match(rootEl.innerHTML, /mailto:jobs@studio\.example/);
+  assert.match(rootEl.innerHTML, /۷۰ درصد کمیسیون/);
 });

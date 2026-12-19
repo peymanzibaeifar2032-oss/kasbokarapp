@@ -1,5 +1,5 @@
 // RADAR iPhone PWA v1.8.0: caches only the static app shell; API calls always go to network.
-const CACHE = "radar-web-v12";
+const CACHE = "radar-web-v13";
 const SHELL = [
   "/radar-web/",
   "/radar-web/index.html",

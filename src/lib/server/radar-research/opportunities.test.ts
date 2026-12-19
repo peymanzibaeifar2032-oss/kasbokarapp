@@ -82,3 +82,32 @@ test("handler: auth, daily cache, forced refresh + cooldown", async () => {
   await new Promise((r) => setTimeout(r, 50));
   assert.equal(searches, 27);
 });
+
+test("handler never caches empty items when search fails, and falls back to real postings if LLM fails", async () => {
+  resetOpportunitiesForTest();
+  const secret = "x".repeat(40);
+  const env = { RADAR_RESEARCH_TOKEN_SECRET: secret, RADAR_SEARCH_BASE_URL: "https://relay.example", RADAR_SEARCH_RELAY_SECRET: "y".repeat(32) };
+  const token = issueResearchToken(secret, "test").token;
+  const dir = mkdtempSync(join(tmpdir(), "opp-empty-test-"));
+  const req = (m: string) => new Request("https://s/api/radar-research?op=opportunities", { method: m, headers: { authorization: "Bearer " + token }, body: m === "POST" ? "{}" : undefined });
+
+  // 1) All searches return empty -> 502 error, NEVER caches empty items: []
+  const emptySearchFetch = async () => Response.json({ results: [] });
+  const rErr = await handleOpportunities(req("GET"), { env, fetchImpl: emptySearchFetch, cacheDir: dir, now: () => 1_800_000_000_000 });
+  assert.equal(rErr.status, 502);
+
+  // 2) Next call finds real postings even if LLM fails -> deterministic real-posting fallback returns >0 items
+  const llmFailFetch = async (url: string) => {
+    if (url.endsWith("/search")) {
+      return Response.json({ results: [{ url: "https://studio.example/hiring", title: "Resident tattoo artist wanted Dubai 70%", content: "70% commission, visa sponsorship and accommodation in Dubai." }] });
+    }
+    return new Response("upstream error", { status: 503 });
+  };
+  const pageFetch = async () => ({ text: "Dubai studio hiring resident tattoo artist 70% commission", links: ["mailto:jobs@studio.example"] });
+  const rOk = await handleOpportunities(req("GET"), { env, fetchImpl: llmFailFetch, pageFetch, cacheDir: dir, now: () => 1_800_000_001_000 });
+  assert.equal(rOk.status, 200);
+  const body = await rOk.json();
+  assert.equal(body.count, 1);
+  assert.equal(body.items[0].sourceUrl, "https://studio.example/hiring");
+  assert.ok(body.items[0].contacts.some((c: { url: string }) => c.url === "mailto:jobs@studio.example"));
+});
