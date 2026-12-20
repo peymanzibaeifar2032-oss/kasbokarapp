@@ -494,7 +494,7 @@ function PeymanBio() {
               title="تقویم نوبت رنگی"
               titleEn="Colorful Appointment Calendar"
               desc="اپلیکیشن مدیریت نوبت‌های تاتو با تقویم شمسی، ثبت اطلاعات مشتری، سبک کار، محل بدن و وضعیت پرداخت. مناسب برای استودیوها و هنرمندان مستقل."
-              href="https://kasbokarapp.netlify.app/downloads/taghvim-nobat-colorful-1.16.1-test.apk"
+              href="https://kasbokarapp.com/pocket/taghvim-nobat-colorful-1.17.0-test.apk"
               color="from-blue-500 to-cyan-500"
             />
             <AppCard
@@ -574,9 +574,9 @@ const LATEST_APPS: { name: string; nameEn: string; versionFa: string; desc: stri
   {
     name: "تقویم نوبت رنگی",
     nameEn: "Colorful Appointment Calendar",
-    versionFa: "نسخه ۱.۱۶.۱",
+    versionFa: "نسخه ۱.۱۷.۰",
     desc: "مدیریت نوبت‌های تاتو با تقویم شمسی.",
-    href: "https://kasbokarapp.netlify.app/downloads/taghvim-nobat-colorful-1.16.1-test.apk",
+    href: "https://kasbokarapp.com/pocket/taghvim-nobat-colorful-1.17.0-test.apk",
   },
   {
     name: "آموزش تاتو (کلاس آموزش تاتو)",
