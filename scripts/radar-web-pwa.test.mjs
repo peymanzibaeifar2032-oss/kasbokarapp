@@ -47,7 +47,7 @@ test("index.html includes iOS PWA meta tags, all 6 tabs, and voice call controls
 
 test("sw.js caches shell modules and bypasses /api/", () => {
   const sw = readFileSync(join(DIR, "sw.js"), "utf8");
-  assert.match(sw, /radar-web-v13/);
+  assert.match(sw, /radar-web-v14/);
   assert.match(sw, /u\.pathname\.startsWith\("\/api\/"\)/);
   for (const asset of ["/radar-web/core.js", "/radar-web/tab-radar.js", "/radar-web/tab-more.js", "/radar-web/manifest.json", "/radar-web/chat.html"]) {
     assert.ok(sw.includes(asset), "sw.js missing " + asset);

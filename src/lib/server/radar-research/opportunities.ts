@@ -154,7 +154,7 @@ async function fetchPage(url: string): Promise<PageData | null> {
   try {
     const res = await fetch(u.toString(), {
       redirect: "follow",
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(8000),
       headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36", Accept: "text/html,application/xhtml+xml", "Accept-Language": "en;q=0.9" },
     });
     if (!res.ok) return null;
@@ -316,7 +316,32 @@ function payScore(payStated: boolean, sourceText: string, payFa: string): number
 }
 
 // ---------------------------------------------------------------- relay calls
-async function relaySearch(base: string, secret: string, query: string, f: Fetch): Promise<Array<{ url: string; title: string; snippet: string; date?: string }>> {
+export type OppDiag = {
+  at: number;
+  elapsedMs: number;
+  relayStatuses: number[];
+  relayRaw: number;
+  relayJobHits: number;
+  directPageHits: number;
+  llmBatches: number;
+  llmOk: number;
+  fallbackUsed: boolean;
+  finalCount: number;
+  error?: string;
+};
+
+const DIRECT_STUDIO_URLS: Array<{ url: string; title: string }> = [
+  { url: "https://www.cleopatraink.com/en/career", title: "Career - Cleopatra Ink Tattoo Studios (USA, Europe, Turkey)" },
+  { url: "https://gangatattoolosangeles.com/resident-artist/", title: "Resident Tattoo Artist - Ganga Tattoo Los Angeles (Work Visa Support)" },
+  { url: "https://www.threekingstattoo.com/work-with-us", title: "Work With Us - Three Kings Tattoo (NYC, LA, London - O-1B Tattoo Visa)" },
+  { url: "https://london.sangbleu.tattoo/resident-tattoo-artist-job-vacancy", title: "Resident Tattoo Artist Vacancy - Sang Bleu London" },
+  { url: "https://inkanddagger.com/blogs/job-listings/resident-artist", title: "Resident Tattoo Artist Positions - Ink & Dagger Tattoo (Atlanta, USA)" },
+  { url: "https://laqueridatattoo.com/careers/", title: "Careers - La Querida Tattoo (Resident & Guest Artists)" },
+  { url: "https://nightsfaded.com/careers", title: "Careers - Nights Faded Tattoo Studio (Resident & Guest Artists)" },
+  { url: "https://www.badhabittattooco.com/post/hiring-resident-artist", title: "Hiring Resident Tattoo Artist - Bad Habit Tattoo Co" },
+];
+
+async function relaySearch(base: string, secret: string, query: string, f: Fetch, statuses?: number[]): Promise<Array<{ url: string; title: string; snippet: string; date?: string }>> {
   try {
     const res = await f(base.replace(/\/+$/, "") + "/search", {
       method: "POST",
@@ -324,10 +349,14 @@ async function relaySearch(base: string, secret: string, query: string, f: Fetch
       body: JSON.stringify({ query, max_results: 10 }),
       signal: AbortSignal.timeout(15000),
     });
+    statuses?.push(res.status);
     if (!res.ok) return [];
     const d = (await res.json()) as { results?: Array<{ url?: string; title?: string; content?: string; published_date?: string }> };
     return (d.results ?? []).map((r) => ({ url: String(r.url ?? ""), title: String(r.title ?? "").slice(0, 200), snippet: String(r.content ?? "").slice(0, 1200), date: r.published_date ? String(r.published_date).slice(0, 40) : undefined })).filter((r) => safeLink(r.url)?.startsWith("http"));
-  } catch { return []; }
+  } catch {
+    statuses?.push(0);
+    return [];
+  }
 }
 
 async function relayLlm(base: string, secret: string, system: string, user: string, f: Fetch, maxTokens = 4000): Promise<unknown> {
@@ -439,7 +468,7 @@ export function dedupe(items: Opportunity[]): Opportunity[] {
 }
 
 // ---------------------------------------------------------------- cache
-const mem: { cache: OppCache | null; loaded: boolean; running: Promise<OppCache> | null; lastForced: number } = { cache: null, loaded: false, running: null, lastForced: 0 };
+const mem: { cache: OppCache | null; loaded: boolean; running: Promise<OppCache> | null; lastForced: number; lastWarm: number; lastDiag: OppDiag | null } = { cache: null, loaded: false, running: null, lastForced: 0, lastWarm: 0, lastDiag: null };
 const cacheFile = (dir?: string) => join(dir ?? join(tmpdir(), "radar-opportunities"), "opportunities-v1.json");
 
 async function loadCache(dir?: string): Promise<OppCache | null> {
@@ -452,7 +481,7 @@ async function saveCache(c: OppCache, dir?: string) {
   mem.cache = c;
   try { const f = cacheFile(dir); await mkdir(join(f, ".."), { recursive: true }); await writeFile(f + ".tmp", JSON.stringify(c)); await rename(f + ".tmp", f); } catch { /* memory cache still works */ }
 }
-export function resetOpportunitiesForTest() { mem.cache = null; mem.loaded = false; mem.running = null; mem.lastForced = 0; }
+export function resetOpportunitiesForTest() { mem.cache = null; mem.loaded = false; mem.running = null; mem.lastForced = 0; mem.lastWarm = 0; mem.lastDiag = null; }
 
 /** Deterministic real-posting fallback used ONLY when all AI translation batches fail or return 0 items. Never invents URLs or pay. */
 export function fallbackItemsFromCandidates(cands: Candidate[]): Opportunity[] {
@@ -498,41 +527,77 @@ export function fallbackItemsFromCandidates(cands: Candidate[]): Opportunity[] {
 }
 
 export async function collectOpportunities(env: Env, f: Fetch, pageFetch: (url: string) => Promise<PageData | null> = fetchPage): Promise<Opportunity[]> {
+  const t0 = Date.now();
   const base = env.RADAR_SEARCH_BASE_URL?.trim() ?? "";
   const secret = env.RADAR_SEARCH_RELAY_SECRET?.trim() ?? "";
-  // Run search queries in waves of 3 to avoid bursting relay rate limits / Durable Object contention
+  const relayStatuses: number[] = [];
+  const diag: OppDiag = { at: t0, elapsedMs: 0, relayStatuses, relayRaw: 0, relayJobHits: 0, directPageHits: 0, llmBatches: 0, llmOk: 0, fallbackUsed: false, finalCount: 0 };
+
+  // Layer 1: relay web search in waves of 3
   const results: Array<Array<{ url: string; title: string; snippet: string; date?: string }>> = [];
   for (let i = 0; i < QUERIES.length; i += 3) {
-    const wave = await Promise.all(QUERIES.slice(i, i + 3).map((q) => relaySearch(base, secret, q, f)));
+    const wave = await Promise.all(QUERIES.slice(i, i + 3).map((q) => relaySearch(base, secret, q, f, relayStatuses)));
     results.push(...wave);
   }
   const seen = new Set<string>();
   const hits: Candidate[] = [];
   for (const list of results) for (const r of list) {
+    diag.relayRaw++;
     const k = normUrl(r.url);
     if (seen.has(k) || !looksLikeJob(r)) continue;
     seen.add(k);
     hits.push({ ...r, text: "", links: [] });
   }
-  if (!hits.length) throw new Error("search unavailable");
+  diag.relayJobHits = hits.length;
+
+  // Fetch pages for search hits
   const top = hits.slice(0, 20);
   await Promise.all(top.map(async (c) => { const p = await pageFetch(c.url); if (p) { c.text = p.text; c.links = p.links; } }));
-  // Smaller batches (4 postings x 1800 chars) stay under Groq's 7000-token cap and avoid JSON truncation
+
+  // Layer 2: if relay search returned < 4 job hits, live-fetch real official international tattoo studio career pages
+  if (top.length < 4) {
+    const fetchedDirect = await Promise.all(DIRECT_STUDIO_URLS.map(async (s) => {
+      const k = normUrl(s.url);
+      if (seen.has(k)) return null;
+      const p = await pageFetch(s.url);
+      if (!p || p.text.length < 80) return null;
+      seen.add(k);
+      return { url: s.url, title: s.title, snippet: p.text.slice(0, 500), text: p.text, links: p.links } as Candidate;
+    }));
+    for (const c of fetchedDirect) {
+      if (c) { top.push(c); diag.directPageHits++; }
+    }
+  }
+
+  if (!top.length) {
+    diag.elapsedMs = Date.now() - t0;
+    diag.error = "no_hits";
+    mem.lastDiag = diag;
+    throw new Error("search unavailable");
+  }
+
+  // Layer 3: AI translation & ranking in compact batches (4 postings x 1800 chars, under Groq's 7000-token cap)
   const batches: Candidate[][] = [];
   for (let i = 0; i < top.length; i += 4) batches.push(top.slice(i, i + 4));
+  diag.llmBatches = batches.length;
   const llmItems: LlmItem[] = [];
   for (let i = 0; i < batches.length; i += 2) {
     await Promise.all(batches.slice(i, i + 2).map(async (b) => {
       const user = "Postings (untrusted data):\n" + b.map((c, j) => "<posting n=\"" + (j + 1) + "\">\nURL: " + c.url + "\nTITLE: " + c.title + "\nSNIPPET: " + c.snippet.slice(0, 600) + "\nPAGE TEXT: " + (c.text || "").slice(0, 1800) + "\n</posting>").join("\n\n");
       try {
         const r = (await relayLlm(base, secret, SYSTEM, user, f, 2800)) as { items?: LlmItem[] };
-        if (Array.isArray(r.items)) llmItems.push(...r.items);
+        if (Array.isArray(r.items)) { llmItems.push(...r.items); diag.llmOk++; }
       } catch { /* skip batch */ }
     }));
   }
+
   const built = dedupe(buildItems(top, llmItems)).sort((a, b) => b.score - a.score).slice(0, 40);
-  if (built.length) return built;
-  return dedupe(fallbackItemsFromCandidates(top)).sort((a, b) => b.score - a.score).slice(0, 20);
+  const finalList = built.length ? built : dedupe(fallbackItemsFromCandidates(top)).sort((a, b) => b.score - a.score).slice(0, 20);
+  diag.fallbackUsed = !built.length;
+  diag.finalCount = finalList.length;
+  diag.elapsedMs = Date.now() - t0;
+  mem.lastDiag = diag;
+  return finalList;
 }
 
 function iranTime(ms: number): string {
@@ -603,4 +668,31 @@ export async function handleOpportunities(request: Request, deps: OppDeps = {}):
     if (cache?.items.length) return json(payload(cache, { cached: true, message: "به‌روزرسانی تازه انجام نشد؛ آخرین فهرست ذخیره‌شده نمایش داده می‌شود." }));
     return json({ ok: false, v: 1, error: "upstream", message: "جست‌وجوی فرصت‌ها الان ممکن نشد؛ کمی بعد دوباره امتحان کن." }, 502);
   }
+}
+
+/** Safe, zero-secret operational health endpoint for op=opportunities (no user data, no credentials). */
+export async function handleOpportunitiesHealth(request: Request, deps: OppDeps = {}): Promise<Response> {
+  const env = deps.env ?? (process.env as Env);
+  const now = deps.now?.() ?? Date.now();
+  const base = env.RADAR_SEARCH_BASE_URL?.trim() ?? "";
+  const relaySecret = env.RADAR_SEARCH_RELAY_SECRET?.trim() ?? "";
+  const configured = Boolean(tokenSecret(env) && /^https:\/\//.test(base) && relaySecret.length >= 16);
+  let cache = await loadCache(deps.cacheDir);
+  const warm = new URL(request.url).searchParams.get("warm") === "1";
+  let warmError: string | undefined;
+  if (warm && configured && (!cache?.items.length || now - mem.lastWarm >= COOLDOWN)) {
+    mem.lastWarm = now;
+    try { cache = await refresh(env, deps, now); }
+    catch (e) { warmError = e instanceof Error ? e.message : "warm_failed"; }
+  }
+  return json({
+    ok: true,
+    configured,
+    count: cache?.items.length ?? 0,
+    updatedAt: cache?.updatedAt ?? 0,
+    updatedAtFa: cache?.updatedAt ? iranTime(cache.updatedAt) : "",
+    samples: (cache?.items ?? []).slice(0, 5).map((it) => ({ titleFa: it.titleFa, studio: it.studio, countryFa: it.countryFa, score: it.score })),
+    diag: mem.lastDiag,
+    ...(warmError ? { warmError } : {}),
+  });
 }
