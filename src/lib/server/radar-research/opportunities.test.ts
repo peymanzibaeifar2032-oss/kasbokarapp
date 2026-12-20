@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { safeLink, extractContacts, extractPage, buildItems, countryInfo, handleOpportunities, resetOpportunitiesForTest, type Candidate } from "./opportunities.ts";
+import { safeLink, extractContacts, extractPage, buildItems, countryInfo, handleOpportunities, handleOpportunitiesHealth, resetOpportunitiesForTest, type Candidate } from "./opportunities.ts";
 import { issueResearchToken } from "./token.ts";
 
 test("safeLink allows only http/https/mailto/tel", () => {
@@ -93,7 +93,7 @@ test("handler never caches empty items when search fails, and falls back to real
 
   // 1) All searches return empty -> 502 error, NEVER caches empty items: []
   const emptySearchFetch = async () => Response.json({ results: [] });
-  const rErr = await handleOpportunities(req("GET"), { env, fetchImpl: emptySearchFetch, cacheDir: dir, now: () => 1_800_000_000_000 });
+  const rErr = await handleOpportunities(req("GET"), { env, fetchImpl: emptySearchFetch, pageFetch: async () => null, cacheDir: dir, now: () => 1_800_000_000_000 });
   assert.equal(rErr.status, 502);
 
   // 2) Next call finds real postings even if LLM fails -> deterministic real-posting fallback returns >0 items
@@ -110,4 +110,25 @@ test("handler never caches empty items when search fails, and falls back to real
   assert.equal(body.count, 1);
   assert.equal(body.items[0].sourceUrl, "https://studio.example/hiring");
   assert.ok(body.items[0].contacts.some((c: { url: string }) => c.url === "mailto:jobs@studio.example"));
+});
+
+test("when relay search returns 0 hits, Layer 2 live-fetches real studio career pages and health endpoint reports count > 0", async () => {
+  resetOpportunitiesForTest();
+  const secret = "x".repeat(40);
+  const env = { RADAR_RESEARCH_TOKEN_SECRET: secret, RADAR_SEARCH_BASE_URL: "https://relay.example", RADAR_SEARCH_RELAY_SECRET: "y".repeat(32) };
+  const dir = mkdtempSync(join(tmpdir(), "opp-direct-test-"));
+  const emptyRelay = async () => new Response("rate limited", { status: 429 });
+  const liveStudioPage = async (url: string) => ({
+    text: "Hiring resident tattoo artist at our studio in Los Angeles California. 60/40 commission split and work visa sponsorship support for international artists. Apply via email.",
+    links: ["mailto:jobs@studio.example", "https://www.instagram.com/studiotest/"],
+  });
+  const res = await handleOpportunitiesHealth(new Request("https://s/api/radar-research?op=opportunities-health&warm=1"), {
+    env, fetchImpl: emptyRelay, pageFetch: liveStudioPage, cacheDir: dir, now: () => 1_800_000_000_000,
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.ok(body.count >= 4, "expected direct studio pages to populate opportunities");
+  assert.equal(body.diag.relayJobHits, 0);
+  assert.ok(body.diag.directPageHits >= 4);
+  assert.equal(body.diag.fallbackUsed, true);
 });

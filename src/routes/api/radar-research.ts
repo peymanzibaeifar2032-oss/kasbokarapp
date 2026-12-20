@@ -39,7 +39,9 @@ export const Route = createFileRoute("/api/radar-research")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        if (new URL(request.url).searchParams.get("op") === "opportunities") return (await import("@/lib/server/radar-research/opportunities")).handleOpportunities(request, { access: (await deps()).access });
+        const op = new URL(request.url).searchParams.get("op");
+        if (op === "opportunities-health") return (await import("@/lib/server/radar-research/opportunities")).handleOpportunitiesHealth(request);
+        if (op === "opportunities") return (await import("@/lib/server/radar-research/opportunities")).handleOpportunities(request, { access: (await deps()).access });
         return handleResearchStatus(request, await deps());
       },
       POST: async ({ request }) => post(request),
