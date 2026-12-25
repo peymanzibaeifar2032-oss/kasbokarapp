@@ -447,6 +447,35 @@ function PeymanBio() {
               versionFa="نسخه ۱.۸.۰ · ۳٫۱ مگابایت"
               versionEn="Version 1.8.0 · 3.1 MB"
             />
+
+            <FeaturedApp
+              title="LINGUA AI"
+              titleEn="AI-Powered English Learning App (Pre-A1 to C2)"
+              icon="/bio/apps/lingua-ai-icon.webp"
+              iconAlt="آیکون اپ LINGUA AI"
+              color="from-indigo-600 via-blue-600 to-sky-500"
+              descFa="LINGUA AI اپلیکیشن هوشمند آموزش زبان انگلیسی برای فارسی‌زبانان است، با مسیر کامل از سطح Pre-A1 تا C2. آزمون تعیین سطح دارد و بعد از آن زبان‌آموز مستقیم از سطح واقعی خودش شروع می‌کند، بدون اینکه مجبور باشد مرحله‌های ساده را دوباره بگذراند. معلم هوشمند اشتباه‌های گرامری را با توضیح فارسی اصلاح می‌کند و آزمایشگاه تلفظ، صداهای سخت را با لهجهٔ آمریکایی و بریتانیایی آموزش می‌دهد. موسیقی تمرکز آفلاین دارد و پروفایل بزرگسال و نوجوان جدا از هم هستند. هم نسخهٔ اندروید و هم نسخهٔ وب برای آیفون در دسترس است."
+              descEn="LINGUA AI is an AI-powered English learning app for Persian speakers, with a full path from Pre-A1 to C2. A placement test lets the learner start directly at their real level, without repeating the beginner stages. The smart tutor corrects grammar mistakes with explanations in Persian, and the pronunciation lab teaches difficult sounds with American and British accents. It includes offline focus music and separate profiles for adults and teens. Available as an Android app and as a web app for iPhone."
+              chips={[
+                "مسیر Pre-A1 تا C2 / Pre-A1 to C2 path",
+                "آزمون تعیین سطح / Placement test",
+                "معلم هوشمند / Smart tutor",
+                "آزمایشگاه تلفظ / Pronunciation lab",
+                "لهجهٔ آمریکایی و بریتانیایی / US & UK accents",
+                "موسیقی تمرکز آفلاین / Offline focus music",
+                "پروفایل بزرگسال و نوجوان / Adult & teen profiles",
+                "اندروید و آیفون / Android & iPhone",
+              ]}
+              shots={[
+                { src: "/bio/apps/lingua-placement.webp", w: 780, h: 1732, fa: "آزمون تعیین سطح — شروع از سطح واقعی", en: "Placement test — start from your real level" },
+                { src: "/bio/apps/lingua-dashboard.webp", w: 780, h: 1688, fa: "داشبورد پیشرفت", en: "Progress dashboard" },
+              ]}
+              href="/lingua-ai/LINGUA-AI-1.0.2.apk"
+              downloadLabel="دانلود نسخهٔ اندروید (APK v1.0.2)"
+              pwaHref="https://lingua-ai-tutor-io4n.netlify.app"
+              versionFa="نسخه ۱.۰.۲ · ۷۴۲ کیلوبایت"
+              versionEn="Version 1.0.2 · 742 KB"
+            />
           </div>
 
 
@@ -565,6 +594,21 @@ const LATEST_APPS: { name: string; nameEn: string; versionFa: string; desc: stri
     open: true,
   },
   {
+    name: "LINGUA AI — اندروید",
+    nameEn: "LINGUA AI for Android",
+    versionFa: "نسخه ۱.۰.۲",
+    desc: "آموزش هوشمند زبان انگلیسی از Pre-A1 تا C2 با آزمون تعیین سطح، معلم هوشمند و آزمایشگاه تلفظ.",
+    href: "/lingua-ai/LINGUA-AI-1.0.2.apk",
+  },
+  {
+    name: "LINGUA AI — آیفون (نسخهٔ وب)",
+    nameEn: "LINGUA AI for iPhone (web app)",
+    versionFa: "نسخهٔ وب",
+    desc: "همان اپ آموزش زبان در مرورگر آیفون؛ می‌توان آن را به صفحهٔ اصلی اضافه کرد.",
+    href: "https://lingua-ai-tutor-io4n.netlify.app",
+    open: true,
+  },
+  {
     name: "نقطه‌خط",
     nameEn: "Noghte-Khat",
     versionFa: "نسخه ۰.۵.۸",
@@ -631,6 +675,8 @@ function FeaturedApp({
   shotNoteFa,
   shotNoteEn,
   href,
+  downloadLabel,
+  pwaHref,
   versionFa,
   versionEn,
 }: {
@@ -647,6 +693,8 @@ function FeaturedApp({
   shotNoteFa?: string;
   shotNoteEn?: string;
   href: string;
+  downloadLabel?: string;
+  pwaHref?: string;
   versionFa: string;
   versionEn: string;
 }) {
@@ -698,13 +746,36 @@ function FeaturedApp({
           </div>
         ) : null}
         {extra}
-        <a
-          href={href}
-          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-fg"
-        >
-          <Download className="size-4" />
-          دانلود اندروید
-        </a>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <a
+            href={href}
+            className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-fg"
+          >
+            <Download className="size-4" />
+            {downloadLabel ?? "دانلود اندروید"}
+          </a>
+          {pwaHref ? (
+            <a
+              href={pwaHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-primary/40 bg-primary/10 px-5 py-2.5 text-sm font-bold text-primary"
+            >
+              <ExternalLink className="size-4" />
+              اجرای نسخهٔ آیفون و وب (PWA)
+            </a>
+          ) : null}
+        </div>
+        {pwaHref ? (
+          <div className="mt-3 space-y-1">
+            <p className="text-xs leading-6 text-muted">
+              کاربران آیفون: لینک نسخهٔ آیفون را در Safari باز کن، دکمهٔ اشتراک‌گذاری (Share) را بزن و «Add to Home Screen» (افزودن به صفحهٔ اصلی) را انتخاب کن.
+            </p>
+            <p className="text-xs leading-6 text-muted" dir="ltr">
+              iPhone users: open the iPhone version in Safari, tap Share, then choose “Add to Home Screen”.
+            </p>
+          </div>
+        ) : null}
         <p className="mt-3 text-sm font-medium text-fg/80">{versionFa}</p>
         <p className="text-xs text-muted" dir="ltr">{versionEn}</p>
         <p className="mt-3 text-xs leading-6 text-muted">
