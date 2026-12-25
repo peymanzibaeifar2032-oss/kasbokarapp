@@ -454,15 +454,15 @@ function PeymanBio() {
               icon="/bio/apps/lingua-ai-icon.webp"
               iconAlt="آیکون اپ LINGUA AI"
               color="from-indigo-600 via-blue-600 to-sky-500"
-              descFa="LINGUA AI اپلیکیشن هوشمند آموزش زبان انگلیسی برای فارسی‌زبانان است، با مسیر کامل از سطح Pre-A1 تا C2. آزمون تعیین سطح دارد و بعد از آن زبان‌آموز مستقیم از سطح واقعی خودش شروع می‌کند، بدون اینکه مجبور باشد مرحله‌های ساده را دوباره بگذراند. معلم هوشمند اشتباه‌های گرامری را با توضیح فارسی اصلاح می‌کند و آزمایشگاه تلفظ، صداهای سخت را با لهجهٔ آمریکایی و بریتانیایی آموزش می‌دهد. موسیقی تمرکز آفلاین دارد و پروفایل بزرگسال و نوجوان جدا از هم هستند. هم نسخهٔ اندروید و هم نسخهٔ وب برای آیفون در دسترس است."
-              descEn="LINGUA AI is an AI-powered English learning app for Persian speakers, with a full path from Pre-A1 to C2. A placement test lets the learner start directly at their real level, without repeating the beginner stages. The smart tutor corrects grammar mistakes with explanations in Persian, and the pronunciation lab teaches difficult sounds with American and British accents. It includes offline focus music and separate profiles for adults and teens. Available as an Android app and as a web app for iPhone."
+              descFa="LINGUA AI اپلیکیشن هوشمند آموزش زبان انگلیسی برای فارسی‌زبانان است، با مسیر کامل از سطح Pre-A1 تا C2. آزمون تعیین سطح دارد و زبان‌آموز مستقیم از سطح واقعی خودش شروع می‌کند. نسخهٔ ۲.۰.۰ گرامر را عمیق‌تر آموزش می‌دهد، اصطلاحات روزمره را کنار گرامر جدا می‌کند، و تمرین فعال، نقش‌آفرینی، درک مطلب و کارگاه نوشتن دارد. ویدئوهای کانال Exit West Institute هم در اپلیکیشن یوتیوب باز می‌شوند. معلم هوشمند و آزمایشگاه تلفظ با لهجهٔ آمریکایی و بریتانیایی همچنان در دسترس است. هم نسخهٔ اندروید و هم نسخهٔ وب برای آیفون هست."
+              descEn="LINGUA AI is an AI-powered English learning app for Persian speakers, with a full path from Pre-A1 to C2. A placement test lets the learner start at their real level. Version 2.0.0 adds deeper grammar, everyday idioms beside grammar, active practice, role-play dialogues, graded reading, and a writing studio. Exit West Institute videos open in the YouTube app. The smart tutor and pronunciation lab with American and British accents remain available. Available as an Android app and as a web app for iPhone."
               chips={[
                 "مسیر Pre-A1 تا C2 / Pre-A1 to C2 path",
                 "آزمون تعیین سطح / Placement test",
                 "معلم هوشمند / Smart tutor",
                 "آزمایشگاه تلفظ / Pronunciation lab",
                 "لهجهٔ آمریکایی و بریتانیایی / US & UK accents",
-                "موسیقی تمرکز آفلاین / Offline focus music",
+                "اصطلاحات و گرامر عمیق / Idioms & deep grammar",
                 "پروفایل بزرگسال و نوجوان / Adult & teen profiles",
                 "اندروید و آیفون / Android & iPhone",
               ]}
@@ -470,11 +470,11 @@ function PeymanBio() {
                 { src: "/bio/apps/lingua-placement.webp", w: 780, h: 1732, fa: "آزمون تعیین سطح — شروع از سطح واقعی", en: "Placement test — start from your real level" },
                 { src: "/bio/apps/lingua-dashboard.webp", w: 780, h: 1688, fa: "داشبورد پیشرفت", en: "Progress dashboard" },
               ]}
-              href="/lingua-ai/LINGUA-AI-1.0.2.apk"
-              downloadLabel="دانلود نسخهٔ اندروید (APK v1.0.2)"
+              href="/lingua-ai/LINGUA-AI-2.0.0.apk"
+              downloadLabel="دانلود نسخهٔ اندروید (APK v2.0.0)"
               pwaHref="https://lingua-ai-tutor-io4n.netlify.app"
-              versionFa="نسخه ۱.۰.۲ · ۷۴۲ کیلوبایت"
-              versionEn="Version 1.0.2 · 742 KB"
+              versionFa="نسخه ۲.۰.۰ · ۸۲۵ کیلوبایت"
+              versionEn="Version 2.0.0 · 825 KB"
             />
           </div>
 
@@ -596,9 +596,9 @@ const LATEST_APPS: { name: string; nameEn: string; versionFa: string; desc: stri
   {
     name: "LINGUA AI — اندروید",
     nameEn: "LINGUA AI for Android",
-    versionFa: "نسخه ۱.۰.۲",
-    desc: "آموزش هوشمند زبان انگلیسی از Pre-A1 تا C2 با آزمون تعیین سطح، معلم هوشمند و آزمایشگاه تلفظ.",
-    href: "/lingua-ai/LINGUA-AI-1.0.2.apk",
+    versionFa: "نسخه ۲.۰.۰",
+    desc: "آموزش عمیق زبان انگلیسی از Pre-A1 تا C2 با گرامر، اصطلاحات، درک مطلب، نوشتن و نقش‌آفرینی.",
+    href: "/lingua-ai/LINGUA-AI-2.0.0.apk",
   },
   {
     name: "LINGUA AI — آیفون (نسخهٔ وب)",
