@@ -821,7 +821,7 @@ async function onlineSend() {
 }
 
 /* ================= LISTENING MODE ================= */
-function playlist(levelId) {
+function lessonPlaylist(levelId) {
   const L = K.levelById(levelId) || K.LEVELS[0];
   const items = [];
   L.stages.forEach(s => s.lessons.forEach(ls => (ls.steps || []).forEach(st => {
@@ -835,18 +835,63 @@ function playlist(levelId) {
   const seen = new Set();
   return items.filter(x => { const k = x.en.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
 }
-const LP = { level: null, list: [], i: 0, playing: false, showFa: true, repeat: false, token: 0 };
+/* 3.4.1: «فقط گوش دادن» defaults to the American English File companion conversations,
+   ordered by book (Starter..Level 6) and unit/dialogue, so podcast listening follows the book. */
+const AEF_BOOK_BY_LEVEL = { "pre-a1": "starter", "a1": "level1", "a2": "level2", "b1": "level3", "b2": "level4", "c1": "level5", "c2": "level6" };
+function aefBookForLevel(levelId) {
+  const D = window.LINGUA_AEF_DIALOGUES;
+  if (!D || !Array.isArray(D.books)) return null;
+  const L = K.levelById(levelId);
+  return D.books.find(b => b.id === AEF_BOOK_BY_LEVEL[levelId]) || (L && D.books.find(b => b.cefr === L.code)) || null;
+}
+function aefPlaylist(levelId) {
+  const D = window.LINGUA_AEF_DIALOGUES;
+  const book = aefBookForLevel(levelId);
+  if (!D || !book) return [];
+  const items = [];
+  (D.dialogues || []).filter(d => d.bookId === book.id).forEach((d, di) => {
+    const turns = d.turns || [];
+    turns.forEach((t, ti) => {
+      const role = (d.roles || []).find(r => r.id === t.role) || {};
+      items.push({
+        en: t.en, fa: t.fa || "", aef: true,
+        book: book.code, unit: d.unit, dialogueId: d.id, dialogueNo: di + 1,
+        titleEn: d.titleEn, titleFa: d.titleFa,
+        sp: role.name || t.role || "", spFa: role.nameFa || "",
+        turnNo: ti + 1, turnCount: turns.length,
+        src: [book.code, d.unit, d.titleEn].filter(Boolean).join(" · ")
+      });
+    });
+  });
+  return items;
+}
+function playlist(levelId, source) {
+  const src = source || LP.source || "aef";
+  if (src === "aef") { const list = aefPlaylist(levelId); if (list.length) return list; }
+  return lessonPlaylist(levelId);
+}
+const LP = { level: null, list: [], i: 0, playing: false, showFa: true, repeat: false, token: 0, source: "aef", sourceKey: null };
 function screenListen() {
   P3(); applySpeed();
   if (!LP.level) LP.level = K.currentPathLevel().id;
-  if (!LP.list.length) LP.list = playlist(LP.level);
+  const key = LP.source + ":" + LP.level;
+  if (LP.sourceKey !== key || !LP.list.length) { listenStop(); LP.list = playlist(LP.level, LP.source); LP.i = 0; LP.sourceKey = key; }
   const it = LP.list[LP.i];
+  const samePage = LP.rendered && K.view.name === "listen";
+  const y = window.scrollY;
+  LP.rendered = true;
+  const book = LP.source === "aef" ? aefBookForLevel(LP.level) : null;
   K.render(K.topBar("فقط گوش دادن", "home") +
-    '<div class="hero"><h1>🎧 فقط گوش دادن</h1><p>مثل پادکست، گفتگوها و جمله‌های سطح را پشت سر هم گوش کن.</p></div>' +
-    '<div class="card"><div class="switch"><span>سطح</span><select id="listen-level" style="width:auto">' + K.LEVELS.map(L => '<option value="' + L.id + '" ' + (L.id === LP.level ? "selected" : "") + '>' + L.code + '</option>').join("") + '</select></div></div>' +
+    '<div class="hero"><h1>🎧 فقط گوش دادن</h1><p>' + (LP.source === "aef" ? "پادکست مکالمه‌های همراه کتاب American English File، به‌ترتیب کتاب و درس." : "مثل پادکست، گفتگوها و جمله‌های درس‌های سطح را پشت سر هم گوش کن.") + '</p></div>' +
+    '<div class="card"><div class="row" id="listen-source" style="justify-content:center;margin-bottom:10px">' +
+    '<button class="btn ' + (LP.source === "aef" ? "pri" : "") + '" data-p3="listen-source" data-v="aef">📘 مکالمه‌های کتاب (AEF)</button>' +
+    '<button class="btn ' + (LP.source === "lessons" ? "pri" : "") + '" data-p3="listen-source" data-v="lessons">📚 جمله‌های درس‌ها</button></div>' +
+    '<div class="switch"><span>' + (LP.source === "aef" ? "کتاب" : "سطح") + '</span><select id="listen-level" style="width:auto">' + K.LEVELS.map(L => { const b = LP.source === "aef" ? aefBookForLevel(L.id) : null; return '<option value="' + L.id + '" ' + (L.id === LP.level ? "selected" : "") + '>' + esc(b ? b.titleFa + " · " + L.code : L.code) + '</option>'; }).join("") + '</select></div>' +
+    (book ? '<div class="small muted" id="listen-book">' + esc(book.titleEn) + ' · ' + faNum(new Set(LP.list.map(x => x.dialogueId)).size) + ' مکالمه · ' + faNum(LP.list.length) + ' جمله</div>' : "") + '</div>' +
     '<div class="card player" style="text-align:center">' +
-    (it ? '<div class="small muted">' + esc(it.src || "") + (it.sp ? " · " + esc(it.sp) : "") + ' · ' + faNum(LP.i + 1) + ' از ' + faNum(LP.list.length) + '</div>' +
-      '<div class="player-en en" dir="ltr" id="listen-en">' + esc(it.en) + '</div>' +
+    (it && it.aef ? '<div class="small" id="listen-src" dir="auto"><b>' + esc(it.book) + '</b> · <span dir="ltr">' + esc(it.unit) + '</span><br><span class="en" dir="ltr">' + esc(it.titleEn) + '</span> · ' + esc(it.titleFa) + '<br>🗣️ ' + esc(it.sp) + (it.spFa ? " (" + esc(it.spFa) + ")" : "") + ' · نوبت ' + faNum(it.turnNo) + ' از ' + faNum(it.turnCount) + ' · ' + faNum(LP.i + 1) + ' از ' + faNum(LP.list.length) + '</div>'
+      : it ? '<div class="small muted" id="listen-src">' + esc(it.src || "") + (it.sp ? " · " + esc(it.sp) : "") + ' · ' + faNum(LP.i + 1) + ' از ' + faNum(LP.list.length) + '</div>' : "") +
+    (it ? '<div class="player-en en" dir="ltr" id="listen-en">' + esc(it.en) + '</div>' +
       '<div class="player-fa muted" id="listen-fa">' + (LP.showFa ? esc(it.fa || "ترجمهٔ جدا برای این جمله ثبت نشده") : "•••") + '</div>'
       : '<p>برای این سطح جمله‌ای پیدا نشد.</p>') +
     '<div class="bar"><i style="width:' + (LP.list.length ? (LP.i + 1) / LP.list.length * 100 : 0) + '%"></i></div>' +
@@ -858,21 +903,26 @@ function screenListen() {
     '<button class="btn ghost" data-p3="listen-fa">' + (LP.showFa ? "پنهان کردن ترجمه" : "نمایش ترجمهٔ فارسی") + '</button>' +
     '<button class="btn ghost" data-p3="listen-repeat">' + (LP.repeat ? "🔂 تکرار این جمله: روشن" : "🔁 تکرار این جمله: خاموش") + '</button>' +
     (it ? '<button class="btn ghost" data-practice="' + esc(it.en) + '">🎙️ تمرین تلفظ</button>' : "") + '</div></div>' +
-    '<div class="card"><h3>فهرست پخش</h3><div class="playlist">' + LP.list.map((x, j) => '<button class="pl-item ' + (j === LP.i ? "on" : "") + '" data-p3="listen-jump" data-j="' + j + '"><span class="en" dir="ltr">' + esc(x.en) + '</span></button>').join("") + '</div></div>');
+    '<div class="card"><h3>فهرست پخش</h3><div class="playlist">' + LP.list.map((x, j) => (x.aef && (j === 0 || LP.list[j - 1].dialogueId !== x.dialogueId) ? '<div class="small listen-dlg-head" style="margin:10px 0 4px;font-weight:700"><span dir="ltr">' + esc(x.unit) + '</span> · ' + esc(x.titleFa) + '</div>' : "") + '<button class="pl-item ' + (j === LP.i ? "on" : "") + '" data-p3="listen-jump" data-j="' + j + '"><span class="en" dir="ltr">' + esc(x.en) + '</span>' + (LP.showFa && x.fa ? '<span class="small muted" style="display:block">' + esc(x.fa) + '</span>' : "") + '</button>').join("") + '</div></div>' + K.navBar("home"), { preserveScroll: samePage });
+  if (samePage) window.scrollTo(0, y);
+  const on = document.querySelector(".pl-item.on");
+  if (samePage && LP.playing && on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest" }); } catch (e) { } }
 }
 function listenPlayCurrent() {
   const it = LP.list[LP.i]; if (!it) { LP.playing = false; return; }
   const tok = ++LP.token;
   const p = P3(); p.listen.played++; K.save();
   applySpeed();
-  K.Audio.speak(it.en, false, () => {
+  K.Audio.speak(it.en, false, (errCode) => {
     if (tok !== LP.token || !LP.playing) return;
+    if (errCode) { LP.playing = false; if (K.view.name === "listen") screenListen(); return; }
     if (!LP.repeat) { if (LP.i < LP.list.length - 1) LP.i++; else { LP.playing = false; if (K.view.name === "listen") screenListen(); return; } }
     if (K.view.name === "listen") screenListen();
     setTimeout(() => { if (tok === LP.token && LP.playing) listenPlayCurrent(); }, 800);
   });
 }
-function listenStop() { LP.playing = false; LP.token++; K.Audio.stop(); }
+function listenStop() { const was = LP.playing; LP.playing = false; LP.token++; if (was) K.Audio.stop(); }
+window.LinguaListenStop = function () { listenStop(); LP.rendered = false; };
 
 /* ================= HOME & SETTINGS ================= */
 window.LinguaPhase3HomeHtml = function () {
@@ -1007,12 +1057,13 @@ window.LinguaPhase3Click = async function (e) {
   if (a === "listen-prev") { const was = LP.playing; listenStop(); LP.i = Math.max(LP.i - 1, 0); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
   if (a === "listen-jump") { const was = LP.playing; listenStop(); LP.i = +b.getAttribute("data-j"); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
   if (a === "listen-fa") { LP.showFa = !LP.showFa; screenListen(); return true; }
+  if (a === "listen-source") { const v = b.getAttribute("data-v") === "lessons" ? "lessons" : "aef"; if (v !== LP.source) { listenStop(); LP.source = v; LP.sourceKey = null; } screenListen(); return true; }
   if (a === "listen-repeat") { LP.repeat = !LP.repeat; screenListen(); return true; }
   return false;
 };
 window.LinguaPhase3Change = async function (e) {
   const el = e.target; const p = P3(); if (!p) return false;
-  if (el.id === "listen-level") { listenStop(); LP.level = el.value; LP.list = playlist(LP.level); LP.i = 0; screenListen(); return true; }
+  if (el.id === "listen-level") { listenStop(); LP.level = el.value; LP.sourceKey = null; screenListen(); return true; }
   if (el.id === "tutor-persona") { p.tutor.persona = el.value; await K.save(); return true; }
   if (el.id === "tutor-tone") { p.tutor.tone = el.value; await K.save(); return true; }
   if (el.id === "tutor-speed") { p.tutor.speed = el.value; await K.save(); return true; }
@@ -1026,5 +1077,5 @@ document.addEventListener("keydown", (e) => {
 });
 
 settingsAll().then(s => { onlineCfg = s; if (s.url) OnlineAI.health().then(() => { if (["settings", "tutor"].includes(K.view.name)) K.route(); }); else if (["settings", "tutor"].includes(K.view.name)) K.route(); });
-window.LinguaPhase3Debug = { applySpeed, SPEEDS, compareHtml, OnlineAI, quotaUsed, Voice, shadow, tutorState, LP, detectMistakes, alignWords, syllables, playlist, onlineChat, get onlineCfg() { return onlineCfg; } };
+window.LinguaPhase3Debug = { applySpeed, SPEEDS, compareHtml, OnlineAI, quotaUsed, Voice, shadow, tutorState, LP, detectMistakes, alignWords, syllables, playlist, lessonPlaylist, aefPlaylist, onlineChat, get onlineCfg() { return onlineCfg; } };
 })();

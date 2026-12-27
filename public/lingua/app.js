@@ -151,6 +151,7 @@ async function loadMeta() {
 async function saveMeta() { await kvSet("meta", META); }
 async function loadProfile(id) {
   if (window.LinguaAefStop) window.LinguaAefStop();
+  if (window.LinguaListenStop) window.LinguaListenStop();
   let st = await kvGet("profile:" + id);
   const d = defaultProfile(PROFILE_DEFS.find(x => x.id === id));
   if (!st) { st = d; await kvSet("profile:" + id, st); }
@@ -335,6 +336,7 @@ async function go(name, params) {
   if (window.LinguaAefStop && (name !== "aef-dialogue" || (view && view.id && params && params.id && view.id !== params.id))) {
     window.LinguaAefStop();
   }
+  if (window.LinguaListenStop && name !== "listen" && view && view.name === "listen") window.LinguaListenStop();
   view = Object.assign({ name }, params || {});
   await route();
 }
