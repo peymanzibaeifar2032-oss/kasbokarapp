@@ -44,6 +44,14 @@ function normEn(s) { return String(s || "").toLowerCase().replace(/[’‘`]/g, 
 function normAny(s) { return String(s || "").toLowerCase().replace(/[’‘`]/g, "'").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/\u200c/g, " ").replace(/[^a-z0-9'\u0600-\u06FF ]+/g, " ").replace(/\s+/g, " ").trim(); }
 
 /* ---------------- audio (device TTS through native bridge, browser fallback) ---------------- */
+// Warm up the browser voice list early; some mobile browsers fill it only after voiceschanged.
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  try {
+    window.speechSynthesis.getVoices();
+    if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener("voiceschanged", () => { try { window.speechSynthesis.getVoices(); } catch (e) {} });
+  } catch (e) {}
+}
+
 const Audio = {
   seq: 0,
   rate: 1.0,
@@ -58,11 +66,23 @@ const Audio = {
   lastError: null,
   hasEnglishVoice() {
     if (this.nativeAvailable()) {
-      try { const st = JSON.parse(window.LinguaNative.ttsStatus()); return !!(st && st.ready); } catch (e) { return true; }
+      // Only say "no English voice" when the engine is ready AND reports no English at all.
+      // If it is not ready yet, return true so speak() reports the real status (not_ready / init_failed).
+      try {
+        const st = JSON.parse(window.LinguaNative.ttsStatus());
+        if (!st || st.ready !== true) return true;
+        const noVoices = !st.voices || st.voices.length === 0;
+        if (st.us === false && st.uk === false && noVoices) return false;
+        return true;
+      } catch (e) { return true; }
     }
     if ("speechSynthesis" in window) {
-      const voices = window.speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
-      return voices.length > 0;
+      let all = [];
+      try { all = window.speechSynthesis.getVoices() || []; } catch (e) { return true; }
+      // Android Chrome / Samsung Internet / iOS Safari often return [] before voiceschanged,
+      // while speaking with u.lang = "en-US" still works. An empty list is not proof of a missing voice.
+      if (!all.length) return true;
+      return all.some(v => /^en/i.test((v && v.lang) || ""));
     }
     return false;
   },
@@ -80,13 +100,21 @@ const Audio = {
     }
     if ("speechSynthesis" in window) {
       const synth = window.speechSynthesis;
-      const voices = synth.getVoices().filter(v => /^en/i.test(v.lang));
-      if (!voices.length) { this.lastError = "no_english_voice"; this.reportError("no_english_voice"); this.finish("no_english_voice"); return; }
+      let allVoices = [];
+      try { allVoices = synth.getVoices() || []; } catch (e) { allVoices = []; }
+      const voices = allVoices.filter(v => /^en/i.test((v && v.lang) || ""));
+      // Only a populated list without any English voice means English is really missing.
+      if (allVoices.length > 0 && !voices.length) { this.lastError = "no_english_voice"; this.reportError("no_english_voice"); this.finish("no_english_voice"); return; }
       synth.cancel();
       const u = new SpeechSynthesisUtterance(String(text));
       const want = accent === "uk" ? "en-GB" : "en-US";
-      u.voice = voices.find(v => v.lang.replace("_", "-") === want) || voices[0];
-      u.lang = u.voice.lang; u.rate = slow ? 0.65 : (this.rate || 1.0);
+      if (voices.length > 0) {
+        u.voice = voices.find(v => String(v.lang || "").replace("_", "-") === want) || voices[0];
+        u.lang = u.voice.lang || want;
+      } else {
+        u.lang = want;
+      }
+      u.rate = slow ? 0.65 : (this.rate || 1.0);
       u.onend = () => this.finish();
       u.onerror = () => { this.lastError = "playback"; this.reportError("playback"); this.finish("playback"); };
       synth.speak(u);
