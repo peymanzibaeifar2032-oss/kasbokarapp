@@ -52,6 +52,22 @@ function audio4(text){
 }
 function isLatin(t){ return /[A-Za-z]/.test(t) && !/[\u0600-\u06FF]/.test(t); }
 function opt(t){ return isLatin(t) ? '<span dir="ltr" style="unicode-bidi:isolate">' + esc(t) + "</span>" : esc(t); }
+/* Display order only. data-i stays the original option index, so grading, saved answers and tests keep the same key. */
+function mcqOrder(q, seed){
+  const n = (q && q.options && q.options.length) || 0;
+  const idx = [];
+  for (let i = 0; i < n; i++) idx.push(i);
+  let h = 2166136261;
+  const key = String(seed || "") + "|" + String((q && q.prompt) || "") + "|" + ((q && q.options) || []).join("\u241f");
+  for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h = h >>> 0;
+  for (let i = n - 1; i > 0; i--) {
+    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+    const j = h % (i + 1);
+    const t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+  }
+  return idx;
+}
 function promptText(q){ return (q.prompt || "") + (q.textEn ? " — " + q.textEn : ""); }
 function promptHtml(q){ return "<h3>" + esc(q.prompt) + "</h3>" + (q.textEn ? '<p class="dialog-line en" dir="ltr" data-prompt-en="1" style="display:block">' + esc(q.textEn) + "</p>" : ""); }
 function en(text){ return '<span class="en" dir="ltr">' + esc(text) + '</span>'; }
@@ -183,7 +199,8 @@ function exerciseHtml(L){
   }
   let inner = "";
   if (q.kind === "mcq") {
-    inner = q.options.map(function(o,n){
+    inner = mcqOrder(q, (M && M.id) || "ex").map(function(n){
+      const o = q.options[n];
       let cls = "";
       if (st.checked) { if (n === q.answer) cls = "good"; else if (n === st.choice) cls = "wrong"; }
       else if (n === st.choice) cls = "sel";
@@ -233,7 +250,8 @@ function compHtml(questions, state, sec){
   questions.forEach(function(q, qi){
     const st = state[qi] || {};
     html += "<p><b>" + fa(qi+1) + ". " + esc(q.prompt) + "</b></p>";
-    q.options.forEach(function(o,n){
+    mcqOrder(q, ((M && M.id) || "comp") + ":" + sec + ":" + qi).forEach(function(n){
+      const o = q.options[n];
       let cls = "";
       if (st.checked) { if (n === q.answer) cls = "good"; else if (n === st.choice) cls = "wrong"; }
       else if (n === st.choice) cls = "sel";
@@ -309,7 +327,7 @@ function examHtml(L){
   const st = ex.state || (ex.state = {});
   let inner = "";
   if (q.kind === "mcq") {
-    inner = q.options.map(function(o,n){ return '<button class="opt ' + (st.choice===n?"sel":"") + '" data-master="exam-choice" data-i="' + n + '">' + opt(o) + "</button>"; }).join("");
+    inner = mcqOrder(q, ((M && (M.final || M.id)) || "exam") + ":exam:" + ex.i).map(function(n){ return '<button class="opt ' + (st.choice===n?"sel":"") + '" data-master="exam-choice" data-i="' + n + '">' + opt(q.options[n]) + "</button>"; }).join("");
   } else if (q.kind === "order") {
     if (!st.bank) { st.bank = K.shuffle(q.words.map(function(w){ return {w:w}; })); st.picked = []; }
     inner = '<div class="answer-box" dir="ltr">' + st.picked.map(function(p,k){ return '<button data-master="exam-unpick" data-i="' + k + '">' + esc(p.w) + "</button>"; }).join("") + "</div>" +
@@ -401,14 +419,27 @@ function modelOf(q){
   return "";
 }
 function cfg(){ const dbg = window.LinguaPhase3Debug; return (dbg && dbg.onlineCfg) || {}; }
-async function askTutor(mode, prompt){
+const DEFAULT_TUTOR_URL = "https://lingua-ai-tutor-io4n.netlify.app";
+/* Same transport as OnlineAI in phase3.js: native httpRequest on Android, fetch on the web. Never location.origin. */
+async function tutorPost(body){
+  const dbg = window.LinguaPhase3Debug;
+  const ai = dbg && dbg.OnlineAI;
+  if (ai && typeof ai.request === "function") {
+    const r = await ai.request("POST", "/tutor", body);
+    return { ok: !!r.ok, status: r.status || 0, data: r.data || {}, error: r.error };
+  }
   const c = cfg();
-  const url = String(c.url || "https://lingua-ai-tutor-io4n.netlify.app").replace(/\/+$/, "");
+  const url = String(c.url || DEFAULT_TUTOR_URL).replace(/\/+$/, "") || DEFAULT_TUTOR_URL;
   const headers = { "Content-Type": "application/json", "X-Lingua-Client": "com.peymanzibaeifar.linguaai" };
   if (c.code) { headers["X-Lingua-Access"] = c.code; headers["X-Lingua-Access-Code"] = c.code; }
+  const res = await fetch(url + "/tutor", { method:"POST", headers: headers, body: JSON.stringify(body) });
+  const data = await res.json().catch(function(){ return {}; });
+  return { ok: res.ok, status: res.status, data: data };
+}
+async function askTutor(mode, prompt){
   try {
-    const res = await fetch(url + "/tutor", { method:"POST", headers: headers, body: JSON.stringify({ mode: mode, level: (M && lessons()[M.id] ? levelLabel(lessons()[M.id]) : ""), profileId: (K.P && K.P.id) || "adult", messages: [{ role:"user", content: prompt }] }) });
-    const data = await res.json().catch(function(){ return {}; });
+    const res = await tutorPost({ mode: mode, level: (M && lessons()[M.id] ? levelLabel(lessons()[M.id]) : ""), profileId: (K.P && K.P.id) || "adult", messages: [{ role:"user", content: prompt }] });
+    const data = res.data || {};
     if (!res.ok || !data || data.ok === false) {
       const msg = data && data.messageFa ? data.messageFa : (res.status === 401 ? "کد دسترسی معلم هوشمند وارد نشده یا درست نیست." : "معلم آنلاین پاسخ نداد.");
       return { ok:false, text: msg };
@@ -450,17 +481,12 @@ function gradeMessages(L, q, text){
 async function gradeFreeOnline(L, q, text){
   const c = cfg();
   if (!c.code) return { graded:false };
-  const url = String(c.url || "https://lingua-ai-tutor-io4n.netlify.app").replace(/\/+$/, "");
-  const headers = { "Content-Type": "application/json", "X-Lingua-Client": "com.peymanzibaeifar.linguaai", "X-Lingua-Access": c.code, "X-Lingua-Access-Code": c.code };
-  const ctl = typeof AbortController === "function" ? new AbortController() : null;
-  const timer = ctl ? setTimeout(function(){ ctl.abort(); }, 25000) : 0;
   try {
-    const res = await fetch(url + "/tutor", { method:"POST", headers: headers, signal: ctl ? ctl.signal : undefined, body: JSON.stringify({ mode: "grade_free", level: levelLabel(L), profileId: (K.P && K.P.id) || "adult", messages: gradeMessages(L, q, text) }) });
-    const data = await res.json().catch(function(){ return {}; });
+    const res = await tutorPost({ mode: "grade_free", level: levelLabel(L), profileId: (K.P && K.P.id) || "adult", messages: gradeMessages(L, q, text) });
+    const data = res.data || {};
     if (!res.ok || !data || data.ok === false || typeof data.correct !== "boolean") return { graded:false };
     return { graded:true, correct: data.correct === true, feedbackFa: data.feedbackFa || "", modelAnswer: data.modelAnswer || "" };
   } catch (e) { return { graded:false }; }
-  finally { clearTimeout(timer); }
 }
 const OFFLINE_FREE = "حالت آفلاین — خودارزیابی. این پاسخ خودکار درست حساب نمی‌شود. نمونه جواب درست را ببین و جملهٔ خودت را با آن مقایسه کن.";
 const OFFLINE_VARIANT = "معلم هوشمند الان در دسترس نیست، پس نمی‌شود با اطمینان گفت این پاسخ درست است یا غلط. نمره‌ای ثبت نشد. با نمونه مقایسه کن، دوباره بنویس، یا وقتی آنلاین شدی بررسی آنلاین را بزن.";
@@ -616,7 +642,8 @@ function reviewHtml(){
     if (q.textEn) html += '<p class="dialog-line en" dir="ltr" style="display:block">' + esc(q.textEn) + "</p>";
     if (q.kind === "order" && q.meaningFa) html += '<p class="small" data-order-meaning="1">معنی فارسی: ' + esc(q.meaningFa) + "</p>";
     if (q.kind === "mcq") {
-      q.options.forEach(function(o,n){
+      mcqOrder(q, "review:" + ((M && M.unit) || "") + ":" + qi).forEach(function(n){
+        const o = q.options[n];
         let cls = "";
         if (st.checked) { if (n === q.answer) cls = "good"; else if (n === st.choice) cls = "wrong"; }
         else if (n === st.choice) cls = "sel";
@@ -824,5 +851,5 @@ document.addEventListener("click", async function(e){
     if (document.querySelector('[data-master-part="unit-review"]')) K.render(reviewHtml());
   }
 }, true);
-window.LinguaMasterDebug = { openFinal: openFinal, passMark: passMark, get finals(){ return finals(); }, isSemantic: isSemantic, maybeParaphrase: maybeParaphrase, gradeMessages: gradeMessages, partOrder: partOrder, openAt: openMasterAt, gradeFree: gradeFreeOnline, modelOf: modelOf, open: openMaster, state: function(){ return M; }, get lessons(){ return lessons(); }, grade: sameAnswer, expand: expand, orderOk: orderOk };
+window.LinguaMasterDebug = { mcqOrder: mcqOrder, openFinal: openFinal, passMark: passMark, get finals(){ return finals(); }, isSemantic: isSemantic, maybeParaphrase: maybeParaphrase, gradeMessages: gradeMessages, partOrder: partOrder, openAt: openMasterAt, gradeFree: gradeFreeOnline, modelOf: modelOf, open: openMaster, state: function(){ return M; }, get lessons(){ return lessons(); }, grade: sameAnswer, expand: expand, orderOk: orderOk };
 })();

@@ -1,5 +1,20 @@
 /* LINGUA AI 2.0.0 — deep grammar, active practice, dialogues, reading */
 (function () {
+  function mcqOrder(q, seed) {
+    const n = (q && q.options && q.options.length) || 0;
+    const idx = [];
+    for (let i = 0; i < n; i++) idx.push(i);
+    let h = 2166136261;
+    const key = String(seed || "") + "|" + String((q && q.prompt) || "") + "|" + ((q && q.options) || []).join("|");
+    for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h = h >>> 0;
+    for (let i = n - 1; i > 0; i--) {
+      h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+      const j = h % (i + 1);
+      const t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+    }
+    return idx;
+  }
   "use strict";
   const K = window.LinguaCore;
   const esc = K.esc, faNum = K.faNum;
@@ -198,7 +213,7 @@
     const r = READINGS.find(x => reading && x.id === reading.id);
     if (!r) return screenReading();
     const qs = r.questions.map((q, qi) => '<div class="card" data-rq="' + qi + '"><p>' + esc(q.prompt) + '</p>' +
-      q.options.map((o, oi) => '<button class="opt" data-deep="read-answer" data-q="' + qi + '" data-o="' + oi + '">' + esc(o) + '</button>').join("") +
+      mcqOrder(q, (r.id || "read") + ":" + qi).map(oi => '<button class="opt" data-deep="read-answer" data-q="' + qi + '" data-o="' + oi + '">' + esc(q.options[oi]) + '</button>').join("") +
       (reading.answers[qi] != null ? '<div class="feedback ' + (reading.answers[qi] === q.answer ? "good" : "bad") + '">' + esc(q.explainFa) + '</div>' : "") + '</div>').join("");
     K.render(K.topBar(r.title, "reading") +
       '<div class="card" id="reading-passage" data-wc-listen="read:' + esc(r.id) + '"><h2 class="en" dir="ltr">' + esc(r.title) + '</h2>' + accentBtns(r.text) +
@@ -321,14 +336,23 @@
   async function tryOnlineProduction(st, g) {
     const dbg = window.LinguaPhase3Debug;
     const cfg = dbg && dbg.onlineCfg;
-    if (!cfg || !cfg.url || !st.prod) return;
+    if (!st.prod) return;
     try {
-      const res = await fetch(String(cfg.url).replace(/\/+$/, "") + "/tutor", {
-        method: "POST",
-        headers: (function(){ var h={ "Content-Type": "application/json", "X-Lingua-Client": "com.peymanzibaeifar.linguaai" }; var c=cfg && cfg.code; if(c){ h["X-Lingua-Access"]=c; h["X-Lingua-Access-Code"]=c; } return h; })(),
-        body: JSON.stringify({ mode: "lesson", level: g.level || "A1", messages: [{ role: "user", content: "Check this learner sentence for the lesson " + (g.topic || "") + ": " + st.prod }] })
-      });
-      const data = await res.json();
+      const payload = { mode: "lesson", level: g.level || "A1", messages: [{ role: "user", content: "Check this learner sentence for the lesson " + (g.topic || "") + ": " + st.prod }] };
+      const ai = dbg && dbg.OnlineAI;
+      let data;
+      if (ai && typeof ai.request === "function") {
+        const r = await ai.request("POST", "/tutor", payload);
+        data = r.data || {};
+      } else {
+        const url = String((cfg && cfg.url) || "https://lingua-ai-tutor-io4n.netlify.app").replace(/\/+$/, "") || "https://lingua-ai-tutor-io4n.netlify.app";
+        const res = await fetch(url + "/tutor", {
+          method: "POST",
+          headers: (function(){ var h={ "Content-Type": "application/json", "X-Lingua-Client": "com.peymanzibaeifar.linguaai" }; var c=cfg && cfg.code; if(c){ h["X-Lingua-Access"]=c; h["X-Lingua-Access-Code"]=c; } return h; })(),
+          body: JSON.stringify(payload)
+        });
+        data = await res.json();
+      }
       if (data && (data.explanationFa || data.corrected)) {
         st.checked.prod = "🤖 معلم آنلاین: " + (data.explanationFa || "") + (data.corrected ? " اصلاح: " + data.corrected : "");
         refreshLesson();

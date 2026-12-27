@@ -18,6 +18,8 @@
     X-Frame-Options "SAMEORIGIN"
     Permissions-Policy "camera=(), microphone=(), payment=(), geolocation=(self)"
   }
+  @lingua path /lingua /lingua/*
+  header @lingua Permissions-Policy "camera=(), microphone=(self), payment=(), geolocation=(self)"
   @cached path /api/tiles/* /assets/* *.js *.css *.woff2 *.png *.svg *.jpg
   header @cached Cache-Control "public, max-age=86400"
   @html not path /api/tiles/* /assets/* *.js *.css *.woff2 *.png *.svg *.jpg

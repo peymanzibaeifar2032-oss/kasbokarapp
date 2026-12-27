@@ -449,7 +449,7 @@
         },
         {
           "en": "In the afternoon, they sat in a quiet park and drank tea.",
-          "fa": "بعدازظهر در یک پارک آرام نشستند."
+          "fa": "بعدازظهر در یک پارک آرام نشستند و چای نوشیدند."
         },
         {
           "en": "Roya was happy, but she was also tired.",
@@ -500,7 +500,7 @@
         "para": 0,
         "prompt": "آن‌ها عصر چه کسی را دیدند؟",
         "options": [
-          "خاله‌اش",
+          "دیدن خاله‌اش",
           "دوستش",
           "مادربزرگش",
           "معلمش"
@@ -512,7 +512,7 @@
         "para": 1,
         "prompt": "رویا برای مادرش چه خرید؟",
         "options": [
-          "یک کتاب",
+          "یک کتاب در آن زمان",
           "نان",
           "یک کیف",
           "یک شال قرمز"
@@ -527,7 +527,7 @@
           "دو روز پیش",
           "دیروز",
           "جمعه",
-          "سال آینده"
+          "سال آینده در آن زمان"
         ],
         "answer": 0,
         "explain": "Two days ago."
@@ -571,7 +571,7 @@
       "options": [
         "فردا",
         "دیروز",
-        "امروز",
+        "در آن زمان",
         "هفته"
       ],
       "answer": 1,
@@ -615,7 +615,7 @@
       "prompt": "مرور درس‌های قبل: کلمهٔ weekend یعنی چه؟",
       "options": [
         "آخر هفته",
-        "صبح",
+        "صبح زود",
         "عصر",
         "ماه"
       ],
@@ -759,7 +759,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: دیروز صبح کارم را انجام دادم.",
+      "prompt": "به انگلیسی بنویس: دیروز صبح کارم را در خانه انجام دادم.",
       "answers": [
         "I did my work at home yesterday morning.",
         "I did my work at home yesterday morning"
@@ -874,7 +874,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: سه سال پیش به این خانه آمدیم.",
+      "prompt": "به انگلیسی بنویس: سه سال پیش به این خانه نقل مکان کردیم.",
       "answers": [
         "We moved to this house three years ago.",
         "We moved to this house three years ago"
@@ -1355,7 +1355,7 @@
         "options": [
           "بله",
           "نه",
-          "امروز",
+          "در آن زمان",
           "نمی‌داند"
         ],
         "answer": 1,
@@ -1379,7 +1379,7 @@
         },
         {
           "en": "Many people came in the morning and bought bread.",
-          "fa": "صبح آدم‌های زیادی آمدند."
+          "fa": "صبح آدم‌های زیادی آمدند و نان خریدند."
         },
         {
           "en": "Omid helped his father, answered the phone, and smiled at the customers.",
@@ -1552,7 +1552,7 @@
       "options": [
         "فردا",
         "دیروز",
-        "امروز",
+        "در آن زمان",
         "هفته"
       ],
       "answer": 1,
@@ -1693,7 +1693,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: او علی را دید.",
+      "prompt": "به انگلیسی بنویس: او دیروز علی را دید.",
       "answers": [
         "She saw Ali yesterday.",
         "She saw Ali yesterday"
@@ -1755,7 +1755,7 @@
       "kind": "mcq",
       "prompt": "شکل کوتاه منفی گذشته یعنی چه؟",
       "options": [
-        "انجام داد",
+        "او انجام داد",
         "انجام نداد",
         "خواهد داد",
         "می‌دهد"
@@ -1803,7 +1803,7 @@
         "My"
       ],
       "answerText": "My brother went to the park yesterday.",
-      "meaningFa": "ما دیروز به پارک رفتیم.",
+      "meaningFa": "برادرم دیروز به پارک رفت.",
       "explain": "went.",
       "whyFa": "went.",
       "right": "My brother went to the park yesterday."
@@ -1847,7 +1847,7 @@
         "We"
       ],
       "answerText": "We didn't see him yesterday.",
-      "meaningFa": "من دیروز او را ندیدم.",
+      "meaningFa": "ما دیروز او را ندیدیم.",
       "explain": "didn't see.",
       "whyFa": "didn't see.",
       "right": "We didn't see him yesterday."
@@ -1878,7 +1878,7 @@
     },
     {
       "kind": "type",
-      "prompt": "مرور درس‌های قبل: به انگلیسی بنویس: دیروز هانا را دیدم.",
+      "prompt": "مرور درس‌های قبل: دیروز صبح هانا را دیدم.",
       "answers": [
         "I saw Hana yesterday morning.",
         "I saw Hana yesterday morning"
@@ -2328,7 +2328,7 @@
         },
         {
           "en": "Her grandmother told stories about her old town and her family.",
-          "fa": "مادربزرگش داستان‌هایی دربارهٔ شهر قدیمی‌اش گفت."
+          "fa": "مادربزرگش داستان‌هایی دربارهٔ شهر قدیمی‌اش و خانواده‌اش گفت."
         },
         {
           "en": "Mina listened, smiled, and asked one question.",
@@ -2379,7 +2379,7 @@
         "para": 1,
         "prompt": "مینا شنبه صبح به دیدن چه کسی رفت؟",
         "options": [
-          "دوستش",
+          "دیدن دوستش",
           "عمویش",
           "مادربزرگش",
           "معلمش"
@@ -2553,7 +2553,7 @@
         "It"
       ],
       "answerText": "It rained last night.",
-      "meaningFa": "یکشنبه باران بارید.",
+      "meaningFa": "دیشب باران بارید.",
       "explain": "rained.",
       "whyFa": "rained.",
       "right": "It rained last night.",
@@ -2572,7 +2572,7 @@
         "They"
       ],
       "answerText": "They drank tea and talked about school.",
-      "meaningFa": "چای نوشیدیم و دو ساعت حرف زدیم.",
+      "meaningFa": "آن‌ها چای نوشیدند و دربارهٔ مدرسه حرف زدند.",
       "explain": "talked.",
       "whyFa": "talked.",
       "right": "They drank tea and talked about school.",
@@ -2590,7 +2590,7 @@
         "The"
       ],
       "answerText": "The park was quiet on Sunday.",
-      "meaningFa": "آخر هفته‌ای آرام اما خوب بود.",
+      "meaningFa": "پارک روز یکشنبه آرام بود.",
       "explain": "quiet.",
       "whyFa": "quiet.",
       "right": "The park was quiet on Sunday.",
@@ -2732,7 +2732,7 @@
         "My"
       ],
       "answerText": "My sister cooked dinner yesterday.",
-      "meaningFa": "من و برادرم با هم شام پختیم.",
+      "meaningFa": "خواهرم دیروز شام پخت.",
       "explain": "cooked.",
       "whyFa": "cooked.",
       "right": "My sister cooked dinner yesterday."
@@ -2775,7 +2775,7 @@
         "I"
       ],
       "answerText": "I stayed with friends last weekend.",
-      "meaningFa": "یکشنبه در خانه ماندم و کتاب خواندم.",
+      "meaningFa": "آخر هفتهٔ گذشته پیش دوستانم ماندم.",
       "explain": "stayed.",
       "whyFa": "stayed.",
       "right": "I stayed with friends last weekend."
@@ -2794,7 +2794,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: آخر هفته آرام بود.",
+      "prompt": "به انگلیسی بنویس: آخر هفته آرام و خوب بود.",
       "answers": [
         "The weekend was quiet and nice.",
         "The weekend was quiet and nice"
@@ -2806,7 +2806,7 @@
     },
     {
       "kind": "type",
-      "prompt": "مرور درس‌های قبل: به انگلیسی بنویس: دیروز کار کردم.",
+      "prompt": "مرور درس‌های قبل: دیروز در خانه کار کردم.",
       "answers": [
         "I worked at home yesterday.",
         "I worked at home yesterday"

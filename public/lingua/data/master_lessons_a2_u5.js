@@ -512,7 +512,7 @@
           "سفر کرد",
           "برنامه ریخت",
           "خوابید",
-          "خرید کرد"
+          "او خرید کرد"
         ],
         "answer": 1,
         "explain": "made a plan."
@@ -548,7 +548,7 @@
           "خانه",
           "مدرسه",
           "کافهٔ کوچک",
-          "ایستگاه"
+          "یک ایستگاه"
         ],
         "answer": 2,
         "explain": "a small cafe."
@@ -594,7 +594,7 @@
       "prompt": "ساختار قصد قبلی معمولاً برای چیست؟",
       "options": [
         "قصد قبلی",
-        "گذشته",
+        "زمان گذشته",
         "دستور",
         "رنگ"
       ],
@@ -698,7 +698,7 @@
         "I"
       ],
       "answerText": "I am going to pack my bag tomorrow.",
-      "meaningFa": "قصد دارم فردا اتاقم را تمیز کنم.",
+      "meaningFa": "قصد دارم فردا کیفم را آماده کنم.",
       "explain": "going to.",
       "whyFa": "going to.",
       "right": "I am going to pack my bag tomorrow.",
@@ -737,7 +737,7 @@
         "I"
       ],
       "answerText": "I will probably walk to the park tomorrow.",
-      "meaningFa": "احتمالاً با اتوبوس به مدرسه می‌روم.",
+      "meaningFa": "احتمالاً فردا پیاده به پارک می‌روم.",
       "explain": "probably.",
       "whyFa": "probably.",
       "right": "I will probably walk to the park tomorrow.",
@@ -835,7 +835,7 @@
       "options": [
         "گذشته",
         "آینده",
-        "امروز",
+        "در آن زمان",
         "دیروز"
       ],
       "answer": 1,
@@ -880,7 +880,7 @@
         "The"
       ],
       "answerText": "The evening will be warm.",
-      "meaningFa": "فردا صبح هوا سرد خواهد بود.",
+      "meaningFa": "عصر هوا گرم خواهد بود.",
       "explain": "will.",
       "whyFa": "will.",
       "right": "The evening will be warm."
@@ -903,7 +903,7 @@
       "options": [
         "هرگز",
         "احتمالاً",
-        "دیروز",
+        "دیروز در این هفته",
         "باید"
       ],
       "answer": 1,
@@ -926,7 +926,7 @@
         "We"
       ],
       "answerText": "We are going to drink tea in the evening.",
-      "meaningFa": "قصد داریم با هم شام بپزیم.",
+      "meaningFa": "قصد داریم عصر با هم چای بنوشیم.",
       "explain": "going to.",
       "whyFa": "going to.",
       "right": "We are going to drink tea in the evening."
@@ -1451,7 +1451,7 @@
         "options": [
           "سفر",
           "آزمون انگلیسی",
-          "قرار دکتر",
+          "قرار دکتر در آن زمان",
           "مهمانی"
         ],
         "answer": 1,
@@ -1463,7 +1463,7 @@
         "options": [
           "پیاده می‌روند",
           "اتوبوس سوار می‌شوند",
-          "در خانه می‌مانند",
+          "در خانه می‌مانند در آن زمان",
           "می‌دوند"
         ],
         "answer": 1,
@@ -1533,7 +1533,7 @@
       "kind": "mcq",
       "prompt": "unless یعنی چه؟",
       "options": [
-        "اگر",
+        "اگر این‌طور",
         "اگر نه",
         "چون",
         "اما"
@@ -1550,7 +1550,7 @@
       "options": [
         "بعد از if",
         "در بخش نتیجه",
-        "قبل از فاعل",
+        "قبل از فاعل در آن زمان",
         "آخر کلمه"
       ],
       "answer": 1,
@@ -1563,7 +1563,7 @@
       "kind": "mcq",
       "prompt": "مرور درس‌های قبل: plan یعنی چه؟",
       "options": [
-        "باران",
+        "هوای بارانی",
         "دارو",
         "امید",
         "برنامه"
@@ -1640,7 +1640,7 @@
         "If"
       ],
       "answerText": "If the market is open tomorrow, we will buy bread.",
-      "meaningFa": "اگر هوا خوب باشد، به پارک می‌رویم.",
+      "meaningFa": "اگر فردا بازار باز باشد، نان می‌خریم.",
       "explain": "if.",
       "whyFa": "if.",
       "right": "If the market is open tomorrow, we will buy bread.",
@@ -1662,7 +1662,7 @@
         "If"
       ],
       "answerText": "If Sara goes to bed early, she will feel good.",
-      "meaningFa": "اگر زود برویم، به‌موقع می‌رسیم.",
+      "meaningFa": "اگر سارا زود بخوابد، حالش خوب خواهد بود.",
       "explain": "if.",
       "whyFa": "if.",
       "right": "If Sara goes to bed early, she will feel good.",
@@ -1681,7 +1681,7 @@
         "Unless"
       ],
       "answerText": "Unless you hurry, the bus will leave.",
-      "meaningFa": "اگر عجله نکنی، دیر می‌رسی.",
+      "meaningFa": "مگر اینکه عجله کنی، اتوبوس حرکت می‌کند.",
       "explain": "unless.",
       "whyFa": "unless.",
       "right": "Unless you hurry, the bus will leave.",
@@ -1828,7 +1828,7 @@
         "If"
       ],
       "answerText": "If my father calls, I will open the door.",
-      "meaningFa": "اگر برادرم زنگ بزند، جواب می‌دهم.",
+      "meaningFa": "اگر پدرم زنگ بزند، در را باز می‌کنم.",
       "explain": "if.",
       "whyFa": "if.",
       "right": "If my father calls, I will open the door."
@@ -1874,7 +1874,7 @@
         "If"
       ],
       "answerText": "If rain starts, we will read in the library.",
-      "meaningFa": "اگر باران بیاید، اتوبوس سوار می‌شوند.",
+      "meaningFa": "اگر باران شروع شود، در کتابخانه درس می‌خوانیم.",
       "explain": "if.",
       "whyFa": "if.",
       "right": "If rain starts, we will read in the library."
@@ -2172,7 +2172,7 @@
     {
       "sit": "شهر",
       "en": "If I am in the city, I will go to class.",
-      "fa": "وقتی در شهر می‌مانم، کلاس صبح است.",
+      "fa": "اگر در شهر باشم، به کلاس می‌روم.",
       "note": "if."
     },
     {
@@ -2310,7 +2310,7 @@
       {
         "prompt": "اگر به دیدن خانواده برود چه می‌کند؟",
         "options": [
-          "کلاس را رها می‌کند",
+          "کلاس را رها می‌کند در آن زمان",
           "آنلاین درس می‌خواند",
           "سفر خارجی می‌رود",
           "می‌خوابد"
@@ -2388,7 +2388,7 @@
         },
         {
           "en": "Her brother will probably ask her to draw his bike.",
-          "fa": "برادرش گفت احتمالاً از او می‌خواهد دوچرخه‌اش را بکشد."
+          "fa": "برادرش احتمالاً از او می‌خواهد دوچرخه‌اش را بکشد."
         }
       ]
     ],
@@ -2499,7 +2499,7 @@
         "آنلاین",
         "دیر",
         "سرد",
-        "قدیمی"
+        "کمی قدیمی"
       ],
       "answer": 0,
       "explain": "آنلاین.",
@@ -2630,7 +2630,7 @@
         "If"
       ],
       "answerText": "If the class is online, I will study in my room.",
-      "meaningFa": "اگر کلاس آنلاین باشد، در خانه درس می‌خوانم.",
+      "meaningFa": "اگر کلاس آنلاین باشد، در اتاقم درس می‌خوانم.",
       "explain": "if.",
       "whyFa": "if.",
       "right": "If the class is online, I will study in my room.",
@@ -2728,7 +2728,7 @@
       "options": [
         "کار",
         "تعطیلات",
-        "باران",
+        "هوای بارانی",
         "دارو"
       ],
       "answer": 1,
@@ -2777,7 +2777,7 @@
         "My"
       ],
       "answerText": "My sister is going to learn drawing in August.",
-      "meaningFa": "قصد دارم در ژوئیه دورهٔ طراحی بردارم.",
+      "meaningFa": "خواهرم قصد دارد در اوت طراحی یاد بگیرد.",
       "explain": "course.",
       "whyFa": "course.",
       "right": "My sister is going to learn drawing in August."
@@ -2824,7 +2824,7 @@
         "Tomorrow,"
       ],
       "answerText": "Tomorrow, if the market is open, I will buy fruit.",
-      "meaningFa": "اگر در شهر باشم، به کلاس می‌روم.",
+      "meaningFa": "فردا، اگر بازار باز باشد، میوه می‌خرم.",
       "explain": "if.",
       "whyFa": "if.",
       "right": "Tomorrow, if the market is open, I will buy fruit."
@@ -2884,7 +2884,7 @@
       "options": [
         "گذشته",
         "آینده",
-        "امروز",
+        "در آن زمان",
         "دیروز"
       ],
       "answer": 1,
@@ -2987,7 +2987,7 @@
       "options": [
         "کار",
         "تعطیلات",
-        "باران",
+        "هوای بارانی",
         "دارو"
       ],
       "answer": 1,

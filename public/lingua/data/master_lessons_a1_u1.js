@@ -580,7 +580,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: برادرم در تهران مهندس است.",
+      "prompt": "به انگلیسی بنویس: برادرم مهندس است و در تهران زندگی می‌کند.",
       "answers": [
         "My brother is an engineer, and he lives in Tehran.",
         "My brother is an engineer, and he lives in Tehran"
@@ -793,7 +793,7 @@
         "para": 1,
         "prompt": "سام کجا زندگی می‌کند؟",
         "options": [
-          "ایران",
+          "شهر ایران",
           "شیراز",
           "تهران",
           "بریتانیا"
@@ -1263,7 +1263,7 @@
     {
       "sit": "حدس دربارهٔ یک مرد",
       "en": "Is your father a driver in Tehran, Sara?",
-      "fa": "پدرت راننده است؟",
+      "fa": "پدرت در تهران راننده است، سارا؟",
       "note": "با father فعل is."
     },
     {
@@ -1281,7 +1281,7 @@
     {
       "sit": "پرسیدن از دو نفر",
       "en": "Are they from Shiraz, or from Tehran?",
-      "fa": "آن‌ها اهل شیرازند؟",
+      "fa": "آن‌ها اهل شیرازند یا اهل تهران؟",
       "note": "با they فعل are."
     },
     {
@@ -1682,7 +1682,7 @@
         },
         {
           "en": "Omid says, \"No, I'm not from Tehran. My city is Shiraz.\"",
-          "fa": "امید می‌گوید: «نه، نیستم. اهل شیرازم.»"
+          "fa": "امید می‌گوید: «نه، اهل تهران نیستم. شهر من شیراز است.»"
         }
       ],
       [
@@ -1912,7 +1912,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: آیا پدرت راننده است؟",
+      "prompt": "به انگلیسی بنویس: آیا پدرت راننده است و آیا او در شیراز است؟",
       "answers": [
         "Is your father a driver, and is he in Shiraz?",
         "Is your father a driver, and is he in Shiraz"
@@ -2454,7 +2454,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: من فارسی و انگلیسی صحبت می‌کنم.",
+      "prompt": "به انگلیسی بنویس: من با برادرم فارسی و انگلیسی صحبت می‌کنم.",
       "answers": [
         "I speak Persian and English with my brother.",
         "I speak Persian and English with my brother",
@@ -2591,7 +2591,7 @@
         "prompt": "معلم چه زبان‌هایی صحبت می‌کند؟",
         "options": [
           "فقط فارسی",
-          "فقط انگلیسی",
+          "فقط انگلیسی در آن زمان",
           "هیچ‌کدام",
           "انگلیسی و فارسی"
         ],
@@ -2664,7 +2664,7 @@
           "آخرین روز",
           "روز اول کلاس",
           "روز تعطیل",
-          "روز امتحان"
+          "روز امتحان در آن زمان"
         ],
         "answer": 1,
         "explain": "today is my first day."
@@ -2957,7 +2957,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: رضا، انگلیسی صحبت می‌کنی؟",
+      "prompt": "به انگلیسی بنویس: رضا، انگلیسی صحبت می‌کنی؟ فارسی زبان من است.",
       "answers": [
         "Reza, do you speak English? Persian is my language.",
         "Reza, do you speak English? Persian is my language"
@@ -2988,7 +2988,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: نه، او معلم نیست.",
+      "prompt": "به انگلیسی بنویس: نه، برادرم معلم نیست.",
       "answers": [
         "No, my brother isn't a teacher.",
         "No, my brother isn't a teacher",

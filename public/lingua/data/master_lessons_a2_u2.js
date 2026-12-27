@@ -484,7 +484,7 @@
         "para": 0,
         "prompt": "مینا چه چیزی را برداشت؟",
         "options": [
-          "گذرنامه",
+          "یک گذرنامه",
           "چمدان",
           "نقشهٔ کوچک",
           "بلیت"
@@ -510,7 +510,7 @@
         "options": [
           "قطار",
           "هواپیما",
-          "اتوبوس",
+          "یک اتوبوس",
           "ماشین"
         ],
         "answer": 1,
@@ -543,7 +543,7 @@
       "options": [
         "گذرنامه",
         "بلیت",
-        "چمدان",
+        "یک چمدان",
         "نقشه"
       ],
       "answer": 0,
@@ -586,7 +586,7 @@
       "kind": "mcq",
       "prompt": "مرور درس‌های قبل: visited یعنی چه؟",
       "options": [
-        "ماند",
+        "او ماند",
         "سر زد",
         "پخت",
         "خرید"
@@ -693,7 +693,7 @@
         "My"
       ],
       "answerText": "My sister traveled by plane.",
-      "meaningFa": "با هواپیما سفر کردیم.",
+      "meaningFa": "خواهرم با هواپیما سفر کرد.",
       "explain": "by plane.",
       "whyFa": "by plane.",
       "right": "My sister traveled by plane.",
@@ -727,7 +727,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: پدرم ساعت شش به ایستگاه رسید.",
+      "prompt": "به انگلیسی بنویس: پدرم قبل از ساعت شش به ایستگاه رسید.",
       "answers": [
         "My father arrived at the station before six.",
         "My father arrived at the station before six"
@@ -857,7 +857,7 @@
       "kind": "mcq",
       "prompt": "flight یعنی چه؟",
       "options": [
-        "قطار",
+        "یک قطار",
         "هتل",
         "نقشه",
         "پرواز"
@@ -881,14 +881,14 @@
         "Reza"
       ],
       "answerText": "Reza put the black suitcase in the room.",
-      "meaningFa": "رضا یک چمدان سیاه بست.",
+      "meaningFa": "رضا چمدان سیاه را در اتاق گذاشت.",
       "explain": "suitcase.",
       "whyFa": "suitcase.",
       "right": "Reza put the black suitcase in the room."
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: مینا یک نقشهٔ کوچک داشت.",
+      "prompt": "به انگلیسی بنویس: مینا یک نقشهٔ کوچک در کیفش حمل می‌کرد.",
       "answers": [
         "Mina carried a small map in her bag.",
         "Mina carried a small map in her bag"
@@ -912,7 +912,7 @@
     },
     {
       "kind": "type",
-      "prompt": "مرور درس‌های قبل: به انگلیسی بنویس: دیروز کار کردم.",
+      "prompt": "مرور درس‌های قبل: دیروز عصر کار کردم.",
       "answers": [
         "I worked yesterday afternoon.",
         "I worked yesterday afternoon"
@@ -1175,7 +1175,7 @@
     {
       "sit": "قرار",
       "en": "I am meeting Ali tomorrow morning at school.",
-      "fa": "فردا علی را می‌بینم.",
+      "fa": "فردا صبح علی را در مدرسه می‌بینم.",
       "note": "قرار قطعی."
     },
     {
@@ -1588,7 +1588,7 @@
         "My"
       ],
       "answerText": "My brother isn't going to fly tomorrow.",
-      "meaningFa": "برادرم قرار نیست امشب پرواز کند.",
+      "meaningFa": "برادرم قرار نیست فردا پرواز کند.",
       "explain": "isn't going to.",
       "whyFa": "isn't going to.",
       "right": "My brother isn't going to fly tomorrow.",
@@ -1631,7 +1631,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: امشب قرار است به مادرم زنگ بزنم.",
+      "prompt": "به انگلیسی بنویس: فردا عصر قرار است به مادرم زنگ بزنم.",
       "answers": [
         "Tomorrow evening I am going to call my mother.",
         "Tomorrow evening I am going to call my mother",
@@ -1646,7 +1646,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: هفتهٔ آینده با هواپیما به تهران می‌رویم.",
+      "prompt": "به انگلیسی بنویس: پدر و مادرم هفتهٔ آینده با هواپیما به تهران می‌روند.",
       "answers": [
         "My parents are flying to Tehran next week.",
         "My parents are flying to Tehran next week"
@@ -1659,7 +1659,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: ماه آینده قرار نیست سفر کنم.",
+      "prompt": "به انگلیسی بنویس: ماه آینده قرار نیست آشپزی کنم.",
       "answers": [
         "I'm not going to cook next month.",
         "I'm not going to cook next month",
@@ -1725,7 +1725,7 @@
       "options": [
         "برنامه",
         "سفر",
-        "بلیت",
+        "یک بلیت",
         "هتل"
       ],
       "answer": 0,
@@ -1795,7 +1795,7 @@
       "prompt": "tomorrow یعنی چه؟",
       "options": [
         "دیروز",
-        "امروز",
+        "در آن زمان",
         "فردا",
         "هفته"
       ],
@@ -1819,7 +1819,7 @@
         "My"
       ],
       "answerText": "My friend is going to pack a camera tomorrow.",
-      "meaningFa": "هانا قرار است دوربینش را در کیف بگذارد.",
+      "meaningFa": "دوست من قرار است فردا یک دوربین در کیف بگذارد.",
       "explain": "going to pack.",
       "whyFa": "going to pack.",
       "right": "My friend is going to pack a camera tomorrow."
@@ -1840,7 +1840,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: آن‌ها قرار است در هتل کوچک بخوابند.",
+      "prompt": "به انگلیسی بنویس: دوستانم قرار است زود بخوابند.",
       "answers": [
         "My friends are going to sleep early.",
         "My friends are going to sleep early"
@@ -2328,7 +2328,7 @@
         },
         {
           "en": "His father read a book about the city and the old streets.",
-          "fa": "پدرش کتابی دربارهٔ شهر خواند."
+          "fa": "پدرش کتابی دربارهٔ شهر و خیابان‌های قدیمی خواند."
         },
         {
           "en": "They arrived in Tehran in the afternoon and took a taxi.",
@@ -2357,7 +2357,7 @@
         "para": 0,
         "prompt": "پارسا چه نوع بلیتی خواست؟",
         "options": [
-          "یک‌طرفه",
+          "یک‌طرفه برای سفر",
           "رفت‌وبرگشت",
           "هواپیما",
           "اتوبوس"
@@ -2372,7 +2372,7 @@
           "دو",
           "سه",
           "چهار",
-          "پنج"
+          "پنج تا"
         ],
         "answer": 2,
         "explain": "platform four."
@@ -2460,7 +2460,7 @@
       "prompt": "مرور درس‌های قبل: passport یعنی چه؟",
       "options": [
         "بلیت",
-        "چمدان",
+        "یک چمدان",
         "گذرنامه",
         "نقشه"
       ],
@@ -2531,7 +2531,7 @@
         "I"
       ],
       "answerText": "I want a return ticket.",
-      "meaningFa": "رفت‌وبرگشت، لطفاً.",
+      "meaningFa": "من یک بلیت رفت‌وبرگشت می‌خواهم.",
       "explain": "return.",
       "whyFa": "return.",
       "right": "I want a return ticket.",
@@ -2571,7 +2571,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: لطفاً یک بلیت برای شیراز می‌خواهم.",
+      "prompt": "به انگلیسی بنویس: امروز به یک بلیت برای شیراز نیاز دارم.",
       "answers": [
         "I need one ticket to Shiraz today.",
         "I need one ticket to Shiraz today"
@@ -2597,7 +2597,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: قطار بعدی امروز کی حرکت می‌کند؟",
+      "prompt": "به انگلیسی بنویس: قطار بعدی تو امروز کی حرکت می‌کند؟",
       "answers": [
         "What time does your next train leave today?",
         "What time does your next train leave today"
@@ -2660,7 +2660,7 @@
       "prompt": "کلمهٔ platform به فارسی یعنی چه؟",
       "options": [
         "سکوی قطار",
-        "بلیت",
+        "یک بلیت",
         "قطار",
         "دلار"
       ],
@@ -2728,7 +2728,7 @@
       "kind": "mcq",
       "prompt": "کلمهٔ single به فارسی یعنی چه؟",
       "options": [
-        "رفت‌وبرگشت",
+        "او رفت‌وبرگشت",
         "بلیت یک‌طرفه",
         "سکو",
         "بعدی"
@@ -2781,7 +2781,7 @@
     },
     {
       "kind": "type",
-      "prompt": "مرور درس‌های قبل: به انگلیسی بنویس: با قطار سفر کردیم.",
+      "prompt": "مرور درس‌های قبل: ماه گذشته با قطار سفر کردیم.",
       "answers": [
         "We traveled by train last month.",
         "We traveled by train last month"
@@ -2844,7 +2844,7 @@
         "My"
       ],
       "answerText": "My sister is going to cook dinner on Friday.",
-      "meaningFa": "فردا قرار است کتاب بخوانم.",
+      "meaningFa": "خواهرم قرار است جمعه شام بپزد.",
       "explain": "going to.",
       "whyFa": "going to.",
       "right": "My sister is going to cook dinner on Friday."
@@ -2853,7 +2853,7 @@
       "kind": "mcq",
       "prompt": "کلمهٔ return به فارسی یعنی چه؟",
       "options": [
-        "یک‌طرفه",
+        "یک‌طرفه برای سفر",
         "رفت‌وبرگشت",
         "سکو",
         "پرواز"
@@ -2893,7 +2893,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: هفتهٔ آینده قرار است به دیدن عمویم بروم.",
+      "prompt": "به انگلیسی بنویس: هفتهٔ آینده عمویم قرار است به دیدن ما بیاید.",
       "answers": [
         "Next week my uncle is going to visit us.",
         "Next week my uncle is going to visit us"

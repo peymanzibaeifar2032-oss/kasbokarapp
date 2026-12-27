@@ -952,7 +952,12 @@ async function makeBackup() {
   const data = { app: "lingua-ai", kind: "backup", version: 2, created: new Date().toISOString(), meta: META, profiles: {}, settings: {} };
   for (const d of PROFILE_DEFS) data.profiles[d.id] = (await kvGet("profile:" + d.id)) || null;
   data.settings.focus = (await kvGet("settings:focus")) || null;
-  data.settings.online = (await kvGet("settings:online")) || null;
+  const online = (await kvGet("settings:online")) || null;
+  if (online && typeof online === "object") {
+    const safe = Object.assign({}, online);
+    delete safe.code;
+    data.settings.online = safe;
+  } else data.settings.online = online;
   downloadText("lingua-ai-backup-" + todayKey() + ".json", "application/json", JSON.stringify(data));
 }
 async function restoreFromText(text) {
@@ -963,7 +968,13 @@ async function restoreFromText(text) {
   if (data.meta && data.meta.profiles) { META = data.meta; await saveMeta(); }
   for (const d of PROFILE_DEFS) { if (data.profiles[d.id]) await kvSet("profile:" + d.id, data.profiles[d.id]); }
   if (data.settings && data.settings.focus) await kvSet("settings:focus", data.settings.focus);
-  if (data.settings && data.settings.online) await kvSet("settings:online", data.settings.online);
+  if (data.settings && data.settings.online) {
+    const incoming = Object.assign({}, data.settings.online);
+    delete incoming.code;
+    const current = (await kvGet("settings:online")) || {};
+    if (current && current.code) incoming.code = current.code;
+    await kvSet("settings:online", incoming);
+  }
   if (window.LinguaP4ReloadFocus) await window.LinguaP4ReloadFocus();
   P = null;
   toast("بازیابی انجام شد.");

@@ -439,7 +439,7 @@
         "options": [
           "بله",
           "هنوز نه",
-          "دو تا",
+          "دو تا در آن زمان",
           "دیروز"
         ],
         "answer": 1,
@@ -594,7 +594,7 @@
       "prompt": "ever معمولاً کجا می‌آید؟",
       "options": [
         "در دستور",
-        "بعد از رنگ",
+        "بعد از رنگ در آن زمان",
         "در سؤال تجربه",
         "در عدد"
       ],
@@ -639,7 +639,7 @@
       "prompt": "مرور درس‌های قبل: summer یعنی چه؟",
       "options": [
         "تابستان",
-        "زمستان",
+        "فصل زمستان",
         "بهار",
         "پاییز"
       ],
@@ -713,7 +713,7 @@
         "Have"
       ],
       "answerText": "Have you ever seen the gardens in Shiraz?",
-      "meaningFa": "تا به حال تهران بوده‌ای؟",
+      "meaningFa": "تا به حال باغ‌های شیراز را دیده‌ای؟",
       "explain": "ever.",
       "whyFa": "ever.",
       "right": "Have you ever seen the gardens in Shiraz?",
@@ -731,7 +731,7 @@
         "Sara"
       ],
       "answerText": "Sara has already shown some photos.",
-      "meaningFa": "او قبلاً کتابش را تمام کرده است.",
+      "meaningFa": "سارا قبلاً چند عکس نشان داده است.",
       "explain": "already.",
       "whyFa": "already.",
       "right": "Sara has already shown some photos.",
@@ -750,7 +750,7 @@
         "Roya"
       ],
       "answerText": "Roya has not read her notebook yet.",
-      "meaningFa": "هنوز بلیت نخریده‌ام.",
+      "meaningFa": "رویا هنوز دفترش را نخوانده است.",
       "explain": "yet.",
       "whyFa": "yet.",
       "right": "Roya has not read her notebook yet.",
@@ -872,7 +872,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: برادرم هرگز قایق ندیده است.",
+      "prompt": "به انگلیسی بنویس: برادرم هرگز برنج نپخته است.",
       "answers": [
         "My brother has never cooked rice.",
         "My brother has never cooked rice"
@@ -893,7 +893,7 @@
         "Have"
       ],
       "answerText": "Have you ever made tea?",
-      "meaningFa": "تا به حال دریا را دیده‌ای؟",
+      "meaningFa": "تا به حال چای درست کرده‌ای؟",
       "explain": "ever.",
       "whyFa": "ever.",
       "right": "Have you ever made tea?"
@@ -916,7 +916,7 @@
       "options": [
         "جالب",
         "خسته‌کننده",
-        "هیجان‌زده",
+        "کمی هیجان‌زده",
         "آرام"
       ],
       "answer": 1,
@@ -937,7 +937,7 @@
         "I"
       ],
       "answerText": "I have not read the book yet.",
-      "meaningFa": "هنوز تمام نکرده‌ام.",
+      "meaningFa": "هنوز کتاب را نخوانده‌ام.",
       "explain": "yet.",
       "whyFa": "yet.",
       "right": "I have not read the book yet."
@@ -1499,7 +1499,7 @@
         "options": [
           "فردا",
           "ماه بعد",
-          "امروز",
+          "امروز در این هفته",
           "دیروز"
         ],
         "answer": 1,
@@ -1547,7 +1547,7 @@
       "options": [
         "has",
         "have",
-        "is",
+        "is not",
         "are"
       ],
       "answer": 1,
@@ -1650,7 +1650,7 @@
         "I"
       ],
       "answerText": "I have visited a quiet garden in spring.",
-      "meaningFa": "دو باغ را دیده‌ام.",
+      "meaningFa": "من در بهار از یک باغ آرام دیدن کرده‌ام.",
       "explain": "have.",
       "whyFa": "have.",
       "right": "I have visited a quiet garden in spring.",
@@ -1669,7 +1669,7 @@
         "This"
       ],
       "answerText": "This morning, sweet rice was my breakfast.",
-      "meaningFa": "با خانواده‌ام برنج شیرین خورده‌ام.",
+      "meaningFa": "امروز صبح، برنج شیرین صبحانهٔ من بود.",
       "explain": "eaten.",
       "whyFa": "eaten.",
       "right": "This morning, sweet rice was my breakfast.",
@@ -1687,7 +1687,7 @@
         "My"
       ],
       "answerText": "My sister has never seen snow.",
-      "meaningFa": "او هرگز آنجا نبوده است.",
+      "meaningFa": "خواهرم هرگز برف ندیده است.",
       "explain": "never.",
       "whyFa": "never.",
       "right": "My sister has never seen snow.",
@@ -1830,7 +1830,7 @@
         "We"
       ],
       "answerText": "We have eaten breakfast together.",
-      "meaningFa": "ماهی خورده‌ایم.",
+      "meaningFa": "ما با هم صبحانه خورده‌ایم.",
       "explain": "have.",
       "whyFa": "have.",
       "right": "We have eaten breakfast together."
@@ -1873,7 +1873,7 @@
         "My"
       ],
       "answerText": "My brother has finished his notebook.",
-      "meaningFa": "او کتابش را تمام کرده است.",
+      "meaningFa": "برادرم دفترش را تمام کرده است.",
       "explain": "has.",
       "whyFa": "has.",
       "right": "My brother has finished his notebook."
@@ -2434,7 +2434,7 @@
         "options": [
           "روزی برگردد",
           "بماند",
-          "کار کند",
+          "کار کند در آن زمان",
           "بخوابد"
         ],
         "answer": 0,
@@ -2935,7 +2935,7 @@
       "kind": "mcq",
       "prompt": "already به فارسی چه معنایی دارد؟",
       "options": [
-        "هنوز",
+        "هنوز در این هفته",
         "قبلاً",
         "هرگز",
         "شاید"
@@ -2970,7 +2970,7 @@
         "Istanbul"
       ],
       "answerText": "Istanbul is a city my aunt knows well.",
-      "meaningFa": "عمه‌ام دو بار استانبول بوده است.",
+      "meaningFa": "استانبول شهری است که عمه‌ام خوب می‌شناسد.",
       "explain": "been.",
       "whyFa": "been.",
       "right": "Istanbul is a city my aunt knows well."

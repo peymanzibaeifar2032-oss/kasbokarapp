@@ -462,7 +462,7 @@
         "My"
       ],
       "answerText": "My father can drive to work.",
-      "meaningFa": "پدرم می‌تواند ماشین براند.",
+      "meaningFa": "پدرم می‌تواند برای رفتن به کار رانندگی کند.",
       "explain": "drive.",
       "whyFa": "drive.",
       "right": "My father can drive to work.",
@@ -477,7 +477,7 @@
         "Hana"
       ],
       "answerText": "Hana can sing.",
-      "meaningFa": "هانا می‌تواند آواز بخواند و می‌تواند برقصد.",
+      "meaningFa": "هانا می‌تواند آواز بخواند.",
       "explain": "sing.",
       "whyFa": "sing.",
       "right": "Hana can sing.",
@@ -492,7 +492,7 @@
         "We"
       ],
       "answerText": "We like music.",
-      "meaningFa": "ما موسیقی دوست داریم و بازی می‌کنیم.",
+      "meaningFa": "ما موسیقی دوست داریم.",
       "explain": "music.",
       "whyFa": "music.",
       "right": "We like music.",
@@ -677,7 +677,7 @@
         },
         {
           "en": "On Sunday, we watch a movie at home, and we drink tea. My father likes this day, and my mother is happy.",
-          "fa": "روز یکشنبه در خانه فیلم تماشا می‌کنیم."
+          "fa": "روز یکشنبه در خانه فیلم تماشا می‌کنیم و چای می‌نوشیم. پدرم این روز را دوست دارد و مادرم خوشحال است."
         },
         {
           "en": "We are happy, and our day is good.",
@@ -775,7 +775,7 @@
       "kind": "mcq",
       "prompt": "cook یعنی چه؟",
       "options": [
-        "شنا کردن",
+        "عمل شنا کردن",
         "آشپزی کردن",
         "خواندن",
         "رقصیدن"
@@ -825,7 +825,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: بچه‌ها در پارک بازی می‌کنند.",
+      "prompt": "به انگلیسی بنویس: بچه‌ها بازی می‌کنند.",
       "answers": [
         "The children play games.",
         "The children play games"
@@ -861,7 +861,7 @@
         "At"
       ],
       "answerText": "At night, I read and write.",
-      "meaningFa": "شب می‌خوانم و می‌نویسم.",
+      "meaningFa": "شب، من می‌خوانم و می‌نویسم.",
       "explain": "read و write.",
       "whyFa": "read و write.",
       "right": "At night, I read and write."
@@ -880,7 +880,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: روز یکشنبه خانواده‌ام فیلم تماشا می‌کند.",
+      "prompt": "به انگلیسی بنویس: ما روز یکشنبه فیلم تماشا می‌کنیم.",
       "answers": [
         "We watch a movie on Sunday.",
         "We watch a movie on Sunday"
@@ -1377,7 +1377,7 @@
         "My"
       ],
       "answerText": "My brother cannot drive to school.",
-      "meaningFa": "برادرم نمی‌تواند رانندگی کند.",
+      "meaningFa": "برادرم نمی‌تواند تا مدرسه رانندگی کند.",
       "explain": "can't.",
       "whyFa": "can't.",
       "right": "My brother cannot drive to school.",
@@ -1415,7 +1415,7 @@
         "Books"
       ],
       "answerText": "Books are good, and I like reading.",
-      "meaningFa": "من عصر خواندن کتاب را دوست دارم.",
+      "meaningFa": "کتاب‌ها خوب‌اند و من خواندن را دوست دارم.",
       "explain": "like reading.",
       "whyFa": "like reading.",
       "right": "Books are good, and I like reading.",
@@ -1436,15 +1436,15 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: من نمی‌توانم آشپزی کنم، ولی می‌توانم بخوانم.",
+      "prompt": "به انگلیسی بنویس: من می‌توانم بخوانم، ولی نمی‌توانم آشپزی کنم.",
       "answers": [
-        "Cooking is not easy for me. I can read books.",
-        "Cooking is not easy for me. I can read books"
+        "I can read, but I cannot cook.",
+        "I can read, but I cannot cook"
       ],
-      "show": "Cooking is not easy for me. I can read books.",
+      "show": "I can read, but I cannot cook.",
       "explain": "cannot.",
       "whyFa": "cannot.",
-      "right": "Cooking is not easy for me. I can read books.",
+      "right": "I can read, but I cannot cook.",
       "type": "D"
     },
     {
@@ -1491,12 +1491,12 @@
       {
         "sp": "Nima",
         "en": "Hello, Sara. Can you cook dinner?",
-        "fa": "سلام سارا. می‌توانی آشپزی کنی؟"
+        "fa": "سلام سارا. می‌توانی شام بپزی؟"
       },
       {
         "sp": "Sara",
         "en": "Yes, rice is easy for me.",
-        "fa": "بله، می‌توانم برنج بپزم."
+        "fa": "بله، پختن برنج برای من آسان است."
       },
       {
         "sp": "Nima",
@@ -1539,7 +1539,7 @@
           "نمی‌داند"
         ],
         "answer": 1,
-        "explain": "Yes, I can cook rice."
+        "explain": "Yes, rice is easy for me."
       },
       {
         "prompt": "سارا می‌تواند گیتار بزند؟",
@@ -1555,7 +1555,7 @@
       {
         "prompt": "سارا چه چیزی را دوست دارد؟",
         "options": [
-          "رانندگی",
+          "رانندگی کردن",
           "خواندن کتاب",
           "فوتبال",
           "شنا"
@@ -1581,13 +1581,13 @@
         },
         {
           "en": "English is a little easy for me, and I like my class. My friends are good, and we read books.",
-          "fa": "من می‌توانم کمی انگلیسی صحبت کنم."
+          "fa": "انگلیسی برای من کمی آسان است و کلاسم را دوست دارم. دوستانم خوب‌اند و ما کتاب می‌خوانیم."
         }
       ],
       [
         {
           "en": "A car is not easy for my brother, but cooking is easy for him.",
-          "fa": "برادرم نمی‌تواند رانندگی کند، ولی می‌تواند آشپزی کند."
+          "fa": "ماشین برای برادرم آسان نیست، ولی آشپزی برای او آسان است."
         },
         {
           "en": "He likes cooking rice for our family.",
@@ -1597,15 +1597,15 @@
       [
         {
           "en": "In the evening, reading books is good for me.",
-          "fa": "من عصر خواندن کتاب را دوست دارم."
+          "fa": "عصر، خواندن کتاب برای من خوب است."
         },
         {
           "en": "At night, music is good for me.",
-          "fa": "من شب گوش دادن به موسیقی را دوست دارم."
+          "fa": "شب، موسیقی برای من خوب است."
         },
         {
           "en": "My sister cannot play the guitar. Dancing is easy for her.",
-          "fa": "خواهرم نمی‌تواند گیتار بزند، ولی می‌تواند برقصد."
+          "fa": "خواهرم نمی‌تواند گیتار بزند. رقصیدن برای او آسان است."
         }
       ]
     ],
@@ -1628,7 +1628,7 @@
         "options": [
           "آشپزی",
           "رانندگی",
-          "خواندن",
+          "خواندن کتاب",
           "شنا"
         ],
         "answer": 1,
@@ -1639,7 +1639,7 @@
         "prompt": "هانا عصر چه چیزی را دوست دارد؟",
         "options": [
           "خواندن کتاب",
-          "رانندگی",
+          "رانندگی کردن",
           "فوتبال",
           "رقص"
         ],
@@ -1746,15 +1746,15 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: بله، می‌توانم برنج بپزم.",
+      "prompt": "به انگلیسی بنویس: بله، می‌توانم بپزم.",
       "answers": [
-        "Yes, rice for my family is easy.",
-        "Yes, rice for my family is easy"
+        "Yes, I can cook.",
+        "Yes, I can cook"
       ],
-      "show": "Yes, rice for my family is easy.",
+      "show": "Yes, I can cook.",
       "explain": "can.",
       "whyFa": "can.",
-      "right": "Yes, rice for my family is easy."
+      "right": "Yes, I can cook."
     },
     {
       "kind": "mcq",
@@ -1782,14 +1782,14 @@
         "Today"
       ],
       "answerText": "Today I can't play the guitar.",
-      "meaningFa": "نه، نمی‌توانم گیتار بزنم.",
+      "meaningFa": "امروز نمی‌توانم گیتار بزنم.",
       "explain": "can't.",
       "whyFa": "can't.",
       "right": "Today I can't play the guitar."
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: من می‌توانم کمی انگلیسی صحبت کنم.",
+      "prompt": "به انگلیسی بنویس: انگلیسی زبانی است که می‌توانم کمی صحبت کنم.",
       "answers": [
         "English is a language I can speak a little.",
         "English is a language I can speak a little"
@@ -1801,27 +1801,27 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: خواندن را دوست دارم.",
+      "prompt": "به انگلیسی بنویس: خواندن کتاب‌های داستان را دوست دارم.",
       "answers": [
-        "Reading is good for me.",
-        "Reading is good for me"
+        "I like reading story books.",
+        "I like reading story books"
       ],
-      "show": "Reading is good for me.",
+      "show": "I like reading story books.",
       "explain": "like reading.",
       "whyFa": "like reading.",
-      "right": "Reading is good for me."
+      "right": "I like reading story books."
     },
     {
       "kind": "type",
-      "prompt": "مرور درس‌های قبل: به انگلیسی بنویس: من می‌توانم شنا کنم.",
+      "prompt": "مرور درس‌های قبل: من شنا را دوست دارم و می‌توانم شنا کنم.",
       "answers": [
-        "Swimming is easy for me.",
-        "Swimming is easy for me"
+        "I like swimming, and I can swim.",
+        "I like swimming, and I can swim"
       ],
-      "show": "Swimming is easy for me.",
+      "show": "I like swimming, and I can swim.",
       "explain": "مرور فعالیت.",
       "whyFa": "مرور فعالیت.",
-      "right": "Swimming is easy for me.",
+      "right": "I like swimming, and I can swim.",
       "review": "مرور درس‌های قبل"
     }
   ]
@@ -2274,7 +2274,7 @@
         "Sara"
       ],
       "answerText": "Sara is seventeen.",
-      "meaningFa": "سارا هفده ساله است و دانش‌آموز است.",
+      "meaningFa": "سارا هفده ساله است.",
       "explain": "seventeen.",
       "whyFa": "seventeen.",
       "right": "Sara is seventeen.",
@@ -2290,7 +2290,7 @@
         "Painting"
       ],
       "answerText": "Painting animals is good.",
-      "meaningFa": "او نقاشی حیوانات را در اتاقش دوست دارد.",
+      "meaningFa": "نقاشی حیوانات خوب است.",
       "explain": "painting.",
       "whyFa": "painting.",
       "right": "Painting animals is good.",
@@ -2306,7 +2306,7 @@
         "Weekend"
       ],
       "answerText": "Weekend games are good.",
-      "meaningFa": "آخر هفته با دوستانش بازی می‌کند.",
+      "meaningFa": "بازی‌های آخر هفته خوب است.",
       "explain": "weekend.",
       "whyFa": "weekend.",
       "right": "Weekend games are good.",
@@ -2328,26 +2328,26 @@
       "kind": "type",
       "prompt": "به انگلیسی بنویس: او ویدئوهای طراحی گرافیک را تماشا می‌کند.",
       "answers": [
-        "Videos about graphic design are good for her.",
-        "Videos about graphic design are good for her"
+        "She watches graphic design videos.",
+        "She watches graphic design videos"
       ],
-      "show": "Videos about graphic design are good for her.",
+      "show": "She watches graphic design videos.",
       "explain": "design.",
       "whyFa": "design.",
-      "right": "Videos about graphic design are good for her.",
+      "right": "She watches graphic design videos.",
       "type": "D"
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: سارا کلاس هنرش را دوست دارد.",
+      "prompt": "به انگلیسی بنویس: سارا کلاس هنر را دوست دارد.",
       "answers": [
-        "Today, her art class is good for Sara.",
-        "Today, her art class is good for Sara"
+        "Sara likes art class.",
+        "Sara likes art class"
       ],
-      "show": "Today, her art class is good for Sara.",
+      "show": "Sara likes art class.",
       "explain": "art class.",
       "whyFa": "art class.",
-      "right": "Today, her art class is good for Sara.",
+      "right": "Sara likes art class.",
       "type": "D"
     },
     {
@@ -2386,7 +2386,7 @@
       {
         "sp": "Sara",
         "en": "Art and design are good for me.",
-        "fa": "من هنر و طراحی را دوست دارم."
+        "fa": "هنر و طراحی برای من خوب است."
       },
       {
         "sp": "Nima",
@@ -2425,7 +2425,7 @@
         "options": [
           "فوتبال",
           "هنر و طراحی",
-          "رانندگی",
+          "رانندگی کردن",
           "شنا"
         ],
         "answer": 1,
@@ -2495,7 +2495,7 @@
         },
         {
           "en": "I am happy with my art, and my family likes my pictures.",
-          "fa": "من با هنرم خوشحالم."
+          "fa": "من با هنرم خوشحالم و خانواده‌ام عکس‌هایم را دوست دارند."
         }
       ]
     ],
@@ -2518,7 +2518,7 @@
         "options": [
           "فوتبال",
           "هنر و طراحی",
-          "رانندگی",
+          "رانندگی کردن",
           "شنا"
         ],
         "answer": 1,
@@ -2633,22 +2633,22 @@
         "Her"
       ],
       "answerText": "Her friend can draw animals.",
-      "meaningFa": "دوستش هم می‌تواند طراحی کند.",
+      "meaningFa": "دوستش هم می‌تواند حیوانات را طراحی کند.",
       "explain": "draw.",
       "whyFa": "draw.",
       "right": "Her friend can draw animals."
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: عصر سارا طراحی و نقاشی می‌کند.",
+      "prompt": "به انگلیسی بنویس: عصر سارا نقاشی و طراحی می‌کند.",
       "answers": [
-        "Sara draws animals in the evening.",
-        "Sara draws animals in the evening"
+        "In the evening, Sara paints and draws.",
+        "In the evening, Sara paints and draws"
       ],
-      "show": "Sara draws animals in the evening.",
+      "show": "In the evening, Sara paints and draws.",
       "explain": "draws.",
       "whyFa": "draws.",
-      "right": "Sara draws animals in the evening."
+      "right": "In the evening, Sara paints and draws."
     },
     {
       "kind": "mcq",
@@ -2666,7 +2666,7 @@
     },
     {
       "kind": "order",
-      "prompt": "بگو او موسیقی دوست دارد، ولی نمی‌تواند گیتار بزند. کلمه‌ها را مرتب کن.",
+      "prompt": "بگو موسیقی برای او خوب است، ولی گیتار نه. کلمه‌ها را مرتب کن.",
       "words": [
         "not.",
         "guitar",
@@ -2680,34 +2680,34 @@
         "Music"
       ],
       "answerText": "Music is good for her, but the guitar is not.",
-      "meaningFa": "او موسیقی دوست دارد، ولی نمی‌تواند گیتار بزند.",
+      "meaningFa": "موسیقی برای او خوب است، ولی گیتار نه.",
       "explain": "can't.",
       "whyFa": "can't.",
       "right": "Music is good for her, but the guitar is not."
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: در خانه سارا نقاشی با خواهرش را دوست دارد.",
+      "prompt": "به انگلیسی بنویس: سارا دوست دارد در خانه با خواهرش نقاشی کند.",
       "answers": [
-        "At home, painting with her sister is good for Sara.",
-        "At home, painting with her sister is good for Sara"
+        "With her sister, Sara likes painting at home.",
+        "With her sister, Sara likes painting at home"
       ],
-      "show": "At home, painting with her sister is good for Sara.",
+      "show": "With her sister, Sara likes painting at home.",
       "explain": "painting.",
       "whyFa": "painting.",
-      "right": "At home, painting with her sister is good for Sara."
+      "right": "With her sister, Sara likes painting at home."
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: او در مدرسه هنر و طراحی را دوست دارد.",
+      "prompt": "به انگلیسی بنویس: در مدرسه او طراحی و هنر را دوست دارد.",
       "answers": [
-        "Art is good, and design is good at school.",
-        "Art is good, and design is good at school"
+        "At school she likes design and art.",
+        "At school she likes design and art"
       ],
-      "show": "Art is good, and design is good at school.",
+      "show": "At school she likes design and art.",
       "explain": "art.",
       "whyFa": "art.",
-      "right": "Art is good, and design is good at school."
+      "right": "At school she likes design and art."
     },
     {
       "kind": "type",
@@ -2777,7 +2777,7 @@
       "kind": "mcq",
       "prompt": "برای فوتبال کدام درست است؟",
       "options": [
-        "با the",
+        "با the در آن زمان",
         "بدون the",
         "با a",
         "با s"

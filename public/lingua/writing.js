@@ -86,19 +86,29 @@
       screenWritingOne();
       const dbg = window.LinguaPhase3Debug;
       const cfg = dbg && dbg.onlineCfg;
-      const url = (cfg && cfg.url) || "https://lingua-ai-tutor-io4n.netlify.app";
       try {
-        const res = await fetch(String(url).replace(/\/+$/, "") + "/tutor", {
-          method: "POST",
-          headers: (function(){ var h={ "Content-Type": "application/json", "X-Lingua-Client": "com.peymanzibaeifar.linguaai" }; var c=cfg && cfg.code; if(c){ h["X-Lingua-Access"]=c; h["X-Lingua-Access-Code"]=c; } return h; })(),
-          body: JSON.stringify({
+        const payload = {
             mode: "writing",
             level: task.level,
             profileKind: "adult",
             messages: [{ role: "user", content: "Evaluate this learner writing for task: " + task.titleFa + "\nPrompt: " + task.promptFa + "\nText:\n" + (current.text || "") }]
-          })
-        });
-        const data = await res.json();
+          };
+        const ai = dbg && dbg.OnlineAI;
+        let res, data;
+        if (ai && typeof ai.request === "function") {
+          const r = await ai.request("POST", "/tutor", payload);
+          res = { ok: !!r.ok, status: r.status || 0 };
+          data = r.data || {};
+        } else {
+          const url = String((cfg && cfg.url) || "https://lingua-ai-tutor-io4n.netlify.app").replace(/\/+$/, "") || "https://lingua-ai-tutor-io4n.netlify.app";
+          const raw = await fetch(url + "/tutor", {
+            method: "POST",
+            headers: (function(){ var h={ "Content-Type": "application/json", "X-Lingua-Client": "com.peymanzibaeifar.linguaai" }; var c=cfg && cfg.code; if(c){ h["X-Lingua-Access"]=c; h["X-Lingua-Access-Code"]=c; } return h; })(),
+            body: JSON.stringify(payload)
+          });
+          res = raw;
+          data = await raw.json();
+        }
         if (res.ok && data && data.ok) {
           current.feedback = {
             source: "online",

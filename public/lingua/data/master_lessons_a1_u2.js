@@ -261,7 +261,7 @@
     {
       "sit": "حمام",
       "en": "The bathroom is next to my bedroom, and it is white.",
-      "fa": "حمام کنار اتاق خواب من است.",
+      "fa": "حمام کنار اتاق خواب من است و سفید است.",
       "note": "bathroom یک کلمه است."
     },
     {
@@ -285,7 +285,7 @@
     {
       "sit": "دو اتاق",
       "en": "Our kitchen is big, and our living room is white.",
-      "fa": "آشپزخانه و اتاق نشیمن بزرگ‌اند.",
+      "fa": "آشپزخانهٔ ما بزرگ است و اتاق نشیمن ما سفید است.",
       "note": "با دو اتاق فعل are."
     },
     {
@@ -297,7 +297,7 @@
     {
       "sit": "اتاق خواب خواهر",
       "en": "My sister is in her bedroom, and she is tired.",
-      "fa": "خواهرم در اتاق خوابش است.",
+      "fa": "خواهرم در اتاق خوابش است و خسته است.",
       "note": "her یعنی مال او."
     },
     {
@@ -517,7 +517,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: خواهرم در اتاق خواب است.",
+      "prompt": "به انگلیسی بنویس: خواهرم در اتاق خواب است و خوشحال است.",
       "answers": [
         "My sister is in the bedroom, and she is happy.",
         "My sister is in the bedroom, and she is happy"
@@ -613,7 +613,7 @@
       {
         "prompt": "تام اول کدام اتاق را می‌بیند؟",
         "options": [
-          "آشپزخانه",
+          "یک آشپزخانه",
           "اتاق نشیمن",
           "حمام",
           "باغچه"
@@ -637,7 +637,7 @@
         "options": [
           "اتاق خواب",
           "باغچه",
-          "آشپزخانه",
+          "یک آشپزخانه",
           "در"
         ],
         "answer": 0,
@@ -814,7 +814,7 @@
       "prompt": "اتاق نشیمن به انگلیسی کدام است؟",
       "options": [
         "bedroom",
-        "house",
+        "house.",
         "the living room",
         "garden"
       ],
@@ -895,14 +895,14 @@
         "My"
       ],
       "answerText": "My father is in the living room with my mother.",
-      "meaningFa": "پدرم در اتاق نشیمن است.",
+      "meaningFa": "پدرم در اتاق نشیمن با مادرم است.",
       "explain": "in the living room.",
       "whyFa": "in the living room.",
       "right": "My father is in the living room with my mother."
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: آشپزخانه و اتاق نشیمن بزرگ‌اند.",
+      "prompt": "به انگلیسی بنویس: در خانهٔ من، آشپزخانه و اتاق نشیمن بزرگ‌اند.",
       "answers": [
         "In my house, the kitchen and the living room are big.",
         "In my house, the kitchen and the living room are big"
@@ -1194,13 +1194,13 @@
     {
       "sit": "وجود میز",
       "en": "There is a table in the living room, and it is white.",
-      "fa": "در اتاق نشیمن یک میز هست.",
+      "fa": "در اتاق نشیمن یک میز هست و آن سفید است.",
       "note": "there is برای یکی."
     },
     {
       "sit": "وجود صندلی‌ها",
       "en": "There are four chairs in the garden, and they are white.",
-      "fa": "در باغچه چهار صندلی هست.",
+      "fa": "در باغچه چهار صندلی هست و آن‌ها سفید هستند.",
       "note": "there are برای چند تا."
     },
     {
@@ -1212,13 +1212,13 @@
     {
       "sit": "نداشتن او",
       "en": "Hana has no chair, but she has a table in the kitchen.",
-      "fa": "او در آشپزخانه صندلی ندارد.",
+      "fa": "هانا صندلی ندارد، ولی در آشپزخانه یک میز دارد.",
       "note": "doesn't have با she."
     },
     {
       "sit": "نبودن",
       "en": "There isn't a table in the bathroom, but there is a lamp.",
-      "fa": "در حمام میزی نیست.",
+      "fa": "در حمام میزی نیست، ولی یک چراغ هست.",
       "note": "there isn't."
     },
     {
@@ -1395,7 +1395,7 @@
         "I"
       ],
       "answerText": "I have a table in my bedroom, and it is big.",
-      "meaningFa": "من در اتاق خوابم یک میز دارم.",
+      "meaningFa": "من در اتاق خوابم یک میز دارم و آن بزرگ است.",
       "explain": "I have و بعد چیز.",
       "whyFa": "I have و بعد چیز.",
       "right": "I have a table in my bedroom, and it is big.",
@@ -1418,7 +1418,7 @@
         "There"
       ],
       "answerText": "There is a chair in the bathroom, and it is small.",
-      "meaningFa": "در حمام یک صندلی هست.",
+      "meaningFa": "در حمام یک صندلی هست و آن کوچک است.",
       "explain": "There is برای یکی.",
       "whyFa": "There is برای یکی.",
       "right": "There is a chair in the bathroom, and it is small.",
@@ -1442,7 +1442,7 @@
         "There"
       ],
       "answerText": "There are two chairs in the living room, and they are green.",
-      "meaningFa": "در اتاق نشیمن دو صندلی هست.",
+      "meaningFa": "در اتاق نشیمن دو صندلی هست و آن‌ها سبز هستند.",
       "explain": "There are برای چند تا.",
       "whyFa": "There are برای چند تا.",
       "right": "There are two chairs in the living room, and they are green.",
@@ -1463,7 +1463,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: یک میز در آشپزخانه هست.",
+      "prompt": "به انگلیسی بنویس: در آشپزخانه، یک میز کنار در هست.",
       "answers": [
         "In the kitchen, there is a table next to the door.",
         "In the kitchen, there is a table next to the door"
@@ -1540,7 +1540,7 @@
       {
         "sp": "Sara",
         "en": "No, there isn't a lamp in my bedroom.",
-        "fa": "نه، اینجا چراغ نیست."
+        "fa": "نه، در اتاق خواب من چراغی نیست."
       },
       {
         "sp": "Tom",
@@ -1658,7 +1658,7 @@
           "دو",
           "سه",
           "چهار",
-          "پنج"
+          "پنج تا"
         ],
         "answer": 2,
         "explain": "there are four chairs."
@@ -1691,7 +1691,7 @@
         "para": 2,
         "prompt": "خواهر امید چه دارد؟",
         "options": [
-          "خودکار",
+          "یک خودکار",
           "کتاب",
           "میز",
           "کیف سبز"
@@ -1759,7 +1759,7 @@
       "prompt": "chair یعنی چه؟",
       "options": [
         "میز",
-        "چراغ",
+        "یک چراغ",
         "صندلی",
         "کیف"
       ],
@@ -1784,7 +1784,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: تو یک صندلی و یک میز داری.",
+      "prompt": "به انگلیسی بنویس: تو در اتاق خوابت یک صندلی و یک میز داری.",
       "answers": [
         "You have a chair and a table in your bedroom.",
         "You have a chair and a table in your bedroom"
@@ -1821,7 +1821,7 @@
         "Her"
       ],
       "answerText": "Her book and her bag are on the chair.",
-      "meaningFa": "او یک کتاب و یک کیف دارد.",
+      "meaningFa": "کتاب او و کیف او روی صندلی هستند.",
       "explain": "she has.",
       "whyFa": "she has.",
       "right": "Her book and her bag are on the chair."
@@ -1845,14 +1845,14 @@
         "Is"
       ],
       "answerText": "Is there a chair in the garden, or is it in the kitchen?",
-      "meaningFa": "در باغچه صندلی هست؟",
+      "meaningFa": "آیا در باغچه صندلی هست، یا در آشپزخانه است؟",
       "explain": "Is there.",
       "whyFa": "Is there.",
       "right": "Is there a chair in the garden, or is it in the kitchen?"
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: او صندلی ندارد. (she)",
+      "prompt": "به انگلیسی بنویس: لیلا صندلی ندارد. او یک چراغ دارد.",
       "answers": [
         "Leila has no chair. She has a lamp.",
         "Leila has no chair. She has a lamp",
@@ -1866,7 +1866,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: در اتاق خواب میزی نیست.",
+      "prompt": "به انگلیسی بنویس: در اتاق خواب میزی نیست، ولی یک صندلی هست.",
       "answers": [
         "In the bedroom there isn't a table, but there is a chair.",
         "In the bedroom there isn't a table, but there is a chair"
@@ -2130,19 +2130,19 @@
     {
       "sit": "نشان دادن خانه",
       "en": "Look at this: this is our house, and it is white.",
-      "fa": "این خانهٔ ماست و سفید است.",
+      "fa": "نگاه کن: این خانهٔ ماست و سفید است.",
       "note": "our قبل از house."
     },
     {
       "sit": "باغچه",
       "en": "Behind our house, there is a garden, and it is green.",
-      "fa": "پشت خانهٔ ما یک باغچه هست.",
+      "fa": "پشت خانهٔ ما یک باغچه هست و سبز است.",
       "note": "there is برای یکی."
     },
     {
       "sit": "اتاق خواب‌ها",
       "en": "There are two bedrooms in our house, and they are big.",
-      "fa": "در خانهٔ ما دو اتاق خواب هست.",
+      "fa": "در خانهٔ ما دو اتاق خواب هست و آن‌ها بزرگ‌اند.",
       "note": "there are برای چند تا."
     },
     {
@@ -2166,13 +2166,13 @@
     {
       "sit": "حمام",
       "en": "Next to our bedroom, there is a white bathroom.",
-      "fa": "کنار اتاق خواب ما یک حمام هست.",
+      "fa": "کنار اتاق خواب ما یک حمام سفید هست.",
       "note": "there is."
     },
     {
       "sit": "آشپزخانهٔ ما",
       "en": "Our kitchen is small and white, but it is nice.",
-      "fa": "آشپزخانهٔ ما کوچک است، ولی خوب است.",
+      "fa": "آشپزخانهٔ ما کوچک و سفید است، ولی خوب است.",
       "note": "small بعد از is هم می‌آید."
     },
     {
@@ -2350,7 +2350,7 @@
         "Welcome,"
       ],
       "answerText": "Welcome, Leila! This is our house, and the door is white.",
-      "meaningFa": "این خانهٔ ماست و سفید است.",
+      "meaningFa": "خوش آمدی لیلا! این خانهٔ ماست و در سفید است.",
       "explain": "our قبل از house.",
       "whyFa": "our قبل از house.",
       "right": "Welcome, Leila! This is our house, and the door is white.",
@@ -2373,7 +2373,7 @@
         "Behind"
       ],
       "answerText": "Behind our house, there is a green garden for our dog.",
-      "meaningFa": "پشت خانهٔ ما یک باغچه هست.",
+      "meaningFa": "پشت خانهٔ ما یک باغچهٔ سبز برای سگمان هست.",
       "explain": "There is برای یکی.",
       "whyFa": "There is برای یکی.",
       "right": "Behind our house, there is a green garden for our dog.",
@@ -2396,7 +2396,7 @@
         "In"
       ],
       "answerText": "In our house, there are two bedrooms, and they are big.",
-      "meaningFa": "در خانهٔ ما دو اتاق خواب هست.",
+      "meaningFa": "در خانهٔ ما دو اتاق خواب هست و آن‌ها بزرگ‌اند.",
       "explain": "There are برای چند تا.",
       "whyFa": "There are برای چند تا.",
       "right": "In our house, there are two bedrooms, and they are big.",
@@ -2416,15 +2416,15 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: این خانهٔ ماست و بزرگ است.",
+      "prompt": "به انگلیسی بنویس: این خانهٔ بزرگ ماست.",
       "answers": [
-        "Our house is big. The garden is nice, too.",
-        "Our house is big. The garden is nice, too"
+        "This is our big house.",
+        "This is our big house"
       ],
-      "show": "Our house is big. The garden is nice, too.",
+      "show": "This is our big house.",
       "explain": "our house.",
       "whyFa": "our house.",
-      "right": "Our house is big. The garden is nice, too.",
+      "right": "This is our big house.",
       "type": "D"
     },
     {
@@ -2476,7 +2476,7 @@
       {
         "sp": "Reza",
         "en": "Yes, this is our house. It is small and nice.",
-        "fa": "بله، این خانهٔ ماست. کوچک است."
+        "fa": "بله، این خانهٔ ماست. کوچک و خوب است."
       },
       {
         "sp": "Leila",
@@ -2496,7 +2496,7 @@
       {
         "sp": "Reza",
         "en": "We have two big blue bedrooms.",
-        "fa": "دو اتاق خواب هست و بزرگ‌اند."
+        "fa": "ما دو اتاق خواب بزرگ و آبی داریم."
       },
       {
         "sp": "Leila",
@@ -2506,7 +2506,7 @@
       {
         "sp": "Reza",
         "en": "Our kitchen is small, but nice and white.",
-        "fa": "آشپزخانهٔ ما کوچک است، ولی خوب است."
+        "fa": "آشپزخانهٔ ما کوچک است، ولی خوب و سفید است."
       }
     ],
     "questions": [
@@ -2598,7 +2598,7 @@
         "para": 0,
         "prompt": "خانهٔ سارا کجاست؟",
         "options": [
-          "تهران",
+          "شهر تهران",
           "شیراز",
           "کرمانشاه",
           "باغچه"
@@ -2636,7 +2636,7 @@
         "options": [
           "دو",
           "سه",
-          "پنج",
+          "پنج تا",
           "چهار"
         ],
         "answer": 3,
@@ -2745,7 +2745,7 @@
     },
     {
       "kind": "order",
-      "prompt": "بگو یک آشپزخانهٔ کوچک هست. کلمه‌ها را مرتب کن.",
+      "prompt": "بگو آشپزخانهٔ کوچک ما یک میز سفید دارد. کلمه‌ها را مرتب کن.",
       "words": [
         "white",
         "has",
@@ -2756,7 +2756,7 @@
         "Our"
       ],
       "answerText": "Our small kitchen has a white table.",
-      "meaningFa": "در خانهٔ ما یک آشپزخانهٔ کوچک هست.",
+      "meaningFa": "آشپزخانهٔ کوچک ما یک میز سفید دارد.",
       "explain": "small قبل از kitchen.",
       "whyFa": "small قبل از kitchen.",
       "right": "Our small kitchen has a white table."
@@ -2776,7 +2776,7 @@
         "Our"
       ],
       "answerText": "Our house is big, but our garden is small.",
-      "meaningFa": "خانه بزرگ است و باغچه کوچک است.",
+      "meaningFa": "خانهٔ ما بزرگ است، ولی باغچهٔ ما کوچک است.",
       "explain": "big بعد از is.",
       "whyFa": "big بعد از is.",
       "right": "Our house is big, but our garden is small."
@@ -2795,7 +2795,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: باغچهٔ ما، و سبز است.",
+      "prompt": "به انگلیسی بنویس: باغچهٔ ما، و آن سبز است.",
       "answers": [
         "our garden, and it is green"
       ],
@@ -2806,7 +2806,7 @@
     },
     {
       "kind": "type",
-      "prompt": "مرور درس‌های قبل: به انگلیسی بنویس: من یک میز در اتاق نشیمن دارم.",
+      "prompt": "مرور درس‌های قبل: من یک میز در اتاق نشیمن دارم و آن بزرگ است.",
       "answers": [
         "I have a table in the living room, and it is big.",
         "I have a table in the living room, and it is big"
@@ -2888,7 +2888,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: اتاق نشیمن ما بزرگ است.",
+      "prompt": "به انگلیسی بنویس: اتاق نشیمن خانهٔ ما بزرگ است.",
       "answers": [
         "The living room of our house is big.",
         "The living room of our house is big"
