@@ -827,8 +827,8 @@ function playlist(levelId) {
   L.stages.forEach(s => s.lessons.forEach(ls => (ls.steps || []).forEach(st => {
     if (st.k === "dialogue") st.lines.forEach(x => items.push({ en: x.en, fa: x.fa, src: ls.titleFa, sp: x.sp }));
     else if (st.k === "phrases") st.items.forEach(x => items.push({ en: x.en, fa: x.fa, src: ls.titleFa }));
-    else if (st.k === "speak") items.push({ en: st.en, fa: "", src: ls.titleFa });
-    else if (st.k === "read") String(st.text).split(/(?<=[.!?])\s+/).forEach(x => { if (/[a-z]/i.test(x)) items.push({ en: x.trim(), fa: "", src: st.title }); });
+    else if (st.k === "speak") items.push({ en: st.en, fa: st.fa || "", src: ls.titleFa });
+    else if (st.k === "read") { const enS = String(st.text || "").split(/(?<=[.!?]["”]?)[\s]+/).map(x => x.trim()).filter(x => /[a-z]/i.test(x)); const faS = String(st.fa || "").split(/(?<=[.!?؟][»"”]?)[\s]+/).map(x => x.trim()).filter(Boolean); enS.forEach((x, idx) => items.push({ en: x, fa: faS[idx] || st.fa || "", src: st.title })); }
     else if (st.k === "teach" && st.items) st.items.forEach(x => { if (x.en && x.en.replace(/[^A-Za-z]/g, "").length > 1 && /[a-z]/i.test(x.en)) items.push({ en: x.en, fa: x.fa, src: ls.titleFa }); });
   })));
   K.VOCAB.filter(v => v.level === L.id).slice(0, 40).forEach(v => { if (v.examples && v.examples[0]) items.push({ en: v.examples[0].en, fa: v.examples[0].fa, src: "واژه: " + v.word }); });

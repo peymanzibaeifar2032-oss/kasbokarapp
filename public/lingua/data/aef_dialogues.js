@@ -1,6 +1,6 @@
-/* LINGUA AI — American English File Companion Conversations (100% Original, Copyright-Clean) */
+/* LINGUA AI — American English File Companion Conversations (v2.0.0 — 7 Books, 42 Original Copyright-Clean Dialogues) */
 window.LINGUA_AEF_DIALOGUES = {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "books": [
     {
       "id": "starter",
@@ -49,12 +49,21 @@ window.LINGUA_AEF_DIALOGUES = {
     },
     {
       "id": "level5",
-      "cefr": "C1–C2",
+      "cefr": "C1",
       "code": "Level 5",
-      "titleEn": "Level 5 · C1–C2",
-      "titleFa": "کتاب ۵ (سطح C1–C2)",
-      "descFa": "تسلط کامل پیشرفته: مناظرهٔ حرفه‌ای و نرم‌گویی، ارائهٔ متقاعدکننده و مذاکره، طنز و لحن ظریف، و روایتگری چندلایهٔ فرهنگی.",
-      "descEn": "Advanced mastery: nuanced debate and hedging, persuasive pitching and negotiation, subtle irony and pragmatic tone, and layered cultural storytelling."
+      "titleEn": "Level 5 · C1",
+      "titleFa": "کتاب ۵ (سطح C1)",
+      "descFa": "تسلط پیشرفتهٔ C1: مناظرهٔ حرفه‌ای و نرم‌گویی، مذاکرهٔ مدیریتی، طنز ظریف و روایتگری میان‌فرهنگی با مکالمه‌های عمیق ۲۰ نوبتی.",
+      "descEn": "Advanced C1 fluency: nuanced debate and hedging, executive pitching, dry irony, and cross-cultural storytelling in 20-turn dialogues."
+    },
+    {
+      "id": "level6",
+      "cefr": "C2",
+      "code": "Level 6",
+      "titleEn": "Level 6 · C2",
+      "titleFa": "کتاب ۶ (سطح C2)",
+      "descFa": "اوج تسلط C2: دیپلماسی و نقد ادبی/هنری، استدلال فلسفی و حقوقی، ظرافت‌های بلاغی، و مکالمه‌های ۲۰ نوبتی در سطح بومیِ حرفه‌ای.",
+      "descEn": "Mastery C2 proficiency: diplomatic conflict resolution, artistic & literary critique, legal/ethical nuance, and native-level 20-turn discourse."
     }
   ],
   "dialogues": [
@@ -158,6 +167,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "How many nights is Sara staying at the hotel?",
           "qFa": "سارا چند شب در هتل می‌ماند؟",
           "options": [
@@ -171,6 +181,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Sara said: 'I have a reservation for two nights.'"
         },
         {
+          "skill": "comprehension",
           "qEn": "Where is the elevator located?",
           "qFa": "آسانسور کجا قرار دارد؟",
           "options": [
@@ -184,6 +195,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "The clerk said it is right over there, next to the coffee bar."
         },
         {
+          "skill": "comprehension",
           "qEn": "Which phrase do you say when giving someone an item?",
           "qFa": "وقتی چیزی را به دست کسی می‌دهید کدام عبارت را می‌گویید؟",
           "options": [
@@ -195,6 +207,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "عبارت «Here is your ...» هنگام تحویل دادن وسیله استفاده می‌شود.",
           "explainEn": "'Here is your...' is used when handing an item to someone."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What can we infer about Sara's familiarity with Texas?",
+          "qFa": "دربارهٔ آشنایی سارا با تگزاس چه چیزی می‌توان استنباط کرد؟",
+          "options": [
+            "She lived there for years",
+            "She is visiting for the first time",
+            "She owns a hotel downtown",
+            "She works near the coffee bar completely"
+          ],
+          "answer": 1,
+          "explainFa": "سارا گفت اولین بار است به تگزاس می‌آید، پس برایش تجربهٔ تازه‌ای است.",
+          "explainEn": "Sara says it is her first time in Texas, so the place is new to her."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How would you describe the desk clerk's tone?",
+          "qFa": "لحن مسئول پذیرش در این مکالمه چطور است؟",
+          "options": [
+            "Impatient and hurried",
+            "Warm and welcoming",
+            "Strict and suspicious",
+            "Confused and nervous"
+          ],
+          "answer": 1,
+          "explainFa": "استفاده از عباراتی مثل Welcome، Of course و Wonderful لحن گرم و خوش‌آمدگویانه دارد.",
+          "explainEn": "Phrases like 'Welcome', 'Of course', and 'Wonderful!' show a warm, welcoming tone."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Which room number is assigned to Sara?",
+          "qFa": "شمارهٔ اتاق سارا چند است؟",
+          "options": [
+            "Room 204",
+            "Room 304",
+            "Room 314",
+            "Room 403"
+          ],
+          "answer": 1,
+          "explainFa": "مسئول پذیرش گفت: You are in room 304.",
+          "explainEn": "The clerk assigned Sara to room 304."
         }
       ]
     },
@@ -298,6 +352,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "How does Amir want his latte?",
           "qFa": "امیر لاته‌اش را چطور می‌خواهد؟",
           "options": [
@@ -311,6 +366,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Amir ordered a medium hot latte."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'to go' mean in a café?",
           "qFa": "عبارت «to go» در کافه به چه معناست؟",
           "options": [
@@ -324,6 +380,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "In American English, 'to go' means takeaway."
         },
         {
+          "skill": "comprehension",
           "qEn": "What is the total price of Amir's order?",
           "qFa": "مبلغ کل سفارش امیر چقدر شد؟",
           "options": [
@@ -335,6 +392,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 2,
           "explainFa": "باریستا گفت: That is seven dollars and fifty cents.",
           "explainEn": "The barista said seven dollars and fifty cents."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why does Amir likely choose 'to go'?",
+          "qFa": "چرا احتمالاً امیر گزینهٔ بیرون‌بر (to go) را انتخاب می‌کند؟",
+          "options": [
+            "The café has no chairs completely",
+            "He is heading to work soon",
+            "He dislikes hot drinks",
+            "He forgot his wallet"
+          ],
+          "answer": 1,
+          "explainFa": "چون قبل از کار به کافه آمده، می‌خواهد سفارش را همراه خودش ببرد.",
+          "explainEn": "He stopped by before work, so he is taking his coffee with him."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What is the tone of the conversation between Amir and the barista?",
+          "qFa": "لحن گفت‌وگوی امیر و باریستا چگونه است؟",
+          "options": [
+            "Friendly and polite",
+            "Formal and distant in every case",
+            "Tense and annoyed",
+            "Loud and chaotic"
+          ],
+          "answer": 0,
+          "explainFa": "هر دو از عبارات دوستانه و مؤدبانه مثل Hi there، please و That sounds great استفاده می‌کنند.",
+          "explainEn": "Both use friendly, polite everyday café expressions."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What pastry does Amir order with his latte?",
+          "qFa": "امیر کنار لاته‌اش چه شیرینی‌ای سفارش می‌دهد؟",
+          "options": [
+            "A plain bagel",
+            "A blueberry muffin",
+            "A lemon cookie",
+            "A cheese croissant"
+          ],
+          "answer": 1,
+          "explainFa": "امیر یک مافین بلوبری (blueberry muffin) سفارش داد.",
+          "explainEn": "He ordered one blueberry muffin."
         }
       ]
     },
@@ -433,6 +532,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "What time is it when Nadia asks?",
           "qFa": "وقتی نادیا می‌پرسد ساعت چند است؟",
           "options": [
@@ -446,6 +546,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "'A quarter to nine' is 8:45."
         },
         {
+          "skill": "comprehension",
           "qEn": "How long is the lunch break?",
           "qFa": "زمان استراحت ناهار چقدر است؟",
           "options": [
@@ -459,6 +560,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "From 12:30 to 1:15 is 45 minutes."
         },
         {
+          "skill": "comprehension",
           "qEn": "Which days does Leo have class?",
           "qFa": "لئو چه روزهایی کلاس دارد؟",
           "options": [
@@ -470,6 +572,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 2,
           "explainFa": "لئو گفت فقط دوشنبه، چهارشنبه و جمعه کلاس دارد.",
           "explainEn": "Leo said Monday, Wednesday, and Friday."
+        },
+        {
+          "skill": "inference",
+          "qEn": "How many days per week does Leo NOT have this class?",
+          "qFa": "لئو چند روز در هفته این کلاس را ندارد؟",
+          "options": [
+            "Two days each week",
+            "Three days each week",
+            "Four days each week",
+            "Five days each week"
+          ],
+          "answer": 2,
+          "explainFa": "هفته ۷ روز است و او فقط ۳ روز (دوشنبه، چهارشنبه، جمعه) کلاس دارد، پس ۴ روز ندارد.",
+          "explainEn": "He has class 3 days a week, so he does not have it on 4 days."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Nadia feel when Leo says it is a quarter to nine?",
+          "qFa": "نادیا وقتی می‌شنود یک ربع به نه است چه حسی دارد؟",
+          "options": [
+            "Relieved to be early",
+            "Angry about waiting",
+            "Bored with the schedule",
+            "Worried about lunch"
+          ],
+          "answer": 0,
+          "explainFa": "عبارت «Oh good!» نشان می‌دهد از اینکه زود رسیده‌اند خیالش راحت شده است.",
+          "explainEn": "Her reaction 'Oh good!' shows relief that they are early."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What time does the class begin?",
+          "qFa": "کلاس دقیقاً چه ساعتی شروع می‌شود؟",
+          "options": [
+            "At eight thirty",
+            "At eight forty-five right away",
+            "At nine o'clock sharp",
+            "At nine fifteen"
+          ],
+          "answer": 2,
+          "explainFa": "لئو گفت کلاس رأس ساعت نه (nine o'clock sharp) شروع می‌شود.",
+          "explainEn": "It starts at nine o'clock sharp."
         }
       ]
     },
@@ -573,6 +717,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "How much does the blue T-shirt cost?",
           "qFa": "قیمت تی‌شرت آبی چقدر است؟",
           "options": [
@@ -586,6 +731,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "The clerk said twenty-four dollars."
         },
         {
+          "skill": "comprehension",
           "qEn": "How is Taraneh going to pay?",
           "qFa": "ترانه چطور پرداخت می‌کند؟",
           "options": [
@@ -599,6 +745,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Taraneh said: 'Credit card, please.'"
         },
         {
+          "skill": "comprehension",
           "qEn": "Why does Taraneh ask for a gift receipt?",
           "qFa": "چرا ترانه رسید هدیه می‌خواهد؟",
           "options": [
@@ -610,6 +757,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "رسید هدیه قیمت را نشان نمی‌دهد و برای هدیه دادن مناسب است.",
           "explainEn": "A gift receipt hides the price while allowing exchanges."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What can we infer about Taraneh's brother from her purchase?",
+          "qFa": "از خرید ترانه دربارهٔ برادرش چه چیزی می‌توان استنباط کرد؟",
+          "options": [
+            "He wears a size large",
+            "He prefers paper cash",
+            "He dislikes blue clothes",
+            "He works at the shop"
+          ],
+          "answer": 0,
+          "explainFa": "ترانه مخصوصاً دنبال سایز لارج بود، پس برادرش سایز لارج می‌پوشد.",
+          "explainEn": "She specifically asked for a large, implying that is his size."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does the sales clerk behave throughout the interaction?",
+          "qFa": "رفتار و لحن فروشنده در طول مکالمه چطور است؟",
+          "options": [
+            "Helpful and attentive",
+            "Pushy and aggressive in every case",
+            "Silent and reluctant",
+            "Sarcastic and cold"
+          ],
+          "answer": 0,
+          "explainFa": "فروشنده با روی خوش سایز را چک می‌کند و رسید هدیه را بدون دردسر می‌دهد.",
+          "explainEn": "The clerk willingly checks sizes and provides a gift receipt."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What exact shade of blue is the large T-shirt?",
+          "qFa": "تی‌شرت سایز لارج دقیقاً چه طیف آبی‌ای دارد؟",
+          "options": [
+            "Sky blue",
+            "Navy blue",
+            "Light aqua",
+            "Pale slate"
+          ],
+          "answer": 1,
+          "explainFa": "فروشنده گفت یک سایز لارج به رنگ سرمه‌ای (navy blue) دارند.",
+          "explainEn": "The clerk brought a large in navy blue."
         }
       ]
     },
@@ -713,6 +902,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "How far is Central Station on foot?",
           "qFa": "ایستگاه سنترال پیاده چقدر راه است؟",
           "options": [
@@ -726,6 +916,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "The walker said it is about five minutes away."
         },
         {
+          "skill": "comprehension",
           "qEn": "Where should Peyman turn left?",
           "qFa": "پیمان کجا باید به چپ بپیچد؟",
           "options": [
@@ -739,6 +930,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "The walker said: 'Turn left at the bank.'"
         },
         {
+          "skill": "comprehension",
           "qEn": "What is across from the subway station?",
           "qFa": "روبه‌روی ایستگاه مترو چیست؟",
           "options": [
@@ -750,6 +942,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 2,
           "explainFa": "ایستگاه روبه‌روی کتاب‌فروشی (across from the bookstore) است.",
           "explainEn": "It is across from the bookstore."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why does Peyman repeat 'Okay, straight for two blocks'?",
+          "qFa": "چرا پیمان جملهٔ «باشه، دو چهارراه مستقیم» را تکرار می‌کند؟",
+          "options": [
+            "To confirm he understood",
+            "To correct the local walker",
+            "To ask for a taxi ride",
+            "To find a quiet bookstore"
+          ],
+          "answer": 0,
+          "explainFa": "تکرار کردن مرحلهٔ اول آدرس نشان می‌دهد می‌خواهد مطمئن شود درست متوجه شده است.",
+          "explainEn": "Repeating the first step confirms he understood before hearing the next step."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What is the tone of both speakers in this street exchange?",
+          "qFa": "لحن هر دو نفر در این گفت‌وگوی خیابانی چطور است؟",
+          "options": [
+            "Courteous and clear",
+            "Rushed and irritable",
+            "Confused and hesitant",
+            "Joking and teasing"
+          ],
+          "answer": 0,
+          "explainFa": "شروع با Excuse me، راهنمایی شفاف و پایان با Have a great day کاملاً محترمانه و روشن است.",
+          "explainEn": "Both speakers are polite, clear, and appreciative."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What visual clue helps Peyman spot Central Station?",
+          "qFa": "کدام نشانهٔ ظاهری به پیمان کمک می‌کند ایستگاه را ببیند؟",
+          "options": [
+            "A tall red clock",
+            "A big green sign",
+            "A white stone arch",
+            "A yellow taxi lane"
+          ],
+          "answer": 1,
+          "explainFa": "عابر گفت بعد از پیچیدن به چپ یک تابلوی سبز بزرگ (a big green sign) می‌بیند.",
+          "explainEn": "The walker mentions a big green sign."
         }
       ]
     },
@@ -853,6 +1087,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "What time is Dorsa's confirmed appointment?",
           "qFa": "نوبت نهایی درسا چه ساعتی ثبت شد؟",
           "options": [
@@ -866,6 +1101,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Her appointment is confirmed for Saturday at 10:30."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'Does that work?' mean here?",
           "qFa": "جملهٔ «Does that work?» اینجا چه معنی می‌دهد؟",
           "options": [
@@ -879,6 +1115,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "When scheduling, it means 'Is that time convenient for you?'"
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'We have an opening' refer to?",
           "qFa": "عبارت «We have an opening» به چه چیزی اشاره دارد؟",
           "options": [
@@ -890,6 +1127,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "opening یعنی نوبت یا زمان خالی در تقویم.",
           "explainEn": "An opening means an available appointment slot."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why didn't Dorsa get a 10:00 appointment?",
+          "qFa": "چرا نوبت درسا ساعت ۱۰ دقیق ثبت نشد؟",
+          "options": [
+            "The salon opens at noon",
+            "Ten o'clock was likely booked",
+            "Dorsa preferred afternoon",
+            "The stylist was on vacation completely"
+          ],
+          "answer": 1,
+          "explainFa": "چون پذیرش گفت ساعت ۱۰:۳۰ وقت خالی داریم، استنباط می‌شود ساعت ۱۰ پر بوده است.",
+          "explainEn": "Offering 10:30 implies the 10:00 slot was already taken."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does the salon receptionist sound on the phone?",
+          "qFa": "لحن پذیرش سالن پشت تلفن چگونه است؟",
+          "options": [
+            "Organized and friendly",
+            "Tired and distracted",
+            "Cold and overly strict",
+            "Uncertain about times"
+          ],
+          "answer": 0,
+          "explainFa": "پاسخ سریع، پیشنهاد وقت جایگزین و جمع‌بندی با All set نشانگر لحن منظم و دوستانه است.",
+          "explainEn": "Offering an alternative smoothly and closing with 'All set' is organized and friendly."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What is the name of the salon Dorsa calls?",
+          "qFa": "نام سالن آرایشگاهی که درسا به آن زنگ می‌زند چیست؟",
+          "options": [
+            "Studio Five Hair",
+            "Studio Nine Hair Salon",
+            "Main Street Cuts",
+            "Pine Avenue Salon in every case"
+          ],
+          "answer": 1,
+          "explainFa": "پذیرش در جملهٔ اول گفت: Hello, Studio Nine Hair Salon.",
+          "explainEn": "The receptionist answered as Studio Nine Hair Salon."
         }
       ]
     },
@@ -993,6 +1272,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "Why didn't the Wi-Fi password work?",
           "qFa": "چرا رمز وای‌فای کار نمی‌کرد؟",
           "options": [
@@ -1006,6 +1286,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "The front desk updated the network that morning."
         },
         {
+          "skill": "comprehension",
           "qEn": "Where is breakfast served in the hotel?",
           "qFa": "صبحانه در کدام بخش هتل سرو می‌شود؟",
           "options": [
@@ -1019,6 +1300,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Breakfast is served on the second floor."
         },
         {
+          "skill": "comprehension",
           "qEn": "How does Farhad introduce his complaint politely?",
           "qFa": "فرهاد چطور مؤدبانه مشکلش را مطرح می‌کند؟",
           "options": [
@@ -1030,6 +1312,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "شروع با تعریف کوتاه و سپس «there is a small problem» بسیار مؤدبانه است.",
           "explainEn": "Saying 'there is a small problem' keeps the tone polite."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What can we infer about the hotel's Wi-Fi cards?",
+          "qFa": "دربارهٔ کارت‌های رمز وای‌فای هتل چه استنباطی می‌شود کرد؟",
+          "options": [
+            "They had the old password",
+            "They cost extra money",
+            "They only work in lobbies",
+            "They expire every night"
+          ],
+          "answer": 0,
+          "explainFa": "چون صبح شبکه به‌روزرسانی شده بود، روی کارت اتاق هنوز رمز قدیمی چاپ شده بود.",
+          "explainEn": "Because the network was updated that morning, the printed card still had the old code."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Farhad keep his complaint from sounding rude?",
+          "qFa": "فرهاد چطور باعث می‌شود گلایه‌اش بی‌ادبانه به نظر نرسد؟",
+          "options": [
+            "By praising the room first",
+            "By demanding a new room",
+            "By speaking very quietly right away",
+            "By skipping breakfast"
+          ],
+          "answer": 0,
+          "explainFa": "او اول از خوب بودن اتاق تعریف کرد و بعد خیلی نرم گفت یک مشکل کوچک هست.",
+          "explainEn": "He starts with a compliment ('The room is very nice') before mentioning the issue."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Until what time is breakfast served?",
+          "qFa": "صبحانه تا چه ساعتی سرو می‌شود؟",
+          "options": [
+            "Until nine o'clock",
+            "Until nine thirty",
+            "Until ten o'clock",
+            "Until eleven o'clock"
+          ],
+          "answer": 2,
+          "explainFa": "پذیرش گفت صبحانه از هفت تا ده (from seven to ten) سرو می‌شود.",
+          "explainEn": "Breakfast is served from seven to ten."
         }
       ]
     },
@@ -1128,6 +1452,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "Why was Chris five minutes late?",
           "qFa": "چرا کریس پنج دقیقه دیر رسید؟",
           "options": [
@@ -1141,6 +1466,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Chris explained that traffic was heavy."
         },
         {
+          "skill": "comprehension",
           "qEn": "Why does Mina say no to a croissant?",
           "qFa": "چرا مینا کروسان نمی‌خواهد؟",
           "options": [
@@ -1154,6 +1480,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Mina already had breakfast at home."
         },
         {
+          "skill": "comprehension",
           "qEn": "Which phrase is a friendly reply to 'Sorry I am late'?",
           "qFa": "کدام عبارت پاسخ دوستانه به «ببخشید دیر کردم» است؟",
           "options": [
@@ -1165,6 +1492,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 0,
           "explainFa": "«No worries at all!» یعنی اصلاً مشکلی نیست.",
           "explainEn": "'No worries at all!' is a friendly reply to an apology."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What can we infer about Mina's feelings toward her job right now?",
+          "qFa": "دربارهٔ حس مینا نسبت به کارش در حال حاضر چه می‌توان استنباط کرد؟",
+          "options": [
+            "She wants to quit soon",
+            "She likes it despite being busy",
+            "She has very little to do",
+            "She dislikes her coworkers completely"
+          ],
+          "answer": 1,
+          "explainFa": "او گفت سرش شلوغ است ولی از پروژهٔ جدید واقعاً لذت می‌برد.",
+          "explainEn": "She says she is pretty busy but really enjoys the new project."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Mina react to Chris arriving five minutes late?",
+          "qFa": "واکنش و لحن مینا به پنج دقیقه تأخیر کریس چگونه است؟",
+          "options": [
+            "Easygoing and forgiving",
+            "Mildly annoyed inside",
+            "Formal and businesslike",
+            "Sarcastic about traffic"
+          ],
+          "answer": 0,
+          "explainFa": "با گفتن No worries at all! و اینکه خودش هم تازه رسیده، کاملاً آسوده‌خاطر و بخشنده برخورد می‌کند.",
+          "explainEn": "Saying 'No worries at all!' and noting she just arrived is easygoing and forgiving."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What drink does Mina choose?",
+          "qFa": "مینا چه نوشیدنی‌ای انتخاب می‌کند؟",
+          "options": [
+            "An iced mocha",
+            "A cappuccino",
+            "A green tea",
+            "An espresso"
+          ],
+          "answer": 1,
+          "explainFa": "مینا یک کاپوچینو (a cappuccino) سفارش داد.",
+          "explainEn": "Mina asked for a cappuccino."
         }
       ]
     },
@@ -1268,6 +1637,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "Why didn't Ramin buy the medium jacket?",
           "qFa": "چرا رامین کت سایز مدیوم را نخرید؟",
           "options": [
@@ -1281,6 +1651,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "He said the medium felt a little tight in the shoulders."
         },
         {
+          "skill": "comprehension",
           "qEn": "What discount is on all jackets this weekend?",
           "qFa": "این آخر هفته روی همهٔ کت‌ها چقدر تخفیف است؟",
           "options": [
@@ -1294,6 +1665,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "All jackets are twenty percent off this weekend."
         },
         {
+          "skill": "comprehension",
           "qEn": "Where are the fitting rooms located?",
           "qFa": "اتاق‌های پرو در کجای فروشگاه هستند؟",
           "options": [
@@ -1305,6 +1677,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "اتاق‌های پرو انتهای فروشگاه سمت چپ بودند.",
           "explainEn": "They are at the back of the store, on the left."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why did Ramin likely decide quickly after hearing about the sale?",
+          "qFa": "چرا رامین پس از شنیدن خبر تخفیف سریع تصمیم به خرید گرفت؟",
+          "options": [
+            "Both fit and price felt right",
+            "The store was closing soon completely",
+            "It was the last denim item",
+            "His friend recommended it"
+          ],
+          "answer": 0,
+          "explainFa": "هم سایز لارج کاملاً اندازه‌اش بود و هم ۲۰٪ تخفیف داشت.",
+          "explainEn": "The large fit much better and the 20% discount made it an easy decision."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What is the store assistant's attitude toward Ramin taking his time?",
+          "qFa": "برخورد فروشنده دربارهٔ وقت گذاشتن رامین برای پرو چطور است؟",
+          "options": [
+            "Relaxed and supportive",
+            "Eager to rush him out",
+            "Indifferent to his fit",
+            "Strict about store rules"
+          ],
+          "answer": 0,
+          "explainFa": "گفت «Take your time» و سریع سایز لارج آورد، که کاملاً آرام و همراه است.",
+          "explainEn": "Saying 'Take your time' and grabbing a large right away is supportive and relaxed."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What kind of jacket is Ramin trying on?",
+          "qFa": "رامین چه نوع کتی را پرو می‌کند؟",
+          "options": [
+            "A leather jacket",
+            "A denim jacket",
+            "A wool blazer",
+            "A rain parka"
+          ],
+          "answer": 1,
+          "explainFa": "او گفت: Can I try this denim jacket on?",
+          "explainEn": "He is trying on a denim jacket."
         }
       ]
     },
@@ -1408,6 +1822,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "Where should Niloofar cross the street?",
           "qFa": "نیلوفر کجا باید از خیابان رد شود؟",
           "options": [
@@ -1421,6 +1836,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "She should cross at the traffic light."
         },
         {
+          "skill": "comprehension",
           "qEn": "How can Niloofar recognize the gallery?",
           "qFa": "نیلوفر از کجا می‌تواند گالری را بشناسد؟",
           "options": [
@@ -1434,6 +1850,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It has huge glass windows and a red banner outside."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'Walk past the library' mean?",
           "qFa": "عبارت «Walk past the library» چه معنی می‌دهد؟",
           "options": [
@@ -1445,6 +1862,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "walk past یعنی از کنار آن عبور کن و ادامه بده.",
           "explainEn": "'Walk past' means keep walking beyond that building."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why did the café worker say Niloofar is 'actually very close'?",
+          "qFa": "چرا کارمند کافه گفت نیلوفر در واقع خیلی نزدیک است؟",
+          "options": [
+            "She only needs one short turn",
+            "The gallery is inside the café",
+            "A bus stops at the corner",
+            "The map on her phone was old"
+          ],
+          "answer": 0,
+          "explainFa": "فقط کافی است از کنار کتابخانه رد شود، از چراغ راهنما عبور کند و به راست بپیچد.",
+          "explainEn": "It is just past the library and right at the traffic light."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Niloofar sound at the end of the conversation?",
+          "qFa": "لحن نیلوفر در پایان مکالمه چگونه است؟",
+          "options": [
+            "Genuinely grateful",
+            "Still quite confused",
+            "Slightly embarrassed",
+            "Impatient to leave"
+          ],
+          "answer": 0,
+          "explainFa": "جملهٔ «Thank you so much. You saved me a lot of time!» صمیمانه قدردان است.",
+          "explainEn": "Saying 'You saved me a lot of time!' expresses genuine gratitude."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Which street is the Modern Art Gallery located on?",
+          "qFa": "گالری هنر مدرن در کدام خیابان قرار دارد؟",
+          "options": [
+            "Pine Street",
+            "Oak Avenue",
+            "Lake Boulevard",
+            "Maple Road"
+          ],
+          "answer": 1,
+          "explainFa": "گالری در خیابان اوک (Oak Avenue) است.",
+          "explainEn": "It is located on Oak Avenue."
         }
       ]
     },
@@ -1548,6 +2007,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "What does Parisa order as a starter?",
           "qFa": "پریسا به‌عنوان پیش‌غذا چه چیزی سفارش می‌دهد؟",
           "options": [
@@ -1561,6 +2021,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Parisa ordered the tomato soup to start."
         },
         {
+          "skill": "comprehension",
           "qEn": "What is the opposite of 'still water'?",
           "qFa": "مقابل «still water» (آب بدون گاز) چیست؟",
           "options": [
@@ -1574,6 +2035,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Sparkling water is carbonated, while still water is flat."
         },
         {
+          "skill": "comprehension",
           "qEn": "What ingredient does Parisa ask to avoid?",
           "qFa": "پریسا می‌خواهد کدام ماده در غذا نباشد؟",
           "options": [
@@ -1585,6 +2047,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 2,
           "explainFa": "پریسا گفت: just no peanuts if possible.",
           "explainEn": "She requested no peanuts if possible."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What can we infer about how many people are at Parisa's table?",
+          "qFa": "از مکالمه می‌توان استنباط کرد چند نفر سر میز پریسا هستند؟",
+          "options": [
+            "One person alone",
+            "Two people together",
+            "Four family members",
+            "A large work group"
+          ],
+          "answer": 1,
+          "explainFa": "او گفت «for both of us» یعنی دو نفر سر میز هستند.",
+          "explainEn": "Saying 'for both of us' confirms there are two people at the table."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How would you characterize the server's style?",
+          "qFa": "سبک و لحن گارسون را چطور توصیف می‌کنید؟",
+          "options": [
+            "Attentive and proactive",
+            "Casual and forgetful in every case",
+            "Formal and stiff",
+            "Hurried and curt"
+          ],
+          "answer": 0,
+          "explainFa": "گارسون خودش دربارهٔ حساسیت غذایی می‌پرسد و با انرژی پاسخ می‌دهد، که بسیار دقیق و حرفه‌ای است.",
+          "explainEn": "Proactively checking for food allergies and replying warmly shows attentiveness."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What main dish does Parisa order?",
+          "qFa": "پریسا چه غذای اصلی‌ای سفارش می‌دهد؟",
+          "options": [
+            "Grilled chicken",
+            "Grilled salmon",
+            "Creamy pasta",
+            "Baked eggplant"
+          ],
+          "answer": 1,
+          "explainFa": "او سالمون کبابی با سبزیجات تنوری سفارش داد.",
+          "explainEn": "She ordered grilled salmon with roasted vegetables."
         }
       ]
     },
@@ -1683,6 +2187,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "When is Sina flying to Seattle?",
           "qFa": "سینا چه زمانی به سیاتل پرواز می‌کند؟",
           "options": [
@@ -1696,6 +2201,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Sina is flying out on Thursday morning."
         },
         {
+          "skill": "comprehension",
           "qEn": "Where is Sina going to stay?",
           "qFa": "سینا کجا قرار است اقامت کند؟",
           "options": [
@@ -1709,6 +2215,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "He booked a small guesthouse near the waterfront."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does Hannah advise Sina to pack?",
           "qFa": "هانا به سینا توصیه می‌کند چه چیزی بردارد؟",
           "options": [
@@ -1720,6 +2227,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "هانا گفت یک بارانی سبک (a light rain jacket) بردارد چون هوای سیاتل زود عوض می‌شود.",
           "explainEn": "Hannah advised packing a light rain jacket."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What can we infer about Hannah's knowledge of Seattle?",
+          "qFa": "دربارهٔ شناخت هانا از سیاتل چه استنباطی می‌شود کرد؟",
+          "options": [
+            "She knows its rainy weather",
+            "She dislikes ferry rides",
+            "She owns a guesthouse there",
+            "She has never heard of it"
+          ],
+          "answer": 0,
+          "explainFa": "هانا هشدار داد هوای سیاتل سریع عوض می‌شود و بارانی بردارد، پس آب‌وهوایش را می‌شناسد.",
+          "explainEn": "Her tip about fast-changing rain shows she knows Seattle's weather."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Hannah react to Sina's travel plans?",
+          "qFa": "لحن و واکنش هانا به برنامهٔ سفر سینا چطور است؟",
+          "options": [
+            "Enthusiastic and helpful",
+            "Envious and quiet",
+            "Skeptical about flying in every case",
+            "Bored by travel talk"
+          ],
+          "answer": 0,
+          "explainFa": "او هم ابراز هیجان کرد (That is so exciting) و هم نکتهٔ کاربردی سفر داد.",
+          "explainEn": "She expresses excitement and shares a thoughtful packing tip."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What two activities does Sina mention doing in Seattle?",
+          "qFa": "سینا از چه دو فعالیتی در سیاتل نام می‌برد؟",
+          "options": [
+            "Hiking and skiing",
+            "Public market and ferry ride",
+            "Art museum and concert in every case",
+            "Kayaking and cycling"
+          ],
+          "answer": 1,
+          "explainFa": "بازدید از بازار محلی و سوار شدن به کشتی (public market and ferry ride).",
+          "explainEn": "Visiting the public market and taking a ferry ride."
         }
       ]
     },
@@ -1823,6 +2372,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "What is wrong with the air conditioning in room 408?",
           "qFa": "مشکل کولر اتاق ۴۰۸ چیست؟",
           "options": [
@@ -1836,10 +2386,11 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It is making a loud rattling noise and won't cool down."
         },
         {
+          "skill": "comprehension",
           "qEn": "What backup option does Maya offer?",
           "qFa": "مایا چه گزینهٔ جایگزینی پیشنهاد می‌دهد؟",
           "options": [
-            "A free dinner voucher tonight",
+            "A free dinner voucher tonight completely",
             "A quiet room on the same floor",
             "A large discount at checkout",
             "A quiet portable desk fan"
@@ -1849,6 +2400,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "She offered a quiet corner room on the same floor."
         },
         {
+          "skill": "comprehension",
           "qEn": "What else does Kaveh ask housekeeping to bring?",
           "qFa": "کاوه از خانه‌داری چه چیز دیگری می‌خواهد؟",
           "options": [
@@ -1860,6 +2412,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "کاوه دو حولهٔ حمام اضافه (two extra bath towels) خواست.",
           "explainEn": "He asked for two extra bath towels."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why does Kaveh ask about switching rooms as a backup?",
+          "qFa": "چرا کاوه دربارهٔ عوض کردن اتاق به‌عنوان گزینهٔ جایگزین می‌پرسد؟",
+          "options": [
+            "He wants a bigger balcony",
+            "He needs sleep if repairs take long",
+            "He dislikes the fourth floor completely",
+            "He is checking out early"
+          ],
+          "answer": 1,
+          "explainFa": "کولر هم سر و صدا دارد هم خنک نمی‌کند، پس اگر تعمیرش طول بکشد اتاق دیگری می‌خواهد.",
+          "explainEn": "If maintenance can't fix the noisy, warm AC quickly, he wants a comfortable room."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Kaveh handle making multiple requests to reception?",
+          "qFa": "لحن کاوه هنگام مطرح کردن چند درخواست با پذیرش چطور است؟",
+          "options": [
+            "Polite and appreciative",
+            "Demanding and frustrated",
+            "Cold and sarcastic",
+            "Hesitant and unclear"
+          ],
+          "answer": 0,
+          "explainFa": "او با Sorry to trouble you، Thank you و That is a relief کاملاً محترمانه و قدردان صحبت می‌کند.",
+          "explainEn": "He apologizes for troubling her and expresses genuine appreciation."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "How soon does Maya say someone will arrive at room 408?",
+          "qFa": "مایا می‌گوید چه مدت بعد کسی پشت درِ اتاق ۴۰۸ خواهد بود؟",
+          "options": [
+            "In five minutes",
+            "In ten minutes",
+            "In twenty minutes",
+            "In half an hour"
+          ],
+          "answer": 1,
+          "explainFa": "مایا گفت ده دقیقهٔ دیگر (in ten minutes).",
+          "explainEn": "Someone will be at his door in ten minutes."
         }
       ]
     },
@@ -1963,6 +2557,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "What side dish did Shirin actually order?",
           "qFa": "شیرین واقعاً چه دورچینی سفارش داده بود؟",
           "options": [
@@ -1976,6 +2571,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "She ordered grilled chicken with rice."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'lukewarm' describe in this dialogue?",
           "qFa": "کلمهٔ «lukewarm» در این مکالمه چه چیزی را توصیف می‌کند؟",
           "options": [
@@ -1989,6 +2585,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It describes food that is only slightly warm instead of hot."
         },
         {
+          "skill": "comprehension",
           "qEn": "How does the waiter compensate them for the mistake?",
           "qFa": "گارسون چطور اشتباه را جبران می‌کند؟",
           "options": [
@@ -2000,6 +2597,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "گارسون پیش‌غذاها را از صورت‌حساب حذف کرد.",
           "explainEn": "He takes the appetizers off their bill."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why did the waiter offer to remove the appetizers from the bill?",
+          "qFa": "چرا گارسون پیشنهاد داد پیش‌غذاها را از صورت‌حساب کم کند؟",
+          "options": [
+            "They never ate the starters completely",
+            "To apologize for two service slips",
+            "The kitchen ran out of rice",
+            "It was a holiday promotion"
+          ],
+          "answer": 1,
+          "explainFa": "دو اشتباه پشت هم رخ داده بود (دورچین اشتباه و پاستای ولرم)، پس خواست جبران کند.",
+          "explainEn": "Both the side dish and pasta temperature went wrong, so he wanted to make up for it."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Shirin keep the atmosphere pleasant while complaining?",
+          "qFa": "شیرین چطور در حین گلایه، فضای گفت‌وگو را محترمانه نگه می‌دارد؟",
+          "options": [
+            "By using softeners and patience",
+            "By whispering to her friend right away",
+            "By offering a bigger tip",
+            "By asking for the manager"
+          ],
+          "answer": 0,
+          "explainFa": "عباراتی مثل I hate to complain و There is no rush لحن را بسیار نرم و صبورانه می‌کند.",
+          "explainEn": "Phrases like 'I hate to complain' and 'There is no rush' keep the tone gracious."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What did Shirin receive by mistake instead of rice?",
+          "qFa": "به جای برنج، چه چیزی به اشتباه برای شیرین آورده شده بود؟",
+          "options": [
+            "Garlic bread",
+            "French fries",
+            "Steamed broccoli",
+            "Baked beans"
+          ],
+          "answer": 1,
+          "explainFa": "به‌جای برنج سیب‌زمینی سرخ‌کرده (French fries) آورده بودند.",
+          "explainEn": "She received French fries instead of rice."
         }
       ]
     },
@@ -2098,6 +2737,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "Why is Babak exchanging the sneakers?",
           "qFa": "چرا بابک کتانی‌ها را عوض می‌کند؟",
           "options": [
@@ -2111,6 +2751,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Size ten was a bit too narrow for his feet."
         },
         {
+          "skill": "comprehension",
           "qEn": "Which color is available in size 10.5?",
           "qFa": "در سایز ۱۰.۵ کدام رنگ موجود است؟",
           "options": [
@@ -2124,6 +2765,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Only black is left in size 10.5."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'out of stock' mean?",
           "qFa": "عبارت «out of stock» یعنی چه؟",
           "options": [
@@ -2135,6 +2777,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "out of stock یعنی فعلاً در انبار موجود نیست / تمام شده.",
           "explainEn": "It means the store has none left to sell right now."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why did Babak mention he only tried the sneakers indoors?",
+          "qFa": "چرا بابک اشاره کرد که کتانی‌ها را فقط داخل خانه امتحان کرده است؟",
+          "options": [
+            "To prove they are unworn outside",
+            "To say it was raining outside right away",
+            "To ask for indoor slippers",
+            "To complain about the laces"
+          ],
+          "answer": 0,
+          "explainFa": "فروشگاه‌ها معمولاً کالایی را عوض می‌کنند که بیرون پوشیده نشده و کاملاً تمیز مانده باشد.",
+          "explainEn": "Stores require returned shoes to be clean and unworn outdoors."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Babak react when gray is out of stock?",
+          "qFa": "واکنش و لحن بابک وقتی می‌فهمد رنگ طوسی تمام شده چطور است؟",
+          "options": [
+            "Flexible and upbeat",
+            "Disappointed and sharp",
+            "Suspicious of the cashier",
+            "Insistent on a discount"
+          ],
+          "answer": 0,
+          "explainFa": "با روی باز گفت مشکی حتی بهتر هم هست (Black actually works even better!).",
+          "explainEn": "He stays flexible and upbeat, saying black actually works even better."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Where did Babak keep the store receipt?",
+          "qFa": "بابک رسید خرید را کجا نگه داشته بود؟",
+          "options": [
+            "In his coat pocket right away",
+            "Inside the shoe box",
+            "In an email photo",
+            "Inside his wallet"
+          ],
+          "answer": 1,
+          "explainFa": "گفت رسید درست داخل جعبه (inside the box) است.",
+          "explainEn": "He kept the receipt inside the box."
         }
       ]
     },
@@ -2238,6 +2922,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "Which symptom does Laleh NOT have?",
           "qFa": "لاله کدام علامت را ندارد؟",
           "options": [
@@ -2251,6 +2936,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Laleh confirmed she has no fever."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'non-drowsy' mean on a medicine bottle?",
           "qFa": "عبارت «non-drowsy» روی شیشهٔ دارو یعنی چه؟",
           "options": [
@@ -2264,6 +2950,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "'Non-drowsy' means the medicine won't make you sleepy."
         },
         {
+          "skill": "comprehension",
           "qEn": "How often should Laleh take the cough syrup?",
           "qFa": "لاله هر چند ساعت باید شربت سرفه را بخورد؟",
           "options": [
@@ -2275,6 +2962,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 2,
           "explainFa": "داروساز گفت هر شش ساعت دو قاشق چای‌خوری.",
           "explainEn": "Two teaspoons every six hours."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why did the pharmacist ask if Laleh takes other medications?",
+          "qFa": "چرا داروساز پرسید آیا لاله داروی دیگری مصرف می‌کند؟",
+          "options": [
+            "To avoid unsafe drug interactions",
+            "To sell more herbal tea",
+            "To check her insurance plan right away",
+            "To guess her exact age"
+          ],
+          "answer": 0,
+          "explainFa": "داروسازها برای جلوگیری از تداخل دارویی و حساسیت، همیشه این سؤال را می‌پرسند.",
+          "explainEn": "Pharmacists check for allergies and drug interactions before recommending medicine."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does the pharmacist come across in this dialogue?",
+          "qFa": "لحن و برخورد داروساز در این مکالمه چگونه است؟",
+          "options": [
+            "Caring and thorough",
+            "Rushed and dismissive",
+            "Overly casual and vague",
+            "Alarmed and dramatic"
+          ],
+          "answer": 0,
+          "explainFa": "ابراز همدلی، بررسی علائم و حساسیت‌ها و توضیح دقیق دُز دارو نشانهٔ دقت و دلسوزی است.",
+          "explainEn": "Showing empathy, screening carefully, and giving clear dosage guidance is caring and thorough."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What home remedy had Laleh already tried?",
+          "qFa": "لاله پیش از آمدن به داروخانه چه درمان خانگی‌ای امتحان کرده بود؟",
+          "options": [
+            "Warm salt water",
+            "Herbal tea with honey",
+            "Chicken noodle soup",
+            "Ginger and lemon juice"
+          ],
+          "answer": 1,
+          "explainFa": "او فقط دمنوش با عسل (herbal tea with honey) نوشیده بود.",
+          "explainEn": "She had only been drinking herbal tea with honey."
         }
       ]
     },
@@ -2378,6 +3107,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "Which platform does the Blue Line Express leave from?",
           "qFa": "قطار سریع‌السیر خط آبی از کدام سکو حرکت می‌کند؟",
           "options": [
@@ -2391,6 +3121,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It leaves from platform four."
         },
         {
+          "skill": "comprehension",
           "qEn": "How long does the ride to Terminal B take?",
           "qFa": "مسیر تا ترمینال B چقدر طول می‌کشد؟",
           "options": [
@@ -2404,6 +3135,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It takes about thirty-five minutes."
         },
         {
+          "skill": "comprehension",
           "qEn": "What is a 'round-trip ticket'?",
           "qFa": "«round-trip ticket» چه نوع بلیطی است؟",
           "options": [
@@ -2415,6 +3147,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 0,
           "explainFa": "round-trip یعنی بلیط رفت‌وبرگشت.",
           "explainEn": "A round-trip ticket covers both going and returning."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What can we infer about Omid's return trip?",
+          "qFa": "دربارهٔ سفر برگشت امید چه چیزی می‌توان استنباط کرد؟",
+          "options": [
+            "He plans to return within a week",
+            "He is moving away permanently",
+            "He prefers taking a taxi back",
+            "He is traveling after midnight completely"
+          ],
+          "answer": 0,
+          "explainFa": "او بلیط رفت‌وبرگشت با اعتبار ۷ روز گرفت، پس ظرف یک هفته برمی‌گردد.",
+          "explainEn": "Buying a round-trip ticket valid for seven days implies he returns within a week."
+        },
+        {
+          "skill": "tone",
+          "qEn": "Why does Omid start with 'Could you tell me...' instead of 'Which train goes...'?",
+          "qFa": "چرا امید به‌جای سؤال مستقیم، با «Could you tell me...» شروع می‌کند؟",
+          "options": [
+            "To sound polite and respectful",
+            "To practice formal writing",
+            "Because he forgot the airport name",
+            "Because the station is noisy"
+          ],
+          "answer": 0,
+          "explainFa": "سؤال غیرمستقیم با Could you tell me لحن بسیار محترمانه‌تری به گفت‌وگو می‌دهد.",
+          "explainEn": "Indirect questions soften requests and sound noticeably more polite."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "How much does the round-trip express ticket cost?",
+          "qFa": "قیمت بلیط رفت‌وبرگشت قطار سریع‌السیر چقدر است؟",
+          "options": [
+            "Twelve dollars",
+            "Fifteen dollars",
+            "Eighteen dollars",
+            "Twenty-two dollars"
+          ],
+          "answer": 2,
+          "explainFa": "متصدی گفت رفت‌وبرگشت ۱۸ دلار (eighteen dollars) است.",
+          "explainEn": "A round-trip ticket costs eighteen dollars."
         }
       ]
     },
@@ -2513,6 +3287,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "Why do Jordan and Nima decide to start at 8:30?",
           "qFa": "چرا جردن و نیما تصمیم می‌گیرند ساعت ۸:۳۰ شروع کنند؟",
           "options": [
@@ -2526,6 +3301,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It is supposed to rain after two o'clock."
         },
         {
+          "skill": "comprehension",
           "qEn": "What do they plan to do after the hike?",
           "qFa": "بعد از کوهپیمایی چه برنامه‌ای دارند؟",
           "options": [
@@ -2539,17 +3315,60 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "They plan to grab tacos downtown."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'Count me in!' mean?",
           "qFa": "اصطلاح «Count me in!» به چه معناست؟",
           "options": [
             "I cannot come today",
             "I definitely want to join",
             "Please pay for me",
-            "Wait ten more minutes"
+            "Wait ten more minutes in every case"
           ],
           "answer": 1,
           "explainFa": "«Count me in!» یعنی من هم حتماً هستم / روی من حساب کن.",
           "explainEn": "It means you enthusiastically agree to join an activity."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Who is going to drive to the hiking trail?",
+          "qFa": "چه کسی قرار است تا مسیر کوهپیمایی رانندگی کند؟",
+          "options": [
+            "Nima will drive",
+            "Jordan will drive",
+            "They will take a bus",
+            "A third friend drives"
+          ],
+          "answer": 0,
+          "explainFa": "نیما گفت ساعت ۸:۱۵ دنبالت می‌آیم (I will pick you up)، پس نیما رانندگی می‌کند.",
+          "explainEn": "Nima says 'I will pick you up at eight fifteen', so Nima is driving."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What is the overall tone of Nima and Jordan's conversation?",
+          "qFa": "لحن کلی گفت‌وگوی نیما و جردن چطور است؟",
+          "options": [
+            "Warm and collaborative",
+            "Formal and cautious",
+            "Competitive and tense",
+            "Uncertain and reluctant"
+          ],
+          "answer": 0,
+          "explainFa": "هر دو با ذوق ایده‌ها را با هم هماهنگ می‌کنند و با Count me in! استقبال می‌کنند.",
+          "explainEn": "They build the plan together enthusiastically and warmly."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What time will Nima pick Jordan up on Saturday?",
+          "qFa": "نیما شنبه چه ساعتی دنبال جردن می‌آید؟",
+          "options": [
+            "At eight sharp",
+            "At eight fifteen",
+            "At eight thirty right away",
+            "At nine fifteen"
+          ],
+          "answer": 1,
+          "explainFa": "نیما گفت ساعت ۸:۱۵ (at eight fifteen) دنبالش می‌آید.",
+          "explainEn": "Nima will pick Jordan up at eight fifteen."
         }
       ]
     },
@@ -2623,6 +3442,31 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "Well, lunch is on me today—we have to celebrate properly!",
           "fa": "خب، ناهار امروز مهمان منی؛ باید حسابی جشن بگیریم!"
+        },
+        {
+          "role": "B",
+          "en": "Seriously, Elena, you don't have to pay—you already reviewed my cover letter twice last winter!",
+          "fa": "جدی میگم النا، لازم نیست حساب کنی؛ زمستان گذشته هم دو بار انگیزه‌نامه‌ام را ویرایش کردی!"
+        },
+        {
+          "role": "A",
+          "en": "Don't argue with me today! Besides, you can treat me to coffee when I visit you in Boston.",
+          "fa": "امروز با من بحث نکن! تازه، وقتی آمدم بوستون دیدنت می‌توانی مهمانم کنی به قهوه."
+        },
+        {
+          "role": "B",
+          "en": "Deal! By the way, do you know if the commuter rail in Boston runs late on weekends?",
+          "fa": "حله! راستی می‌دانی قطار حومه‌ای بوستون آخر هفته‌ها تا دیروقت کار می‌کند یا نه؟"
+        },
+        {
+          "role": "A",
+          "en": "It does, though most students try to live near the Green Line so they don't depend on a car.",
+          "fa": "بله کار می‌کند، هرچند بیشتر دانشجوها سعی می‌کنند نزدیک خط سبز خانه بگیرند تا وابسته به ماشین نباشند."
+        },
+        {
+          "role": "B",
+          "en": "That is super helpful—I will narrow my search to neighborhoods along that line tonight.",
+          "fa": "این خیلی کمکم کرد؛ امشب جستجویم را روی محله‌های کنار همان خط متمرکز می‌کنم."
         }
       ],
       "phrases": [
@@ -2653,19 +3497,21 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "When did Taha apply for the design fellowship?",
           "qFa": "طاها چه زمانی برای دورهٔ طراحی درخواست داده بود؟",
           "options": [
             "Two weeks ago",
             "One month ago",
             "Three months ago",
-            "Six months ago"
+            "Six months ago in every case"
           ],
           "answer": 2,
           "explainFa": "طاها گفت سه ماه پیش درخواست داده بود (three months ago).",
           "explainEn": "He applied three months ago."
         },
         {
+          "skill": "comprehension",
           "qEn": "What is the main challenge for Taha now?",
           "qFa": "چالش اصلی طاها در حال حاضر چیست؟",
           "options": [
@@ -2679,6 +3525,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It starts in Boston next month and he hasn't found housing yet."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'Lunch is on me' mean?",
           "qFa": "عبارت «Lunch is on me» چه معنی می‌دهد؟",
           "options": [
@@ -2690,6 +3537,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 0,
           "explainFa": "«on me» یعنی حسابش با من است / مهمان من.",
           "explainEn": "It means the speaker is paying for the meal."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What can we infer about Elena's past help with Taha's application?",
+          "qFa": "دربارهٔ کمک قبلی النا به درخواست طاها چه می‌توان استنباط کرد؟",
+          "options": [
+            "She wrote his whole essay",
+            "She gave feedback on his letter",
+            "She works at the Boston school completely",
+            "She paid his application fee"
+          ],
+          "answer": 1,
+          "explainFa": "طاها گفت النا زمستان گذشته دو بار انگیزه‌نامه‌اش را بررسی (reviewed) کرده بود.",
+          "explainEn": "Taha says Elena reviewed his cover letter twice last winter."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Elena sound when she says 'Don't argue with me today!'?",
+          "qFa": "لحن النا وقتی می‌گوید «امروز با من بحث نکن!» چگونه است؟",
+          "options": [
+            "Playfully warm and generous",
+            "Genuinely angry and strict",
+            "Nervous about Boston trains",
+            "Tired of paying for lunch"
+          ],
+          "answer": 0,
+          "explainFa": "این جمله در ادامهٔ دعوت به ناهار و جشن قبولی، لحنی صمیمی، شوخ و سخاوتمندانه دارد.",
+          "explainEn": "In context, insisting on paying to celebrate is playfully warm and generous."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Why do many students prefer living near the Green Line?",
+          "qFa": "چرا بسیاری از دانشجوها ترجیح می‌دهند نزدیک خط سبز زندگی کنند؟",
+          "options": [
+            "Rent is completely free there",
+            "They avoid needing a car",
+            "The fellowship is inside it",
+            "Trains are silent at night"
+          ],
+          "answer": 1,
+          "explainFa": "النا گفت تا وابسته به ماشین نباشند (so they don't depend on a car).",
+          "explainEn": "So they don't have to depend on a car."
         }
       ]
     },
@@ -2758,6 +3647,36 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Not at all! Tell me if there is anything else I can help with in the kitchen.",
           "fa": "اصلاً زحمتی نیست! اگر کار دیگری هم در آشپزخانه هست بگو کمک کنم."
+        },
+        {
+          "role": "A",
+          "en": "Actually, you could help me set the water glasses on the table while I check the roast.",
+          "fa": "راستش می‌توانی کمک کنی لیوان‌های آب را روی میز بچینیم تا من کباب را چک کنم."
+        },
+        {
+          "role": "B",
+          "en": "Happy to! Should I put the napkins on the left side of the plates?",
+          "fa": "با کمال میل! دستمال‌ها را سمت چپ بشقاب‌ها بگذارم؟"
+        },
+        {
+          "role": "A",
+          "en": "Yes, please—nothing too formal, we are a pretty relaxed household.",
+          "fa": "بله لطفاً؛ چیز خیلی رسمی‌ای نیست، ما خانوادهٔ خیلی راحتی هستیم."
+        },
+        {
+          "role": "B",
+          "en": "I really appreciate that. By the way, are those watercolor paintings in the hallway yours?",
+          "fa": "واقعاً حس خوبی دارد. راستی، آن نقاشی‌های آبرنگ در راهرو کار خودتان است؟"
+        },
+        {
+          "role": "A",
+          "en": "Good eye! My youngest sister painted them during a summer trip to the coast.",
+          "fa": "چه چشم دقیقی! خواهر کوچک‌ترم در یک سفر تابستانی به ساحل آن‌ها را کشیده."
+        },
+        {
+          "role": "B",
+          "en": "She has real talent—the way she captured the evening light on the water is unforgettable.",
+          "fa": "واقعاً استعداد دارد؛ طوری که نور عصر روی آب را ثبت کرده فراموش‌نشدنی است."
         }
       ],
       "phrases": [
@@ -2788,6 +3707,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "How do you agree politely when someone asks 'Would you mind helping me?'",
           "qFa": "وقتی کسی می‌پرسد «Would you mind helping me?» چطور مؤدبانه موافقت می‌کنید؟",
           "options": [
@@ -2801,6 +3721,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "'Not at all!' means you don't mind and are happy to help."
         },
         {
+          "skill": "comprehension",
           "qEn": "What did Saeed bring to Claire's house?",
           "qFa": "سعید برای خانهٔ کلر چه هدیه‌ای آورد؟",
           "options": [
@@ -2814,6 +3735,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "He brought pistachio pastries."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'Make yourself at home' mean?",
           "qFa": "عبارت «Make yourself at home» چه مفهومی دارد؟",
           "options": [
@@ -2825,6 +3747,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "یعنی راحت باش و احساس معذب بودن نکن.",
           "explainEn": "It invites a guest to relax and feel comfortable."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What does Saeed's remark about the paintings suggest about him?",
+          "qFa": "اشارهٔ سعید به نقاشی‌های راهرو چه چیزی دربارهٔ او نشان می‌دهد؟",
+          "options": [
+            "He is observant and artistic",
+            "He sells frames for a living",
+            "He wants to leave early",
+            "He dislikes modern furniture"
+          ],
+          "answer": 0,
+          "explainFa": "توجه دقیق به نور عصر در نقاشی آبرنگ و تحسین آن نشان می‌دهد نگاه دقیق و هنری دارد.",
+          "explainEn": "Noticing the watercolor technique and evening light shows he is observant and appreciates art."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What is the atmosphere between Claire and Saeed?",
+          "qFa": "فضا و لحن بین کلر و سعید چگونه است؟",
+          "options": [
+            "Warm, gracious, and relaxed",
+            "Stiff, formal, and awkward",
+            "Rushed and overly practical",
+            "Guarded and slightly tense"
+          ],
+          "answer": 0,
+          "explainFa": "کلر می‌گوید خانوادهٔ راحتی هستند و سعید با صمیمیت کمک می‌کند و از خانه و هنر تعریف می‌کند.",
+          "explainEn": "Both speakers are warm, appreciative, and put each other at ease."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Who painted the watercolors in the hallway?",
+          "qFa": "نقاشی‌های آبرنگ داخل راهرو را چه کسی کشیده است؟",
+          "options": [
+            "Claire herself",
+            "Claire's youngest sister",
+            "Saeed's art teacher",
+            "A local gallery owner completely"
+          ],
+          "answer": 1,
+          "explainFa": "کلر گفت خواهر کوچک‌ترش (my youngest sister) آن‌ها را در سفر ساحلی کشیده است.",
+          "explainEn": "Claire's youngest sister painted them during a summer trip."
         }
       ]
     },
@@ -2898,6 +3862,31 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "I can certainly ask the owner—they usually appreciate longer-term tenants.",
           "fa": "حتماً می‌توانم از مالک بپرسم؛ معمولاً از مستأجرهای بلندمدت استقبال می‌کنند."
+        },
+        {
+          "role": "B",
+          "en": "One more practical question—how does guest parking work if family visits on weekends?",
+          "fa": "یک سؤال کاربردی دیگر؛ اگر آخر هفته خانواده بیایند، پارکینگ مهمان چطور است؟"
+        },
+        {
+          "role": "A",
+          "en": "Each unit gets two visitor passes per month, and street parking is free after six p.m.",
+          "fa": "هر واحد ماهانه دو کارت پارک مهمان می‌گیرد و پارک خیابانی بعد از ساعت ۶ عصر رایگان است."
+        },
+        {
+          "role": "B",
+          "en": "That is convenient. And is there a shared laundry room or hookups inside the unit?",
+          "fa": "خیلی راحت است. آیا رخت‌شوی‌خانهٔ مشترک هست یا لوله‌کشی لباسشویی داخل واحد وجود دارد؟"
+        },
+        {
+          "role": "A",
+          "en": "There is a stacked washer-dryer right behind the hallway closet door—let me show you.",
+          "fa": "درست پشت درِ کمد راهرو یک ماشین لباسشویی و خشک‌کن روی هم هست؛ بگذارید نشانتان بدهم."
+        },
+        {
+          "role": "B",
+          "en": "Having in-unit laundry is a huge plus! How soon would you need my application if I decide tonight?",
+          "fa": "داشتن لباسشویی داخل واحد امتیاز بزرگی است! اگر امشب تصمیم بگیرم تا کی باید فرم درخواست را بفرستم؟"
         }
       ],
       "phrases": [
@@ -2928,6 +3917,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "Which utilities are NOT included in the monthly rent?",
           "qFa": "کدام قبض‌ها شامل اجارهٔ ماهانه نمی‌شوند؟",
           "options": [
@@ -2941,30 +3931,74 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Electricity and internet are paid separately."
         },
         {
+          "skill": "comprehension",
           "qEn": "What repair does Arash ask for before moving in?",
           "qFa": "آرش درخواست تعمیر چه چیزی قبل از اسباب‌کشی را دارد؟",
           "options": [
             "A cracked front window",
             "A dripping kitchen faucet",
             "A broken bedroom door",
-            "A loose balcony railing"
+            "A loose balcony railing completely"
           ],
           "answer": 1,
           "explainFa": "آرش متوجه چکه کردن شیر آب آشپزخانه شد.",
           "explainEn": "He noticed the kitchen faucet drips slightly."
         },
         {
+          "skill": "comprehension",
           "qEn": "How does Arash try to negotiate a lower rent?",
           "qFa": "آرش چطور سعی می‌کند اجارهٔ کمتری بگیرد؟",
           "options": [
             "By paying six months cash",
             "By offering an 18-month lease",
-            "By skipping the full deposit",
+            "By skipping the full deposit right away",
             "By painting all the rooms"
           ],
           "answer": 1,
           "explainFa": "او پیشنهاد قرارداد ۱۸ماهه به‌جای ۱۲ماهه را مطرح کرد.",
           "explainEn": "He offered to sign an eighteen-month lease instead of twelve."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What can we infer about Arash's interest in the apartment by the end?",
+          "qFa": "از پایان مکالمه دربارهٔ نظر آرش نسبت به آپارتمان چه می‌توان استنباط کرد؟",
+          "options": [
+            "He is seriously considering it",
+            "He decided not to apply",
+            "He wants a bigger balcony",
+            "He cannot afford utilities completely"
+          ],
+          "answer": 0,
+          "explainFa": "پرسیدن زمان ارسال فرم درخواست برای امشب نشان می‌دهد جداً به اجاره‌اش فکر می‌کند.",
+          "explainEn": "Asking how soon to submit his application tonight shows strong interest."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Arash approach negotiating the rent and repairs?",
+          "qFa": "لحن و رویکرد آرش در مذاکرهٔ اجاره و تعمیرات چگونه است؟",
+          "options": [
+            "Prepared, calm, and polite",
+            "Pushy and overly skeptical",
+            "Casual and unprepared",
+            "Anxious and apologetic"
+          ],
+          "answer": 0,
+          "explainFa": "سؤال‌های دقیق دربارهٔ قبوض، ودیعه، تعمیر شیر آب و پیشنهاد منطقی قرارداد ۱۸ماهه کاملاً حرفه‌ای و آرام است.",
+          "explainEn": "He asks thorough practical questions and negotiates politely with a fair trade-off."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Where is the washer-dryer located?",
+          "qFa": "ماشین لباسشویی و خشک‌کن کجا قرار دارد؟",
+          "options": [
+            "In the basement garage",
+            "Behind the hallway closet",
+            "On the courtyard balcony right away",
+            "Next to the front desk"
+          ],
+          "answer": 1,
+          "explainFa": "مشاور گفت درست پشت درِ کمد راهرو (behind the hallway closet door) است.",
+          "explainEn": "It is behind the hallway closet door inside the unit."
         }
       ]
     },
@@ -3038,6 +4072,31 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "Already sent! You should see it in your inbox within two minutes.",
           "fa": "الان ارسال شد! ظرف دو دقیقه باید در ایمیلتان ببینید."
+        },
+        {
+          "role": "B",
+          "en": "Got it—the email just popped up! Should I do anything if the original box turns up later?",
+          "fa": "رسید؛ ایمیل همین الان آمد! اگر بستهٔ قبلی بعداً پیدا شد لازم است کاری بکنم؟"
+        },
+        {
+          "role": "A",
+          "en": "If a neighbor brings it over, just reply to that email and we will send a prepaid return label.",
+          "fa": "اگر همسایه‌ای آوردش، فقط به همان ایمیل پاسخ دهید تا برچسب بازگشت رایگان بفرستیم."
+        },
+        {
+          "role": "B",
+          "en": "Sounds fair. Also, can you add a note for the courier to ring buzzer 12 instead of leaving it outside?",
+          "fa": "منصفانه است. راستی می‌شود برای پیک یادداشت بگذارید زنگ ۱۲ را بزند و بیرون نگذارد؟"
+        },
+        {
+          "role": "A",
+          "en": "Done—I added 'Ring buzzer 12, signature requested' directly to the express shipment.",
+          "fa": "انجام شد؛ «زنگ ۱۲ را بزنید، دریافت امضا» را مستقیم روی ارسال سریع ثبت کردم."
+        },
+        {
+          "role": "B",
+          "en": "You made this so painless. Thank you again for sorting it out so quickly!",
+          "fa": "کار را خیلی بی‌دردسر کردید. باز هم ممنون که این‌قدر سریع حلش کردید!"
         }
       ],
       "phrases": [
@@ -3068,19 +4127,21 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "How did Mahsa prove the package went to the wrong place?",
           "qFa": "مهسا چطور ثابت کرد بسته به آدرس اشتباه رفته است؟",
           "options": [
             "The box arrived torn open",
             "The photo showed another door",
             "The driver called her twice",
-            "Her building has no mailroom"
+            "Her building has no mailroom in every case"
           ],
           "answer": 1,
           "explainFa": "عکس تحویل (delivery photo) درِ خانهٔ دیگری را نشان می‌داد.",
           "explainEn": "The delivery photo showed a door that was not hers."
         },
         {
+          "skill": "comprehension",
           "qEn": "When will the replacement order arrive?",
           "qFa": "سفارش جایگزین چه روزی به دست مهسا می‌رسد؟",
           "options": [
@@ -3094,10 +4155,11 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It will arrive Thursday, before Friday's birthday."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'at no extra charge' mean?",
           "qFa": "عبارت «at no extra charge» چه معنی می‌دهد؟",
           "options": [
-            "For half the original price",
+            "For half the original price in every case",
             "Without paying anything more",
             "With cash upon delivery",
             "Only for club members"
@@ -3105,6 +4167,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "یعنی بدون هیچ هزینهٔ اضافه‌ای.",
           "explainEn": "It means you do not have to pay any additional fee."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why does Mahsa ask for 'ring buzzer 12' on the replacement?",
+          "qFa": "چرا مهسا می‌خواهد روی بستهٔ جدید نوشته شود «زنگ ۱۲ را بزنید»؟",
+          "options": [
+            "To prevent another wrong drop",
+            "Because her phone is broken",
+            "Because she lives on floor one",
+            "To avoid paying a tip"
+          ],
+          "answer": 0,
+          "explainFa": "چون بستهٔ قبلی به اشتباه پشت درِ دیگری رها شده بود، می‌خواهد این بار مستقیم تحویل بگیرد.",
+          "explainEn": "She wants to prevent the courier from dropping it at the wrong door again."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Mahsa communicate throughout the support call?",
+          "qFa": "لحن مهسا در طول تماس با پشتیبانی چگونه است؟",
+          "options": [
+            "Calm, clear, and appreciative",
+            "Angry and threatening to quit",
+            "Vague and unsure of facts",
+            "Sarcastic about express shipping"
+          ],
+          "answer": 0,
+          "explainFa": "او با مدرک (عکس تحویل) شفاف توضیح می‌دهد، محترمانه درخواست می‌کند و در پایان صمیمانه تشکر می‌کند.",
+          "explainEn": "She presents clear evidence calmly and thanks the agent warmly."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What should Mahsa do if the original package turns up later?",
+          "qFa": "اگر بستهٔ اول بعداً پیدا شود، مهسا چه کار باید بکند؟",
+          "options": [
+            "Pay for both packages",
+            "Reply for a prepaid return label",
+            "Drive it to the warehouse in every case",
+            "Leave it on the sidewalk"
+          ],
+          "answer": 1,
+          "explainFa": "کارشناس گفت به همان ایمیل پاسخ دهد تا برچسب بازگشت رایگان (prepaid return label) بفرستند.",
+          "explainEn": "Reply to the email so they can send a prepaid return label."
         }
       ]
     },
@@ -3178,6 +4282,31 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "Great question! You shadow senior artists for a week, then gradually build your own booking calendar.",
           "fa": "سؤال عالی‌ای بود! یک هفته کنار هنرمندان ارشد کار را می‌بینید و بعد کم‌کم تقویم نوبت خودتان را می‌سازید."
+        },
+        {
+          "role": "B",
+          "en": "That sounds like a really supportive onboarding process. How do artists coordinate shared equipment?",
+          "fa": "این روند شروع به کار واقعاً حمایت‌گرانه به نظر می‌رسد. هنرمندان وسایل مشترک را چطور هماهنگ می‌کنند؟"
+        },
+        {
+          "role": "A",
+          "en": "Every station has its own sterile supply drawer, and we restock as a team every Sunday evening.",
+          "fa": "هر ایستگاه کشوی لوازم استریل خودش را دارد و هر یکشنبه‌شب تیمی موجودی را شارژ می‌کنیم."
+        },
+        {
+          "role": "B",
+          "en": "I love that—cleanliness and prep routines are huge priorities for me.",
+          "fa": "عاشق این نظم هستم؛ بهداشت و روتین آماده‌سازی برای من اولویت بزرگی است."
+        },
+        {
+          "role": "A",
+          "en": "You can tell from how organized your portfolio presentation is. What are the next steps on your side?",
+          "fa": "از نظم ارائهٔ نمونه‌کارهایت کاملاً پیداست. از طرف شما مرحلهٔ بعدی چیست؟"
+        },
+        {
+          "role": "B",
+          "en": "I am available to come in for a short practical trial session whenever works best for your schedule.",
+          "fa": "هر زمان که با برنامهٔ شما هماهنگ باشد برای یک جلسهٔ عملی کوتاه در دسترس هستم."
         }
       ],
       "phrases": [
@@ -3208,6 +4337,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "How does Peyman help a nervous client?",
           "qFa": "پیمان چطور به مشتری مضطرب کمک می‌کند؟",
           "options": [
@@ -3221,6 +4351,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "He slows down, listens carefully, and shows two clear mockups."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'hands-on experience' mean?",
           "qFa": "عبارت «hands-on experience» یعنی چه؟",
           "options": [
@@ -3234,6 +4365,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It means direct, practical experience doing the work."
         },
         {
+          "skill": "comprehension",
           "qEn": "What happens during the first week at the studio?",
           "qFa": "در هفتهٔ اول در استودیو چه اتفاقی می‌افتد؟",
           "options": [
@@ -3245,6 +4377,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "مدیر گفت یک هفته کنار هنرمندان ارشد کار را مشاهده می‌کنید.",
           "explainEn": "New artists shadow senior artists for a week."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What can we infer about the studio manager's impression of Peyman?",
+          "qFa": "از واکنش مدیر استودیو دربارهٔ برداشت او از پیمان چه می‌توان استنباط کرد؟",
+          "options": [
+            "The manager is strongly impressed",
+            "The manager doubts his hygiene",
+            "The manager wants less experience",
+            "The manager is ending early"
+          ],
+          "answer": 0,
+          "explainFa": "مدیر چند بار با جملاتی مثل impressed، matches our culture و organized تحسینش کرد.",
+          "explainEn": "The manager praises his portfolio, client approach, and organization repeatedly."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Peyman's tone come across during the interview?",
+          "qFa": "لحن پیمان در طول مصاحبه چطور به نظر می‌رسد؟",
+          "options": [
+            "Confident, thoughtful, and professional",
+            "Boastful and overly loud",
+            "Nervous and overly brief",
+            "Casual and indifferent"
+          ],
+          "answer": 0,
+          "explainFa": "پیمان با آرامش تجربه‌اش را بیان می‌کند، سؤال هوشمندانه می‌پرسد و برای جلسهٔ عملی اعلام آمادگی می‌کند.",
+          "explainEn": "He is poised, asks smart questions, and proactively offers a trial session."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "When does the studio team restock supplies together?",
+          "qFa": "تیم استودیو چه زمانی با هم لوازم را شارژ و مرتب می‌کنند؟",
+          "options": [
+            "Every Monday morning",
+            "Every Friday afternoon",
+            "Every Sunday evening",
+            "Twice a month only"
+          ],
+          "answer": 2,
+          "explainFa": "مدیر گفت هر یکشنبه‌شب (every Sunday evening) تیمی موجودی را شارژ می‌کنند.",
+          "explainEn": "They restock as a team every Sunday evening."
         }
       ]
     },
@@ -3313,6 +4487,36 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Agreed! I will update the invite as soon as they confirm.",
           "fa": "موافقم! به محض اینکه تأیید کردند دعوت‌نامه را به‌روزرسانی می‌کنم."
+        },
+        {
+          "role": "A",
+          "en": "Wait—before you message them, should we check whether Maya needs to join the design review too?",
+          "fa": "صبر کن؛ قبل از اینکه پیام بدهی، چک کنیم آیا مایا هم باید در جلسهٔ بازبینی طرح باشد؟"
+        },
+        {
+          "role": "B",
+          "en": "Good thinking! I just glanced at her status—she is free from three to four thirty.",
+          "fa": "فکر خوبی بود! همین الان وضعیتش را نگاه کردم؛ از سه تا چهار و نیم آزاد است."
+        },
+        {
+          "role": "A",
+          "en": "Perfect. Let's keep the vendor call strictly to forty-five minutes so we have a breather in between.",
+          "fa": "عالی. بیایید تماس تأمین‌کننده را دقیقاً روی ۴۵ دقیقه ببندیم تا بین دو جلسه یک نفس بکشیم."
+        },
+        {
+          "role": "B",
+          "en": "Definitely—back-to-back calls with zero buffer always lead to mistakes.",
+          "fa": "حتماً؛ تماس‌های پشت‌سرهم بدون فاصلهٔ تنفس همیشه باعث اشتباه می‌شود."
+        },
+        {
+          "role": "A",
+          "en": "Couldn't agree more. Thanks for jumping on this so calmly, Darius.",
+          "fa": "کاملاً موافقم. ممنون که این‌قدر با آرامش موضوع را جمع کردی داریوش."
+        },
+        {
+          "role": "B",
+          "en": "Anytime! Sending the reschedule note right now.",
+          "fa": "خواهش می‌کنم! همین الان پیام تغییر ساعت را می‌فرستم."
         }
       ],
       "phrases": [
@@ -3343,6 +4547,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "Which meeting cannot be moved easily?",
           "qFa": "کدام جلسه را نمی‌شود به‌راحتی جابه‌جا کرد؟",
           "options": [
@@ -3356,6 +4561,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "The vendor could only meet between two and three."
         },
         {
+          "skill": "comprehension",
           "qEn": "What new time does Darius suggest for the design team?",
           "qFa": "داریوش چه ساعت جدیدی برای تیم طراحی پیشنهاد می‌دهد؟",
           "options": [
@@ -3369,6 +4575,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "He will ask if three thirty works for them."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'reach out to' mean in workplace English?",
           "qFa": "عبارت «reach out to» در انگلیسی محیط کار چه معنی دارد؟",
           "options": [
@@ -3380,6 +4587,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "reach out to یعنی با کسی تماس گرفتن یا پیام دادن.",
           "explainEn": "It means to get in touch with or contact someone."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why do they want a buffer between the vendor call and the design review?",
+          "qFa": "چرا می‌خواهند بین تماس تأمین‌کننده و جلسهٔ بازبینی طرح فاصلهٔ استراحت بگذارند؟",
+          "options": [
+            "To stay sharp and avoid errors",
+            "To leave the office early",
+            "Because Maya is always late in every case",
+            "To wait for lunch delivery"
+          ],
+          "answer": 0,
+          "explainFa": "داریوش گفت تماس‌های پشت‌سرهم بدون فاصله همیشه باعث اشتباه می‌شود.",
+          "explainEn": "Darius notes that back-to-back calls with zero buffer lead to mistakes."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How do the project lead and Darius handle the scheduling mistake?",
+          "qFa": "سرپرست پروژه و داریوش با اشتباه زمان‌بندی چطور برخورد می‌کنند؟",
+          "options": [
+            "Calmly and cooperatively",
+            "By blaming each other",
+            "With panic and confusion",
+            "By ignoring the vendor"
+          ],
+          "answer": 0,
+          "explainFa": "هیچ سرزنشی نیست؛ هر دو روی راه‌حل و جلوگیری از تکرارش تمرکز می‌کنند.",
+          "explainEn": "They stay solution-focused, calm, and mutually supportive."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "During what window is Maya available?",
+          "qFa": "مایا در چه بازهٔ زمانی آزاد است؟",
+          "options": [
+            "From one to two thirty",
+            "From two to three thirty right away",
+            "From three to four thirty",
+            "From four to five thirty"
+          ],
+          "answer": 2,
+          "explainFa": "داریوش گفت مایا از سه تا چهار و نیم (from three to four thirty) آزاد است.",
+          "explainEn": "She is free from three to four thirty."
         }
       ]
     },
@@ -3448,6 +4697,46 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Exactly—it comes down to whether people value human intention behind the work.",
           "fa": "دقیقاً؛ همه‌چیز به این برمی‌گردد که مردم برای نیت و نگاه انسانیِ پشت اثر ارزش قائل باشند."
+        },
+        {
+          "role": "A",
+          "en": "That brings up another angle: should studios disclose when generative tools were used on a commercial piece?",
+          "fa": "این زاویهٔ دیگری را باز می‌کند: آیا استودیوها باید شفاف اعلام کنند در یک اثر تجاری از ابزارهای مولد استفاده شده؟"
+        },
+        {
+          "role": "B",
+          "en": "I think transparency builds trust, especially when clients are paying for bespoke craftsmanship.",
+          "fa": "فکر می‌کنم شفافیت اعتماد می‌سازد، به‌خصوص وقتی مشتری‌ها برای هنر دست‌ساز و اختصاصی پول می‌دهند."
+        },
+        {
+          "role": "A",
+          "en": "Agreed, though where do you draw the line? Even spellcheck and color-grading filters are technically algorithms.",
+          "fa": "موافقم، اما خط را کجا می‌کشی؟ حتی غلط‌گیر املایی و فیلترهای رنگ هم از نظر فنی الگوریتم‌اند."
+        },
+        {
+          "role": "B",
+          "en": "I draw it at authorship: assisting with polish is one thing, generating the core visual concept from scratch is another.",
+          "fa": "من خط را روی اصالت مؤلف می‌کشم: کمک در پرداخت نهایی یک چیز است، تولید کل ایدهٔ بصری از صفر چیز دیگر."
+        },
+        {
+          "role": "A",
+          "en": "That is a surprisingly clear framework. Do you think audiences will actually care five years from now?",
+          "fa": "چارچوب به‌طرز غافلگیرکننده‌ای روشنی است. فکر می‌کنی پنج سال دیگر مخاطبان واقعاً اهمیت بدهند؟"
+        },
+        {
+          "role": "B",
+          "en": "Look at vinyl records and handmade ceramics—whenever mass production peaks, human-made work regains prestige.",
+          "fa": "به صفحه‌های وینیل و سرامیک‌های دست‌ساز نگاه کن؛ هر وقت تولید انبوه به اوج می‌رسد، کار دستِ انسان دوباره ارزش و پرستیژ پیدا می‌کند."
+        },
+        {
+          "role": "A",
+          "en": "That is genuinely reassuring. Maybe the artists who combine sharp craft with smart ethics will thrive most.",
+          "fa": "این واقعاً دلگرم‌کننده است. شاید هنرمندانی که مهارت دقیق را با اخلاق حرفه‌ای ترکیب کنند بیشتر از همه بدرخشند."
+        },
+        {
+          "role": "B",
+          "en": "I bet on it—speed gets cheaper every year, while genuine perspective only gets rarer.",
+          "fa": "رویش شرط می‌بندم؛ سرعت هر سال ارزان‌تر می‌شود، اما نگاه اصیل انسانی فقط کمیاب‌تر می‌شود."
         }
       ],
       "phrases": [
@@ -3478,6 +4767,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "What is Sam's main concern about beginners?",
           "qFa": "نگرانی اصلی سم دربارهٔ هنرمندان تازه‌کار چیست؟",
           "options": [
@@ -3491,6 +4781,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "He worries beginners won't get small gigs to develop their craft."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'I see where you are coming from' express?",
           "qFa": "جملهٔ «I see where you are coming from» چه چیزی را بیان می‌کند؟",
           "options": [
@@ -3504,10 +4795,11 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It shows you understand the other person's perspective."
         },
         {
+          "skill": "comprehension",
           "qEn": "What do both speakers agree studios should do?",
           "qFa": "هر دو نفر موافق‌اند که استودیوها چه کاری باید انجام دهند؟",
           "options": [
-            "Ban all digital tools",
+            "Ban all digital tools in every case",
             "Mentor newcomers actively",
             "Cut project budgets",
             "Hire only freelancers"
@@ -3515,6 +4807,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "هر دو بر ضرورت آموزش و منتورینگ تازه‌واردها تأکید کردند.",
           "explainEn": "They agree studios should mentor newcomers rather than use tools as shortcuts."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why does Raha mention vinyl records and handmade ceramics?",
+          "qFa": "چرا رها به صفحه‌های وینیل و سرامیک‌های دست‌ساز اشاره می‌کند؟",
+          "options": [
+            "To show people value human craft",
+            "To suggest changing careers soon",
+            "To argue digital art will vanish",
+            "To complain about high prices"
+          ],
+          "answer": 0,
+          "explainFa": "می‌خواهد نشان دهد هر زمان تولید انبوه زیاد می‌شود، مردم دوباره به کار دستِ انسان ارزش می‌دهند.",
+          "explainEn": "She uses them as examples of how human-made craft regains prestige amid mass production."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Sam's attitude shift from the beginning to the end?",
+          "qFa": "نگرش و لحن سم از ابتدای بحث تا پایان چطور تغییر می‌کند؟",
+          "options": [
+            "From worried to reassured",
+            "From excited to angry",
+            "From confident to confused",
+            "From bored to skeptical"
+          ],
+          "answer": 0,
+          "explainFa": "در ابتدا گفت «honestly, it worries me» و در پایان گفت «That is genuinely reassuring».",
+          "explainEn": "He begins worried and ends feeling genuinely reassured."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Where does Raha draw the line regarding tool disclosure?",
+          "qFa": "رها مرز شفاف‌سازی استفاده از ابزار را کجا تعیین می‌کند؟",
+          "options": [
+            "At any color adjustment",
+            "At authorship of core concepts",
+            "Only for student projects in every case",
+            "Only for printed books"
+          ],
+          "answer": 1,
+          "explainFa": "رها گفت خط را روی اصالت مؤلف (authorship) و تولید ایدهٔ اصلی می‌کشد، نه پرداخت جزئی.",
+          "explainEn": "She draws the line at authorship—polishing vs. generating the core concept from scratch."
         }
       ]
     },
@@ -3583,6 +4917,46 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Deal. Going forward, let's always pin the exact deadline at the top of our thread.",
           "fa": "حله. از این به بعد، بیایید همیشه تاریخ تحویل دقیق را بالای گفت‌وگو سنجاق کنیم."
+        },
+        {
+          "role": "A",
+          "en": "Wait—before I send the client note, should I explain the misunderstanding or keep it short and proactive?",
+          "fa": "صبر کن؛ قبل از ارسال پیام به مشتری، سوءتفاهم را توضیح بدهم یا کوتاه و حرفه‌ای بگویم در راه است؟"
+        },
+        {
+          "role": "B",
+          "en": "Keep it short and confident—clients rarely need internal play-by-play, just a reliable delivery time.",
+          "fa": "کوتاه و مطمئن نگهش دار؛ مشتری‌ها به‌ندرت دنبال جزئیات داخلی‌اند، فقط زمان تحویل مطمئن می‌خواهند."
+        },
+        {
+          "role": "A",
+          "en": "Smart call. I will write that we are completing final quality checks and delivering by four p.m.",
+          "fa": "تصمیم هوشمندانه‌ای است. می‌نویسم در حال چک نهایی کیفیت هستیم و تا ساعت ۴ عصر تحویل می‌دهیم."
+        },
+        {
+          "role": "B",
+          "en": "Leaving a thirty-minute cushion between three thirty and four is brilliant—no last-minute panic.",
+          "fa": "گذاشتن نیم ساعت حاشیهٔ امن بین سه و نیم تا چهار عالی است؛ دیگر استرس دقیقهٔ نودی نداریم."
+        },
+        {
+          "role": "A",
+          "en": "Honestly, I appreciate how you didn't get defensive when I brought this up.",
+          "fa": "راستش خیلی قدردانم که وقتی موضوع را مطرح کردم حالت تدافعی نگرفتی."
+        },
+        {
+          "role": "B",
+          "en": "Same to you! You framed it around solving the problem instead of pointing fingers.",
+          "fa": "من هم از تو ممنونم! تو هم موضوع را روی حل مشکل گذاشتی، نه انگشت اتهام گرفتن."
+        },
+        {
+          "role": "A",
+          "en": "Alright, I will let you focus on the export—ping me as soon as the files are uploaded.",
+          "fa": "باشه، می‌گذارم روی خروجی تمرکز کنی؛ به محض آپلود فایل‌ها بهم پیام بده."
+        },
+        {
+          "role": "B",
+          "en": "Will do! You will have the link in your inbox before three thirty.",
+          "fa": "حتماً! قبل از ساعت سه و نیم لینک در ایمیلت خواهد بود."
         }
       ],
       "phrases": [
@@ -3613,6 +4987,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "What does 'our wires got crossed' mean?",
           "qFa": "اصطلاح «our wires got crossed» به چه معناست؟",
           "options": [
@@ -3626,10 +5001,11 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It means two people misunderstood each other's plans or details."
         },
         {
+          "skill": "comprehension",
           "qEn": "When can Farzad finish the final color export?",
           "qFa": "فرزاد تا چه ساعتی می‌تواند خروجی رنگ نهایی را آماده کند؟",
           "options": [
-            "By two o'clock",
+            "By two o'clock right away",
             "By three thirty",
             "By five thirty",
             "By Friday noon"
@@ -3639,10 +5015,11 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "He can have it ready by three thirty."
         },
         {
+          "skill": "comprehension",
           "qEn": "How do they plan to prevent this problem in the future?",
           "qFa": "آن‌ها چطور می‌خواهند در آینده جلوی این مشکل را بگیرند؟",
           "options": [
-            "Cancel all Monday calls",
+            "Cancel all Monday calls in every case",
             "Pin deadlines at the top",
             "Work every weekend now",
             "Hire a second manager"
@@ -3650,6 +5027,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "قرار شد از این به بعد موعد تحویل دقیق را بالای گفت‌وگو سنجاق (pin) کنند.",
           "explainEn": "They will pin the exact deadline at the top of their thread."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why does Rachel promise 4:00 p.m. when Farzad expects to finish at 3:30?",
+          "qFa": "چرا ریچل ساعت ۴ را به مشتری قول می‌دهد در حالی که فرزاد تا ۳:۳۰ تمام می‌کند؟",
+          "options": [
+            "To create a safe 30-minute buffer",
+            "Because she forgot Farzad's time",
+            "Because the client leaves at five",
+            "To delay the final review"
+          ],
+          "answer": 0,
+          "explainFa": "فرزاد به صراحت گفت این نیم ساعت حاشیهٔ امن (cushion) جلوی استرس دقیقهٔ نود را می‌گیرد.",
+          "explainEn": "It builds in a 30-minute safety buffer to avoid last-minute panic."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How would you describe the team dynamic between Rachel and Farzad?",
+          "qFa": "فضای همکاری و لحن بین ریچل و فرزاد چگونه است؟",
+          "options": [
+            "Constructive and mutually respectful",
+            "Cold and strictly hierarchical in every case",
+            "Tense and full of blame",
+            "Casual and careless"
+          ],
+          "answer": 0,
+          "explainFa": "هر دو سهم خودشان را می‌پذیرند، بدون سرزنش راه‌حل می‌سازند و از برخورد حرفه‌ای هم تشکر می‌کنند.",
+          "explainEn": "Both own their part without blame and appreciate each other's constructive attitude."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Why does Farzad advise keeping the client email short?",
+          "qFa": "چرا فرزاد توصیه می‌کند ایمیل به مشتری کوتاه باشد؟",
+          "options": [
+            "Clients mainly want a reliable ETA",
+            "Rachel types too slowly",
+            "The email server has a limit",
+            "The files are not ready today completely"
+          ],
+          "answer": 0,
+          "explainFa": "مشتری‌ها دنبال جزئیات داخلی نیستند و فقط زمان تحویل مطمئن می‌خواهند.",
+          "explainEn": "Clients rarely need internal play-by-play—just a reliable delivery time."
         }
       ]
     },
@@ -3718,6 +5137,46 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "It truly does. Home stops feeling like a distant memory and starts feeling like where you are.",
           "fa": "واقعاً همین‌طور است. خانه دیگر فقط یک خاطرهٔ دور نیست و کم‌کم همین‌جایی می‌شود که هستی."
+        },
+        {
+          "role": "A",
+          "en": "What about your husband? Did he find it tricky transferring his work network to a new city?",
+          "fa": "همسرت چطور؟ آیا انتقال شبکهٔ کاری‌اش به شهر جدید برایش سخت بود؟"
+        },
+        {
+          "role": "B",
+          "en": "The first two months were slow, honestly, because nobody knew his reputation here yet.",
+          "fa": "راستش دو ماه اول کند بود، چون هنوز اینجا کسی اعتبار کاری‌اش را نمی‌شناخت."
+        },
+        {
+          "role": "A",
+          "en": "Starting from scratch professionally takes real grit. What helped him gain momentum?",
+          "fa": "شروع حرفه‌ای از صفر واقعاً استقامت می‌خواهد. چه چیزی کمک کرد کارش راه بیفتد؟"
+        },
+        {
+          "role": "B",
+          "en": "He stopped waiting for formal ads, walked into three local studios with his portfolio, and asked thoughtful questions.",
+          "fa": "دست از منتظر ماندن برای آگهی رسمی برداشت، با نمونه‌کارش به سه استودیوی محلی رفت و سؤال‌های دقیق پرسید."
+        },
+        {
+          "role": "A",
+          "en": "That kind of initiative stands out immediately—people remember genuine craft and humility.",
+          "fa": "این نوع پیش‌قدم شدن فوراً به چشم می‌آید؛ مردم مهارت واقعی و تواضع را یادشان می‌ماند."
+        },
+        {
+          "role": "B",
+          "en": "Exactly. One studio owner invited him for a guest week, and now his calendar is booked through next month.",
+          "fa": "دقیقاً. صاحب یکی از استودیوها برای یک هفتهٔ مهمان دعوتش کرد و الان تا ماه آینده نوبت‌هایش پر است."
+        },
+        {
+          "role": "A",
+          "en": "I love hearing that! You three really leaned into the challenge instead of shrinking from it.",
+          "fa": "چقدر لذت بردم از شنیدنش! شما سه نفر واقعاً به دل چالش رفتید به‌جای اینکه عقب بکشید."
+        },
+        {
+          "role": "B",
+          "en": "When you move as a team and celebrate tiny wins together, the hard days feel much lighter.",
+          "fa": "وقتی مثل یک تیم حرکت می‌کنید و موفقیت‌های کوچک را با هم جشن می‌گیرید، روزهای سخت خیلی سبک‌تر می‌گذرد."
         }
       ],
       "phrases": [
@@ -3748,6 +5207,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "What did Mitra find hardest to get used to at first?",
           "qFa": "عادت کردن به چه چیزی در ابتدا برای میترا سخت‌تر بود؟",
           "options": [
@@ -3761,6 +5221,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "She said the pace of conversation took the longest to get used to."
         },
         {
+          "skill": "comprehension",
           "qEn": "How did Mitra's daughter make close friends quickly?",
           "qFa": "دختر میترا چطور خیلی زود دوستان صمیمی پیدا کرد؟",
           "options": [
@@ -3774,6 +5235,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Joining the art club helped her make two close friends."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'settling in' mean when moving somewhere new?",
           "qFa": "عبارت «settling in» هنگام رفتن به جای جدید یعنی چه؟",
           "options": [
@@ -3785,6 +5247,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "settle in یعنی جا افتادن و احساس راحتی پیدا کردن در محیط جدید.",
           "explainEn": "It means gradually feeling comfortable in a new home or city."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What can we infer about why Mitra's husband succeeded professionally?",
+          "qFa": "دربارهٔ دلیل موفقیت شغلی همسر میترا چه استنباطی می‌شود کرد؟",
+          "options": [
+            "Proactive outreach beat passive waiting",
+            "He already knew the studio owner",
+            "He lowered his prices drastically completely",
+            "He worked online from abroad"
+          ],
+          "answer": 0,
+          "explainFa": "به‌جای منتظر ماندن برای آگهی، خودش با نمونه‌کار به استودیوها سر زد و پیش‌قدم شد.",
+          "explainEn": "Walking into studios with his portfolio instead of waiting for ads created his breakthrough."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What is the emotional tone of Mitra's reflections?",
+          "qFa": "لحن احساسی روایت میترا در این مکالمه چگونه است؟",
+          "options": [
+            "Honest, resilient, and hopeful",
+            "Bitter and regretful",
+            "Detached and academic",
+            "Anxious and overwhelmed"
+          ],
+          "answer": 0,
+          "explainFa": "او سختی‌های اول را صادقانه می‌گوید، اما با امید و حس موفقیت خانوادگی از پیشرفتشان یاد می‌کند.",
+          "explainEn": "She is candid about early hardships while radiating resilience and warmth."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "How did Mitra's husband get his first local studio opportunity?",
+          "qFa": "همسر میترا اولین فرصت کاری در استودیوی محلی را چطور به دست آورد؟",
+          "options": [
+            "Through a newspaper ad",
+            "Invited for a guest week",
+            "Via an online auction",
+            "Through his daughter's school"
+          ],
+          "answer": 1,
+          "explainFa": "صاحب یکی از استودیوها او را برای یک هفتهٔ مهمان (guest week) دعوت کرد.",
+          "explainEn": "One studio owner invited him for a guest week."
         }
       ]
     },
@@ -3853,6 +5357,46 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "I will print a test proof tonight and bring two variations to Thursday's critique.",
           "fa": "امشب یک نمونهٔ چاپی آزمایشی می‌گیرم و دو نسخهٔ متفاوت برای نقد پنجشنبه می‌آورم."
+        },
+        {
+          "role": "A",
+          "en": "Quick tip before you print: step back at least three meters and squint—if the hierarchy still holds, you nailed it.",
+          "fa": "یک نکتهٔ سریع قبل از چاپ: حداقل سه متر عقب برو و چشم‌هایت را نیمه‌باز کن؛ اگر سلسله‌مراتب بصری هنوز خواناست، عالی کار کرده‌ای."
+        },
+        {
+          "role": "B",
+          "en": "Oh, the squint test! I completely forgot that trick from first-year typography.",
+          "fa": "اوه، تستِ نیمه‌باز کردن چشم! این ترفند تایپوگرافی سال اول را کاملاً فراموش کرده بودم."
+        },
+        {
+          "role": "A",
+          "en": "It never fails. Also, notice how much breathing room you gave the margins—don't sacrifice that when enlarging the title.",
+          "fa": "هیچ‌وقت خطا نمی‌کند. راستی، ببین چقدر فضای تنفس به حاشیه‌ها داده‌ای؛ وقتی تیتر را بزرگ‌تر می‌کنی آن را فدا نکن."
+        },
+        {
+          "role": "B",
+          "en": "Good reminder—I am tempted to cram things in when I revise, which usually muddies the layout.",
+          "fa": "یادآوری خوبی بود؛ موقع اصلاح وسوسه می‌شوم همه‌چیز را فشرده کنم که معمولاً چیدمان را شلوغ می‌کند."
+        },
+        {
+          "role": "A",
+          "en": "Self-awareness like that will save you hours in client work. Are you entering this poster in the spring showcase?",
+          "fa": "این خودآگاهی در کار با مشتری ساعت‌ها وقتت را نجات می‌دهد. این پوستر را به نمایشگاه بهاره هم می‌فرستی؟"
+        },
+        {
+          "role": "B",
+          "en": "I wasn't sure it was ready, honestly, but after today's tweaks I think I will submit it!",
+          "fa": "راستش مطمئن نبودم آماده باشد، ولی بعد از اصلاحات امروز فکر کنم ارسالش کنم!"
+        },
+        {
+          "role": "A",
+          "en": "You definitely should—it has a distinctive voice that stands out from generic templates.",
+          "fa": "حتماً باید بفرستی؛ صدای بصری متمایزی دارد که از قالب‌های تکراری کاملاً جدا می‌شود."
+        },
+        {
+          "role": "B",
+          "en": "Thank you so much for the candid feedback—I feel way more confident about the next draft.",
+          "fa": "خیلی ممنون از بازخورد صریح و سازنده‌تان؛ نسبت به نسخهٔ بعدی خیلی اعتمادبه‌نفس بیشتری دارم."
         }
       ],
       "phrases": [
@@ -3883,6 +5427,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "Why did Tara choose a muted color palette?",
           "qFa": "چرا تارا پالت رنگی ملایم انتخاب کرده بود؟",
           "options": [
@@ -3896,6 +5441,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "She wanted the viewer's eye to land directly on the red typography."
         },
         {
+          "skill": "comprehension",
           "qEn": "What was the instructor's main concern?",
           "qFa": "نگرانی اصلی استاد دربارهٔ پوستر چه بود؟",
           "options": [
@@ -3909,6 +5455,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "The instructor questioned readability from across a crowded hallway."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'Good catch!' mean when receiving feedback?",
           "qFa": "عبارت «Good catch!» هنگام دریافت بازخورد یعنی چه؟",
           "options": [
@@ -3920,6 +5467,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "یعنی آفرین، نکتهٔ مهمی را متوجه شدی.",
           "explainEn": "It acknowledges that someone noticed an important detail or flaw."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What can we infer about Tara's attitude toward critique?",
+          "qFa": "دربارهٔ برخورد تارا با نقد هنری چه می‌توان استنباط کرد؟",
+          "options": [
+            "She uses feedback to grow",
+            "She resents any suggestions",
+            "She prefers copying templates",
+            "She dislikes printing proofs"
+          ],
+          "answer": 0,
+          "explainFa": "تارا بدون گارد نقدها را می‌پذیرد، نقطه‌ضعف خودش را می‌شناسد و با اعتمادبه‌نفس بیشتری اصلاح می‌کند.",
+          "explainEn": "She welcomes candid critique, recognizes her own habits, and leaves more confident."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How would you describe the instructor's feedback style?",
+          "qFa": "سبک و لحن بازخورد استاد چگونه است؟",
+          "options": [
+            "Encouraging yet constructively specific",
+            "Harsh and overly critical",
+            "Vague and unhelpful",
+            "Indifferent and rushed"
+          ],
+          "answer": 0,
+          "explainFa": "استاد هم نقاط قوت (ترکیب‌بندی، حاشیه‌ها، صدای متمایز) را تحسین می‌کند و هم راه‌حل دقیق می‌دهد.",
+          "explainEn": "The instructor balances genuine praise with actionable, specific advice."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What does the instructor warn Tara NOT to sacrifice when enlarging the title?",
+          "qFa": "استاد هشدار می‌دهد تارا هنگام بزرگ‌تر کردن تیتر چه چیزی را فدا نکند؟",
+          "options": [
+            "The red typography",
+            "The margin breathing room",
+            "The paper thickness",
+            "The exhibition deadline"
+          ],
+          "answer": 1,
+          "explainFa": "استاد گفت فضای تنفس حاشیه‌ها (breathing room in the margins) را فدا نکند.",
+          "explainEn": "She should not sacrifice the breathing room in the margins."
         }
       ]
     },
@@ -3988,6 +5577,46 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Wonderful. I will send over the updated agreement with a fifty-percent deposit link today.",
           "fa": "فوق‌العاده. امروز قرارداد به‌روزشده را همراه با لینک پیش‌پرداخت پنجاه‌درصدی برایتان می‌فرستم."
+        },
+        {
+          "role": "A",
+          "en": "One quick question about ownership—once the final invoice clears, do we receive all editable source files?",
+          "fa": "یک سؤال سریع دربارهٔ مالکیت؛ بعد از تسویهٔ فاکتور نهایی، همهٔ فایل‌های لایه‌باز و قابل‌ویرایش را می‌گیریم؟"
+        },
+        {
+          "role": "B",
+          "en": "Yes, full commercial rights and organized source files transfer automatically upon final payment.",
+          "fa": "بله، مالکیت کامل تجاری و فایل‌های سورس مرتب‌شده بلافاصله پس از پرداخت نهایی منتقل می‌شود."
+        },
+        {
+          "role": "A",
+          "en": "Awesome. And if we need seasonal updates next quarter, can we book you on a light retainer?",
+          "fa": "عالی. و اگر فصل آینده نیاز به به‌روزرسانی فصلی داشتیم، می‌توانیم قرارداد نگهداری سبک ببندیم؟"
+        },
+        {
+          "role": "B",
+          "en": "I would love that—retainer clients get priority turnaround and a slightly discounted hourly rate.",
+          "fa": "خیلی خوشحال می‌شوم؛ مشتریان قرارداد نگهداری اولویت تحویل و نرخ ساعتی با تخفیف جزئی دارند."
+        },
+        {
+          "role": "A",
+          "en": "It is refreshing working with someone who spells out terms so clearly upfront.",
+          "fa": "کار کردن با کسی که شرایط را این‌قدر شفاف از ابتدا می‌گوید واقعاً دلپذیر است."
+        },
+        {
+          "role": "B",
+          "en": "Clear expectations keep projects fun for everyone—no awkward surprises at the finish line.",
+          "fa": "انتظارات شفاف باعث می‌شود پروژه برای همه لذت‌بخش بماند؛ بدون غافلگیری ناخوشایند در خط پایان."
+        },
+        {
+          "role": "A",
+          "en": "Send that agreement over whenever you are ready, and I will sign it before five.",
+          "fa": "هر وقت آماده بود قرارداد را بفرست تا قبل از ساعت ۵ امضایش کنم."
+        },
+        {
+          "role": "B",
+          "en": "It will be in your inbox within twenty minutes—excited to kick this off!",
+          "fa": "ظرف بیست دقیقه در ایمیلتان است؛ برای شروع کار خیلی هیجان‌زده‌ام!"
         }
       ],
       "phrases": [
@@ -4018,6 +5647,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "How many revision rounds does Behzad include in the standard scope?",
           "qFa": "بهزاد در چارچوب استاندارد چند دور اصلاح در نظر می‌گیرد؟",
           "options": [
@@ -4031,6 +5661,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "He structures projects with two focused revision rounds."
         },
         {
+          "skill": "comprehension",
           "qEn": "How does the client avoid paying the rush fee?",
           "qFa": "مشتری چطور از پرداخت هزینهٔ کار فوری معاف می‌شود؟",
           "options": [
@@ -4044,6 +5675,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Moving the launch to Wednesday afternoon waives the rush fee."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'waive the fee' mean?",
           "qFa": "عبارت «waive the fee» به چه معناست؟",
           "options": [
@@ -4055,6 +5687,48 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "waive یعنی از دریافت آن هزینه یا شرط صرف‌نظر کردن.",
           "explainEn": "To waive a fee means to agree not to charge it."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why is the client already asking about a quarterly retainer?",
+          "qFa": "چرا مشتری همین الان دربارهٔ قرارداد نگهداری فصلی می‌پرسد؟",
+          "options": [
+            "Behzad's clarity built strong trust",
+            "They expect the site to break",
+            "They want to cancel Monday",
+            "They lack an internal budget"
+          ],
+          "answer": 0,
+          "explainFa": "مشتری گفت شفافیت بهزاد از همان ابتدا خیلی دلپذیر است و باعث اعتماد برای همکاری بلندمدت شده.",
+          "explainEn": "Behzad's transparent boundaries built enough trust that the client wants an ongoing relationship."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Behzad maintain his boundaries during the negotiation?",
+          "qFa": "لحن بهزاد هنگام حفظ چارچوب‌های کاری‌اش در مذاکره چگونه است؟",
+          "options": [
+            "Firm, transparent, and collaborative",
+            "Rigid and unwilling to compromise",
+            "Apologetic and overly hesitant",
+            "Aggressive about extra fees"
+          ],
+          "answer": 0,
+          "explainFa": "بهزاد بدون تندی مرزها را حفظ می‌کند و هم‌زمان گزینهٔ منصفانه (تغییر روز به چهارشنبه) می‌دهد.",
+          "explainEn": "He sets clear boundaries firmly while offering constructive win-win alternatives."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "When do full commercial rights and source files transfer to the client?",
+          "qFa": "مالکیت کامل تجاری و فایل‌های سورس چه زمانی به مشتری منتقل می‌شود؟",
+          "options": [
+            "Before the first draft",
+            "Upon final payment",
+            "After thirty trial days",
+            "Only with a retainer"
+          ],
+          "answer": 1,
+          "explainFa": "بلافاصله پس از تسویهٔ پرداخت نهایی (upon final payment).",
+          "explainEn": "They transfer automatically upon final payment."
         }
       ]
     },
@@ -4123,6 +5797,46 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Way ahead of you—I am turning off notifications all weekend!",
           "fa": "از تو جلوترم؛ کل آخر هفته اعلان‌ها را خاموش می‌کنم!"
+        },
+        {
+          "role": "A",
+          "en": "Seriously though, what surprised you most about running your own workshop from start to finish?",
+          "fa": "جدی میگم، دربارهٔ برگزاری کارگاه خودت از صفر تا صد چه چیزی بیشتر از همه غافلگیرت کرد؟"
+        },
+        {
+          "role": "B",
+          "en": "How much nerve it takes to hit 'publish'—I almost talked myself out of launching twice!",
+          "fa": "اینکه زدن دکمهٔ «انتشار» چقدر جرأت می‌خواهد؛ دو بار نزدیک بود خودم را از شروعش منصرف کنم!"
+        },
+        {
+          "role": "A",
+          "en": "Classic imposter syndrome! Good thing you pushed through instead of waiting for perfection.",
+          "fa": "سندرم ایمپاسترِ کلاسیک! چه خوب که ادامه دادی به‌جای اینکه منتظر کمالِ محض بمانی."
+        },
+        {
+          "role": "B",
+          "en": "Totally. Half the attendees messaged me afterward saying they loved how practical and unscripted it felt.",
+          "fa": "کاملاً. نصف شرکت‌کننده‌ها بعدش پیام دادند که عاشق عملی و طبیعی بودنش شده بودند."
+        },
+        {
+          "role": "A",
+          "en": "See? People connect with real energy way more than polished perfection.",
+          "fa": "دیدی؟ آدم‌ها با انرژی واقعی خیلی بیشتر ارتباط می‌گیرند تا کمالِ مصنوعی."
+        },
+        {
+          "role": "B",
+          "en": "Lesson learned! Next cohort I am capping at twenty seats and pre-recording the setup guide.",
+          "fa": "درسش را گرفتم! دورهٔ بعدی را روی ۲۰ نفر محدود می‌کنم و راهنمای شروع را از قبل ضبط می‌کنم."
+        },
+        {
+          "role": "A",
+          "en": "Smart scaling—more impact, half the stress. Let's toast to your next chapter!",
+          "fa": "رشد هوشمندانه؛ اثرگذاری بیشتر با نصف استرس. به افتخار فصل جدیدت!"
+        },
+        {
+          "role": "B",
+          "en": "Cheers to that—and thanks for always being my toughest cheerleader, Alex!",
+          "fa": "به سلامتی؛ و ممنون که همیشه پرانرژی‌ترین مشوق من بودی الکس!"
         }
       ],
       "phrases": [
@@ -4153,6 +5867,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "How fast did Yasamin's online workshop sell out?",
           "qFa": "ظرفیت کارگاه آنلاین یاسمین ظرف چه مدتی پر شد؟",
           "options": [
@@ -4166,6 +5881,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Every single spot sold out in forty-eight hours."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'get a project off the ground' mean?",
           "qFa": "اصطلاح «get a project off the ground» یعنی چه؟",
           "options": [
@@ -4179,6 +5895,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It means to successfully start or launch a project."
         },
         {
+          "skill": "comprehension",
           "qEn": "Why does Yasamin say she needs to 'pace herself'?",
           "qFa": "چرا یاسمین می‌گوید باید ریتم خودش را تنظیم کند (pace herself)؟",
           "options": [
@@ -4190,13 +5907,55 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 0,
           "explainFa": "تا دچار فرسودگی شغلی (burn out) نشود.",
           "explainEn": "So she does not burn out next time."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why did Yasamin almost talk herself out of launching?",
+          "qFa": "چرا یاسمین دو بار نزدیک بود خودش را از انتشار کارگاه منصرف کند؟",
+          "options": [
+            "Self-doubt and fear of imperfection",
+            "Lack of internet at her desk",
+            "Low interest from her friends",
+            "A conflict with her day job"
+          ],
+          "answer": 0,
+          "explainFa": "الکس آن را سندرم ایمپاستر و منتظر ماندن برای کمالِ مطلق نامید.",
+          "explainEn": "She struggled with self-doubt and waiting for perfection (imposter syndrome)."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What is the tone of Alex and Yasamin's conversation?",
+          "qFa": "لحن گفت‌وگوی الکس و یاسمین چگونه است؟",
+          "options": [
+            "Warm, upbeat, and supportive",
+            "Competitive and mildly jealous",
+            "Formal and analytical",
+            "Stressed and pessimistic"
+          ],
+          "answer": 0,
+          "explainFa": "شوخی‌های دوستانه، تبریک صمیمی و تشویق دوطرفه فضایی بسیار گرم و حمایتی ساخته است.",
+          "explainEn": "Their banter is warm, celebratory, and genuinely supportive."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What change will Yasamin make for her next cohort?",
+          "qFa": "یاسمین برای دورهٔ بعدی چه تغییری اعمال می‌کند؟",
+          "options": [
+            "Cap it at twenty seats",
+            "Make it completely free",
+            "Cancel live Q&A sessions",
+            "Double the ticket price"
+          ],
+          "answer": 0,
+          "explainFa": "ظرفیت را روی ۲۰ نفر می‌بندد و راهنمای اولیه را از قبل ضبط می‌کند.",
+          "explainEn": "She will cap it at twenty seats and pre-record the setup guide."
         }
       ]
     },
     {
       "id": "aef-5-01",
       "bookId": "level5",
-      "cefr": "C1–C2",
+      "cefr": "C1",
       "unit": "Colloquial English 1 · Unit 1–2",
       "titleEn": "Nuanced Debate & Strategic Hedging",
       "titleFa": "مناظرهٔ حرفه‌ای و نرم‌گویی هوشمندانه",
@@ -4258,6 +6017,66 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Agreed. Measuring outcomes over a quarter will give us far stronger evidence than intuition alone.",
           "fa": "موافقم. سنجش نتایج در یک فصل شواهد بسیار محکم‌تری از حدس و گمان صرف به ما می‌دهد."
+        },
+        {
+          "role": "A",
+          "en": "One nuance we shouldn't overlook is how different departments experience hybrid policies differently.",
+          "fa": "یک ظرافت که نباید نادیده بگیریم این است که واحدهای مختلف سیاست کاری ترکیبی را متفاوت تجربه می‌کنند."
+        },
+        {
+          "role": "B",
+          "en": "True—an engineering squad shipping asynchronous code has very different rhythms from a client-facing design desk.",
+          "fa": "درست است؛ یک تیم فنی که کد ناهم‌زمان تحویل می‌دهد ریتم بسیار متفاوتی از میز طراحی روبه‌روی مشتری دارد."
+        },
+        {
+          "role": "A",
+          "en": "So rather than a rigid company-wide decree, you are advocating team-level charters within broad guardrails?",
+          "fa": "پس به‌جای یک بخشنامهٔ خشک سراسری، طرفدار منشورهای سطح تیم در چارچوب مرزهای کلی هستی؟"
+        },
+        {
+          "role": "B",
+          "en": "Exactly. Autonomy paired with clear deliverables consistently outperforms blanket mandates.",
+          "fa": "دقیقاً. استقلال در کنار خروجی‌های شفاف، همواره بهتر از اجبارهای یکسان برای همه عمل می‌کند."
+        },
+        {
+          "role": "A",
+          "en": "How would you address senior managers who equate empty desks with declining commitment?",
+          "fa": "با مدیران ارشدی که میزهای خالی را مساوی کاهش تعهد می‌دانند چطور برخورد می‌کنی؟"
+        },
+        {
+          "role": "B",
+          "en": "By shifting their dashboards from attendance metrics to cycle time, quality scores, and customer retention.",
+          "fa": "با تغییر داشبوردهایشان از شاخص حضور فیزیکی به زمان تحویل، نمرهٔ کیفیت و ماندگاری مشتری."
+        },
+        {
+          "role": "A",
+          "en": "Still, onboarding junior hires remotely can be genuinely isolating if no one structures mentorship.",
+          "fa": "بااین‌حال، جذب نیروهای تازه‌کار به‌صورت دورکار اگر منتورینگ ساختاریافته نباشد می‌تواند واقعاً منزوی‌کننده باشد."
+        },
+        {
+          "role": "B",
+          "en": "I completely agree—pairing every newcomer with an in-office buddy during their first sixty days solves most of that.",
+          "fa": "کاملاً موافقم؛ همراه کردن هر تازه‌وارد با یک همکار راهنما در دفتر طی شصت روز اول بخش بزرگی از این مشکل را حل می‌کند."
+        },
+        {
+          "role": "A",
+          "en": "What if employees live in different time zones? Anchor days alone won't bridge a six-hour gap.",
+          "fa": "اگر کارکنان در مناطق زمانی مختلف باشند چه؟ روزهای حضور مشترک به‌تنهایی شکاف شش‌ساعته را پر نمی‌کند."
+        },
+        {
+          "role": "B",
+          "en": "In distributed teams, core overlap windows of three hours plus crisp written documentation carry the weight.",
+          "fa": "در تیم‌های پراکنده، سه ساعت هم‌پوشانی زمانی در کنار مستندسازی دقیق کتبی بار هماهنگی را به دوش می‌کشد."
+        },
+        {
+          "role": "A",
+          "en": "You have clearly thought through the edge cases—would you co-author the pilot memo with me for Monday's board review?",
+          "fa": "کاملاً پیداست به همهٔ حالت‌های مرزی فکر کرده‌ای؛ موافقی یادداشت طرح آزمایشی را برای جلسهٔ هیئت‌مدیرهٔ دوشنبه با هم بنویسیم؟"
+        },
+        {
+          "role": "B",
+          "en": "Gladly. Let's include a ninety-day review clause so skeptics see we are committed to real data, not ideology.",
+          "fa": "با کمال میل. بیایید بند بازنگری نودروزه هم بگذاریم تا منتقدان ببینند پایبند دادهٔ واقعی هستیم، نه تعصب."
         }
       ],
       "phrases": [
@@ -4288,6 +6107,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "What does Kian say full-time office mandates mistakenly confuse?",
           "qFa": "کیان می‌گوید اجبار به حضور تمام‌وقت کدام دو چیز را اشتباه می‌گیرد؟",
           "options": [
@@ -4301,6 +6121,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "He argues it conflates visibility with productivity."
         },
         {
+          "skill": "comprehension",
           "qEn": "What compromise does Claire suggest testing first?",
           "qFa": "کلر چه راه‌حل میانه‌ای را برای آزمایش اولیه پیشنهاد می‌دهد؟",
           "options": [
@@ -4314,6 +6135,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "She suggests piloting two structured anchor days."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'conflate' mean in academic or business English?",
           "qFa": "فعل «conflate» در انگلیسی حرفه‌ای و آکادمیک به چه معناست؟",
           "options": [
@@ -4325,13 +6147,55 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "conflate یعنی دو موضوع جداگانه را به اشتباه با هم یکی دانستن.",
           "explainEn": "It means combining or confusing two separate concepts as one."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why does Kian suggest adding a 90-day review clause to the pilot memo?",
+          "qFa": "چرا کیان پیشنهاد می‌دهد بند بازنگری ۹۰روزه به یادداشت طرح آزمایشی اضافه شود؟",
+          "options": [
+            "To reassure skeptical board members",
+            "To end remote work in three months",
+            "To delay hiring new engineers",
+            "To avoid writing documentation"
+          ],
+          "answer": 0,
+          "explainFa": "کیان گفت تا منتقدان ببینند تصمیم بر پایهٔ دادهٔ واقعی است نه تعصب.",
+          "explainEn": "So skeptics see the policy is driven by real evidence rather than ideology."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How would you describe the debating tone between Claire and Kian?",
+          "qFa": "لحن مناظره بین کلر و کیان چگونه است؟",
+          "options": [
+            "Analytical, diplomatic, and constructive",
+            "Hostile, stubborn, and sarcastic",
+            "Casual, unfocused, and humorous",
+            "Defensive and emotionally charged"
+          ],
+          "answer": 0,
+          "explainFa": "هر دو از نرم‌گویی، پذیرش نکات درست طرف مقابل و پیشنهادهای داده‌محور استفاده می‌کنند.",
+          "explainEn": "Both hedge politely, concede valid points, and converge on a data-driven pilot."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "How does Kian propose supporting junior hires during onboarding?",
+          "qFa": "کیان برای حمایت از نیروهای تازه‌کار در شروع همکاری چه پیشنهادی می‌دهد؟",
+          "options": [
+            "An in-office buddy for 60 days",
+            "Five full days in the office forever",
+            "Weekly written exams on policy",
+            "Working completely alone at first"
+          ],
+          "answer": 0,
+          "explainFa": "همراه کردن هر تازه‌وارد با یک همکار راهنما در دفتر به مدت ۶۰ روز.",
+          "explainEn": "Pairing every newcomer with an in-office buddy for their first sixty days."
         }
       ]
     },
     {
       "id": "aef-5-02",
       "bookId": "level5",
-      "cefr": "C1–C2",
+      "cefr": "C1",
       "unit": "Colloquial English 2 · Unit 3–4",
       "titleEn": "Persuasive Pitching & Executive Negotiation",
       "titleFa": "ارائهٔ متقاعدکننده و مذاکره در سطح مدیریتی",
@@ -4393,6 +6257,66 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Completely—so long as the benchmarks are mutually agreed upon upfront, alignment benefits both sides.",
           "fa": "کاملاً؛ تا وقتی معیارها از ابتدا با توافق دوطرفه مشخص شوند، هم‌سویی به نفع هر دو طرف است."
+        },
+        {
+          "role": "A",
+          "en": "Let's pressure-test your competitive moat for a moment: what stops a giant incumbent from copying your Persian track?",
+          "fa": "بیایید مزیت رقابتی‌تان را کمی محک بزنیم: چه چیزی جلوی یک شرکت غول‌پیکر را می‌گیرد که مسیر فارسی شما را کپی کند؟"
+        },
+        {
+          "role": "B",
+          "en": "Global giants optimize for uniform templates across forty languages; they rarely invest in culturally rooted pedagogy or offline reliability.",
+          "fa": "غول‌های جهانی برای قالب‌های یکسان در چهل زبان بهینه‌سازی می‌کنند؛ به‌ندرت روی آموزش ریشه‌دار فرهنگی یا کارکرد کاملاً آفلاین سرمایه‌گذاری می‌کنند."
+        },
+        {
+          "role": "A",
+          "en": "Fair point—localization is usually treated as an afterthought. How resilient is your infrastructure when connectivity drops?",
+          "fa": "نکتهٔ درستی است؛ بومی‌سازی معمولاً کار درجه دو دیده می‌شود. زیرساخت شما هنگام افت اینترنت چقدر مقاوم است؟"
+        },
+        {
+          "role": "B",
+          "en": "Every core lesson, dialogue, and review runs locally on the device; online features degrade gracefully without blocking study.",
+          "fa": "تک‌تک درس‌های اصلی، مکالمه‌ها و مرورها روی خود دستگاه اجرا می‌شود؛ امکانات آنلاین هم بدون متوقف کردن مطالعه، نرم غیرفعال می‌شوند."
+        },
+        {
+          "role": "A",
+          "en": "That is a meaningful architectural advantage. What about monetization in regions with currency friction?",
+          "fa": "این یک مزیت معماری واقعی است. دربارهٔ درآمدزایی در مناطقی با محدودیت پرداخت ارزی چطور؟"
+        },
+        {
+          "role": "B",
+          "en": "We pair direct diaspora subscriptions with B2B licensing to independent language studios and family bundles.",
+          "fa": "اشتراک مستقیم کاربران خارج از کشور را با فروش لایسنس به آموزشگاه‌های مستقل و بسته‌های خانوادگی ترکیب می‌کنیم."
+        },
+        {
+          "role": "A",
+          "en": "Smart diversification. Who on your team owns curriculum quality as you expand into higher proficiency tiers?",
+          "fa": "تنوع‌بخشی هوشمندانه‌ای است. با گسترش به سطوح بالاتر، چه کسی در تیم شما مسئول کیفیت آموزشی است؟"
+        },
+        {
+          "role": "B",
+          "en": "Our lead instructional designer audits every unit against CEFR benchmarks and real learner error logs before release.",
+          "fa": "طراح ارشد آموزشی ما پیش از انتشار، هر بخش را با معیارهای CEFR و گزارش خطاهای واقعی زبان‌آموزان ممیزی می‌کند."
+        },
+        {
+          "role": "A",
+          "en": "I like that discipline. How quickly could you share your cohort retention breakdown for the past six months?",
+          "fa": "این انضباط را دوست دارم. چقدر سریع می‌توانید تفکیک ماندگاری کاربران شش ماه گذشته را ارسال کنید؟"
+        },
+        {
+          "role": "B",
+          "en": "Our data room is already updated—I can grant your partner team access within the hour.",
+          "fa": "اتاق دادهٔ ما همین الان به‌روز است؛ ظرف یک ساعت می‌توانم به تیم شرکایتان دسترسی بدهم."
+        },
+        {
+          "role": "A",
+          "en": "Impressive readiness. Let's schedule a diligence call with my technical advisor on Thursday morning.",
+          "fa": "آمادگی چشمگیری است. بیایید صبح پنجشنبه یک تماس ارزیابی فنی با مشاور تکنولوژی من بگذاریم."
+        },
+        {
+          "role": "B",
+          "en": "Thursday works seamlessly—I will circulate a concise agenda and our architecture brief beforehand.",
+          "fa": "پنجشنبه کاملاً مناسب است؛ پیشاپیش یک دستورجلسهٔ خلاصه و معرفی معماری را می‌فرستم."
         }
       ],
       "phrases": [
@@ -4423,6 +6347,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "How do over 60% of Shayan's new users discover the app?",
           "qFa": "بیش از ۶۰ درصد کاربران جدید شایان چطور با برنامه آشنا می‌شوند؟",
           "options": [
@@ -4436,6 +6361,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Over 60% come organically via word of mouth and family sharing."
         },
         {
+          "skill": "comprehension",
           "qEn": "What investment structure does the investor propose?",
           "qFa": "سرمایه‌گذار چه ساختاری برای پرداخت سرمایه پیشنهاد می‌دهد؟",
           "options": [
@@ -4449,6 +6375,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Two tranches linked to agreed performance benchmarks."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'upfront' mean in 'agreed upon upfront'?",
           "qFa": "کلمهٔ «upfront» در عبارت «agreed upon upfront» یعنی چه؟",
           "options": [
@@ -4460,13 +6387,55 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "upfront یعنی شفاف و صریح از همان ابتدا.",
           "explainEn": "It means settled openly at the very beginning."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why is the investor scheduling a Thursday call with a technical advisor?",
+          "qFa": "چرا سرمایه‌گذار برای پنجشنبه تماس با مشاور فنی تنظیم می‌کند؟",
+          "options": [
+            "Shayan's pitch sparked serious interest",
+            "The investor plans to reject the deal",
+            "Shayan forgot to bring retention data",
+            "The app crashed during the meeting"
+          ],
+          "answer": 0,
+          "explainFa": "تحسین آمادگی و ورود به مرحلهٔ ارزیابی فنی (diligence) نشانگر علاقهٔ جدی به سرمایه‌گذاری است.",
+          "explainEn": "Moving to technical due diligence shows the investor is seriously considering funding the venture."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Shayan respond to tough, skeptical investor questions?",
+          "qFa": "لحن و شیوهٔ پاسخ‌گویی شایان به سؤال‌های سخت سرمایه‌گذار چگونه است؟",
+          "options": [
+            "Composed, evidence-based, and poised",
+            "Defensive and visibly flustered",
+            "Vague and overly optimistic",
+            "Dismissive of business risks"
+          ],
+          "answer": 0,
+          "explainFa": "شایان بدون حالت تدافعی، با عدد و معماری مشخص و آمادگی کامل پاسخ می‌دهد.",
+          "explainEn": "He stays calm, directly addresses every risk with specifics, and backs claims with data."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "How does the app handle weak or absent internet connections?",
+          "qFa": "برنامه هنگام ضعیف یا قطع بودن اینترنت چطور عمل می‌کند؟",
+          "options": [
+            "Core lessons run locally offline",
+            "It locks out all study modules",
+            "It deletes cached dialogues",
+            "It requires paid roaming data"
+          ],
+          "answer": 0,
+          "explainFa": "همهٔ درس‌ها، مکالمه‌ها و مرورها به‌صورت محلی و آفلاین روی دستگاه اجرا می‌شوند.",
+          "explainEn": "Every core lesson, dialogue, and review runs locally on the device."
         }
       ]
     },
     {
       "id": "aef-5-03",
       "bookId": "level5",
-      "cefr": "C1–C2",
+      "cefr": "C1",
       "unit": "Colloquial English 3 · Unit 5–6",
       "titleEn": "Subtle Humor, Irony & Reading Between the Lines",
       "titleFa": "طنز ظریف، کنایه و درک لحن پنهان در گفت‌وگو",
@@ -4528,6 +6497,66 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Best suggestion I have heard all evening—my feet will thank you profusely.",
           "fa": "بهترین پیشنهادی است که کل امشب شنیده‌ام؛ پاهایم بی‌نهایت از تو تشکر خواهند کرد."
+        },
+        {
+          "role": "A",
+          "en": "Speaking of over-explaining, did you read the wall placard beside the giant metal cube?",
+          "fa": "حرف از زیادی توضیح دادن شد؛ آن تابلوی دیواری کنار مکعب فلزی بزرگ را خواندی؟"
+        },
+        {
+          "role": "B",
+          "en": "I tried twice! It claimed the cube 'interrogates the ephemeral weight of suburban silence.'",
+          "fa": "دو بار تلاش کردم! ادعا کرده بود مکعب «وزنِ ناپایدارِ سکوتِ حومه‌نشینی را به چالش می‌کشد»."
+        },
+        {
+          "role": "A",
+          "en": "Honestly, it looked suspiciously like an air-conditioning vent someone forgot to paint.",
+          "fa": "راستش به‌طرز مشکوکی شبیه دریچهٔ کولری بود که کسی یادش رفته بود رنگش بزند."
+        },
+        {
+          "role": "B",
+          "en": "Careful—if a critic overhears you, they will call your remark a 'bold populist critique.'",
+          "fa": "مراقب باش؛ اگر یک منتقد بشنود، حرفت را «نقد جسورانهٔ عوام‌گرایانه» نام‌گذاری می‌کند."
+        },
+        {
+          "role": "A",
+          "en": "Fair warning! In all seriousness though, why do you think art writing gets so tangled in buzzwords?",
+          "fa": "هشدار به‌جایی بود! اما جدا از شوخی، به نظرت چرا متن‌های هنری این‌قدر درگیر اصطلاحات پیچیده می‌شوند؟"
+        },
+        {
+          "role": "B",
+          "en": "Probably insecurity—when people worry a piece might feel too simple, they wrap it in intimidating vocabulary.",
+          "fa": "احتمالاً از سر ناامنی؛ وقتی می‌ترسند اثری زیادی ساده به نظر برسد، در واژگان مرعوب‌کننده می‌پیچندش."
+        },
+        {
+          "role": "A",
+          "en": "Whereas the charcoal artist barely wrote two sentences, and every single visitor stood silent in front of her work.",
+          "fa": "در حالی که هنرمند کارهای زغال به‌زور دو جمله نوشته بود و تک‌تک بازدیدکنندگان در سکوت جلوی اثرش می‌ایستادند."
+        },
+        {
+          "role": "B",
+          "en": "Right? Restraint takes far more confidence than spectacle—whether in drawing, speech, or writing.",
+          "fa": "دقیقاً! خویشتن‌داری اعتمادبه‌نفس خیلی بیشتری می‌خواهد تا هیاهو؛ چه در طراحی، چه در سخنرانی و چه در نوشتن."
+        },
+        {
+          "role": "A",
+          "en": "Wait—isn't there a cozy neighborhood bistro two blocks east of here with homemade soup?",
+          "fa": "صبر کن؛ دو خیابان آن‌طرف‌تر سمت شرق یک بیستروی دنج محلی نیست که سوپ خانگی دارد؟"
+        },
+        {
+          "role": "B",
+          "en": "Yes, Cedar Table! And they never describe their bread as 'a deconstructed harvest meditation.'",
+          "fa": "بله، سِدار تیبل! و هیچ‌وقت نانشان را «تأملِ واسازی‌شدهٔ فصل درو» توصیف نمی‌کنند."
+        },
+        {
+          "role": "A",
+          "en": "Sold! Let's grab our coats before the curator corners us for feedback.",
+          "fa": "قبول شد! بیا پالتوهایمان را برداریم قبل از اینکه کیوریتور گیرمان بیندازد و نظر بخواهد."
+        },
+        {
+          "role": "B",
+          "en": "Lead the way—I have never been more ready for plain soup and plain English!",
+          "fa": "جلو بیفت؛ هیچ‌وقت این‌قدر آمادهٔ سوپ ساده و انگلیسیِ بی‌تکلف نبوده‌ام!"
         }
       ],
       "phrases": [
@@ -4558,6 +6587,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "What did Mark really mean by calling the speech 'ambitious in length'?",
           "qFa": "منظور واقعی مارک از «ambitious in length» دربارهٔ سخنرانی چه بود؟",
           "options": [
@@ -4571,6 +6601,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It is dry understatement meaning the speech was way too long."
         },
         {
+          "skill": "comprehension",
           "qEn": "Which part of the exhibition did both speakers genuinely admire?",
           "qFa": "هر دو نفر واقعاً کدام بخش نمایشگاه را تحسین کردند؟",
           "options": [
@@ -4584,6 +6615,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "They both loved the charcoal pieces in the back room."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'night and day' describe here?",
           "qFa": "اصطلاح «night and day» اینجا چه چیزی را توصیف می‌کند؟",
           "options": [
@@ -4595,13 +6627,55 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "یعنی تفاوت بسیار فاحش و زمین تا آسمان بین دو چیز.",
           "explainEn": "It highlights a huge contrast between two things."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why do Mark and Nazanin hurry to get their coats at the end?",
+          "qFa": "چرا مارک و نازنین در پایان عجله می‌کنند پالتوهایشان را بردارند؟",
+          "options": [
+            "To avoid giving awkward praise",
+            "Because the gallery is flooding",
+            "Because the bistro closes in five",
+            "To catch the last midnight bus"
+          ],
+          "answer": 0,
+          "explainFa": "می‌خواهند قبل از اینکه کیوریتور نظرشان را بپرسد بروند، چون از سخنرانی و بخشی از نمایشگاه خوششان نیامده بود.",
+          "explainEn": "They want to leave before the curator asks them for feedback on the show."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What defines the humor throughout Mark and Nazanin's conversation?",
+          "qFa": "ویژگی اصلی طنز در طول گفت‌وگوی مارک و نازنین چیست؟",
+          "options": [
+            "Dry, playful understatement and irony",
+            "Harsh personal insults",
+            "Slapstick physical comedy",
+            "Nervous, awkward apologies"
+          ],
+          "answer": 0,
+          "explainFa": "کنایه‌های ظریف دربارهٔ متن‌های پرطمطراق هنری در کنار تحسین صادقانهٔ هنر واقعی، نمونهٔ طنز خشک و هوشمندانه است.",
+          "explainEn": "They use dry irony and playful understatement while remaining genuinely appreciative of real craft."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Why does Nazanin think some art writing relies heavily on buzzwords?",
+          "qFa": "به نظر نازنین چرا برخی متن‌های هنری پر از اصطلاحات پیچیده هستند؟",
+          "options": [
+            "Insecurity about appearing too simple",
+            "Strict rules from art museums",
+            "Translation errors from French",
+            "Limited space on gallery walls"
+          ],
+          "answer": 0,
+          "explainFa": "او گفت احتمالاً از سر ناامنی است؛ وقتی می‌ترسند اثر زیادی ساده به نظر برسد.",
+          "explainEn": "She suspects insecurity—wrapping work in intimidating vocabulary when afraid it feels too simple."
         }
       ]
     },
     {
       "id": "aef-5-04",
       "bookId": "level5",
-      "cefr": "C1–C2",
+      "cefr": "C1",
       "unit": "Colloquial English 4 · Unit 7–8",
       "titleEn": "Cultural Nuance & Complex Storytelling",
       "titleFa": "ظرافت‌های فرهنگی و روایتگری چندلایه",
@@ -4663,6 +6737,66 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Completely—by the end of the evening he was insisting on washing the dishes just to match my mom's warmth.",
           "fa": "کاملاً؛ آخر شب خودش اصرار داشت ظرف‌ها را بشوید تا به گرمیِ مادرم پاسخ بدهد."
+        },
+        {
+          "role": "A",
+          "en": "Have you ever experienced the reverse—where American directness felt jarring to you at first?",
+          "fa": "تا حالا برعکسش را هم تجربه کرده‌ای—جایی که صراحت آمریکایی در ابتدا برایت تکان‌دهنده باشد؟"
+        },
+        {
+          "role": "B",
+          "en": "Oh, definitely! In my first week at work, a colleague said 'I have to run' right in the middle of small talk.",
+          "fa": "اوه، قطعاً! هفتهٔ اول کارم، یک همکار درست وسط گپ‌وگفت گفت «باید بروم»."
+        },
+        {
+          "role": "A",
+          "en": "Let me guess—you wondered for half an hour whether you had accidentally offended her?",
+          "fa": "بگذار حدس بزنم؛ نیم ساعت فکر می‌کردی نکند ناخواسته ناراحتش کرده‌ای؟"
+        },
+        {
+          "role": "B",
+          "en": "Exactly! Back home, leaving abruptly without two rounds of warm goodbyes would signal coldness.",
+          "fa": "دقیقاً! در فرهنگ ما، رفتن ناگهانی بدون دو دور خداحافظی گرم نشانهٔ سردی است."
+        },
+        {
+          "role": "A",
+          "en": "And then the very next morning she probably brought you coffee as if nothing had happened!",
+          "fa": "و احتمالاً فردا صبحش برایت قهوه آورد انگار هیچ اتفاقی نیفتاده!"
+        },
+        {
+          "role": "B",
+          "en": "You read my mind! Once I realized directness here is about respecting time rather than lacking warmth, everything softened.",
+          "fa": "ذهنم را خواندی! وقتی فهمیدم صراحت اینجا به معنی احترام به وقت است نه بی‌مهری، همه‌چیز برایم نرم و قابل‌فهم شد."
+        },
+        {
+          "role": "A",
+          "en": "It is fascinating how two cultures can express kindness in almost opposite ways.",
+          "fa": "شگفت‌انگیز است که دو فرهنگ چطور می‌توانند مهربانی را به دو شکل تقریباً متضاد نشان دهند."
+        },
+        {
+          "role": "B",
+          "en": "Truly—one culture shows care by insisting generously, while the other shows care by taking you at your word.",
+          "fa": "واقعاً؛ یک فرهنگ با اصرار سخاوتمندانه محبت نشان می‌دهد و دیگری با پذیرش مستقیم حرف خودت."
+        },
+        {
+          "role": "A",
+          "en": "Do you find yourself switching styles depending on who you are speaking with?",
+          "fa": "آیا خودت را می‌بینی که بسته به طرف مقابل، سبک رفتارت را عوض می‌کنی؟"
+        },
+        {
+          "role": "B",
+          "en": "Almost automatically now—though I still refuse to let anyone leave my house without at least one cup of tea!",
+          "fa": "الان تقریباً خودکار شده؛ هرچند هنوز اجازه نمی‌دهم کسی بدون حداقل یک فنجان چای از خانه‌ام بیرون برود!"
+        },
+        {
+          "role": "A",
+          "en": "I have to say, that is one cultural habit I hope you never drop.",
+          "fa": "باید بگویم این یکی از آن عادت‌های فرهنگی است که امیدوارم هرگز ترکش نکنی."
+        },
+        {
+          "role": "B",
+          "en": "Not a chance—the kettle is practically part of my identity!",
+          "fa": "عمراً؛ کتری چای عملاً بخشی از هویت من است!"
         }
       ],
       "phrases": [
@@ -4693,6 +6827,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "Why did Parham's mother still bring out fruit, sweets, and tea?",
           "qFa": "چرا مادر پرهام با وجود رد کردن مهمان، باز هم میوه و شیرینی و چای آورد؟",
           "options": [
@@ -4706,6 +6841,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "She assumed he was just being shy and polite."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'an unspoken rule' mean?",
           "qFa": "عبارت «an unspoken rule» چه معنی می‌دهد؟",
           "options": [
@@ -4719,6 +6855,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "A cultural norm understood without being explicitly told."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'click into place' mean in this story?",
           "qFa": "عبارت «click into place» در این داستان چه مفهومی دارد؟",
           "options": [
@@ -4730,13 +6867,55 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "یعنی ناگهان همه‌چیز در ذهن روشن شود و معنی پیدا کند.",
           "explainEn": "It means everything suddenly becomes clear and makes sense."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What helped Parham stop feeling hurt by American directness at work?",
+          "qFa": "چه چیزی باعث شد پرهام دیگر از صراحت آمریکایی در محیط کار دلخور نشود؟",
+          "options": [
+            "Realizing it reflects time respect",
+            "Switching to a remote job",
+            "Asking coworkers for long goodbyes",
+            "Avoiding small talk entirely"
+          ],
+          "answer": 0,
+          "explainFa": "وقتی فهمید صراحت به معنی احترام به وقت است نه بی‌مهری، نگاهش کاملاً عوض شد.",
+          "explainEn": "Understanding that directness signals respect for time rather than coldness reframed it."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What is the tone of Hannah and Parham's cultural exchange?",
+          "qFa": "لحن گفت‌وگوی میان‌فرهنگی هانا و پرهام چگونه است؟",
+          "options": [
+            "Curious, warm, and deeply reflective",
+            "Judgmental of both cultures",
+            "Formal and stiffly polite",
+            "Argumentative and defensive"
+          ],
+          "answer": 0,
+          "explainFa": "هر دو با کنجکاوی محترمانه، شوخ‌طبعی گرم و درک عمیق تفاوت‌های فرهنگی گفت‌وگو می‌کنند.",
+          "explainEn": "Both show warm curiosity, humor, and thoughtful empathy toward both cultural norms."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "According to Parham, how do the two cultures contrast in showing care?",
+          "qFa": "به گفتهٔ پرهام، دو فرهنگ در نشان دادن احترام و محبت چه تفاوتی دارند؟",
+          "options": [
+            "Generous insisting vs. taking at word",
+            "Silent meals vs. loud banquets",
+            "Formal gifts vs. cash envelopes",
+            "Early visits vs. late dinners"
+          ],
+          "answer": 0,
+          "explainFa": "یکی با اصرار سخاوتمندانه (insisting generously) و دیگری با پذیرش مستقیم حرف طرف مقابل (taking you at your word).",
+          "explainEn": "One insists generously, while the other respects you by taking your answer at face value."
         }
       ]
     },
     {
       "id": "aef-5-05",
       "bookId": "level5",
-      "cefr": "C1–C2",
+      "cefr": "C1",
       "unit": "Colloquial English 5 · Unit 9–10",
       "titleEn": "Navigating High-Stakes Medical & Legal Clarity",
       "titleFa": "پرسشگری دقیق و شفاف در موقعیت‌های حساس پزشکی یا اداری",
@@ -4798,6 +6977,66 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "That puts my mind at ease. Could I get those aftercare guidelines in writing before I leave?",
           "fa": "این خیالم را راحت کرد. می‌توانم دستورالعمل‌های مراقبت بعد از عمل را پیش از رفتن کتبی بگیرم؟"
+        },
+        {
+          "role": "A",
+          "en": "Absolutely—our nurse prints a full take-home checklist with the twenty-four-hour on-call number highlighted.",
+          "fa": "حتماً؛ پرستارمان یک چک‌لیست کامل خانگی همراه با شمارهٔ کشیک ۲۴ساعتهٔ هایلایت‌شده چاپ می‌کند."
+        },
+        {
+          "role": "B",
+          "en": "Wonderful. One more detail: since I work with my hands, how soon can I lift anything heavier than five kilos?",
+          "fa": "عالی است. یک جزئیات دیگر: چون کار من دستی است، از کی می‌توانم چیزی سنگین‌تر از پنج کیلو بلند کنم؟"
+        },
+        {
+          "role": "A",
+          "en": "Give yourself a full ten days before heavy lifting, even if you feel completely back to normal on day five.",
+          "fa": "ده روز کامل پیش از بلند کردن بار سنگین به خودتان فرصت دهید، حتی اگر روز پنجم کاملاً حس عادی داشتید."
+        },
+        {
+          "role": "B",
+          "en": "Good thing I asked—I am notoriously bad at resting once the soreness fades.",
+          "fa": "چه خوب که پرسیدم؛ من به‌محض اینکه درد کم شود در استراحت کردن افتضاحم."
+        },
+        {
+          "role": "A",
+          "en": "You are far from alone! Pushing too early is the single most common reason patients prolong recovery.",
+          "fa": "اصلاً تنها نیستید! فشار آوردن زودهنگام رایج‌ترین دلیلی است که بیماران دورهٔ نقاهتشان را طولانی می‌کنند."
+        },
+        {
+          "role": "B",
+          "en": "Noted—I will block off those ten days on my studio calendar so I am not tempted to squeeze in appointments.",
+          "fa": "یادداشت شد؛ آن ده روز را در تقویم استودیو می‌بندم تا وسوسه نشوم نوبت اضافه بگذارم."
+        },
+        {
+          "role": "A",
+          "en": "That is the smartest precaution you can take. Regarding anesthesia, do you have someone confirmed to drive you home?",
+          "fa": "هوشمندانه‌ترین احتیاطی است که می‌توانید بکنید. دربارهٔ بی‌حسی، آیا کسی قطعی هست که شما را تا خانه برساند؟"
+        },
+        {
+          "role": "B",
+          "en": "Yes, my wife is taking the afternoon off and will be waiting right outside the recovery lounge.",
+          "fa": "بله، همسرم بعدازظهر مرخصی گرفته و درست بیرون سالن ریکاوری منتظر خواهد بود."
+        },
+        {
+          "role": "A",
+          "en": "Perfect. We will also schedule your follow-up check for two weeks from Thursday before you walk out today.",
+          "fa": "عالی. پیش از اینکه امروز بروید، ویزیت پیگیری دو هفته بعد از پنجشنبه را هم برایتان ثبت می‌کنیم."
+        },
+        {
+          "role": "B",
+          "en": "Everything feels clear and well organized. Thank you for taking the time to walk through every detail.",
+          "fa": "همه‌چیز شفاف و منظم است. ممنون که وقت گذاشتید و تک‌تک جزئیات را توضیح دادید."
+        },
+        {
+          "role": "A",
+          "en": "My pleasure, Sohrab—informed patients consistently recover smoother and faster.",
+          "fa": "خواهش می‌کنم سهراب؛ بیماران آگاه همواره روند بهبودی آرام‌تر و سریع‌تری دارند."
+        },
+        {
+          "role": "B",
+          "en": "See you Thursday morning at eight sharp!",
+          "fa": "پنجشنبه صبح رأس ساعت هشت می‌بینمتان!"
         }
       ],
       "phrases": [
@@ -4828,6 +7067,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "How long does regaining full stamina usually take?",
           "qFa": "بازگشت کامل توان بدنی معمولاً چقدر طول می‌کشد؟",
           "options": [
@@ -4841,6 +7081,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Full stamina usually takes two weeks."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does 'tapering off' mean in the doctor's advice?",
           "qFa": "عبارت «tapering off» در توضیح پزشک چه معنی دارد؟",
           "options": [
@@ -4854,6 +7095,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "It means gradually decreasing over time."
         },
         {
+          "skill": "comprehension",
           "qEn": "What does Sohrab ask for in writing before leaving?",
           "qFa": "سهراب در پایان چه چیزی را به صورت کتبی درخواست می‌کند؟",
           "options": [
@@ -4865,13 +7107,55 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "سهراب دستورالعمل‌های مراقبت پس از عمل (aftercare guidelines) را کتبی خواست.",
           "explainEn": "He asks for the aftercare guidelines in writing."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why does Sohrab decide to block off ten days on his studio calendar?",
+          "qFa": "چرا سهراب تصمیم می‌گیرد ده روز را در تقویم استودیویش ببندد؟",
+          "options": [
+            "He knows he might overwork early",
+            "His studio is closed for repairs",
+            "His wife asked him to travel",
+            "He forgot the follow-up date"
+          ],
+          "answer": 0,
+          "explainFa": "سهراب اعتراف کرد به محض کم شدن درد استراحت نمی‌کند و ممکن است وسوسه شود نوبت بگیرد.",
+          "explainEn": "He admits he is bad at resting once soreness fades and doesn't want to be tempted."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does the specialist treat Sohrab's detailed questions?",
+          "qFa": "پزشک متخصص با سؤال‌های دقیق سهراب چه برخورد و لحنی دارد؟",
+          "options": [
+            "Patient, welcoming, and reassuring",
+            "Impatient and rushed to finish",
+            "Annoyed by being questioned",
+            "Overly technical and cold"
+          ],
+          "answer": 0,
+          "explainFa": "پزشک از پرسشگری او استقبال می‌کند (Glad you asked / informed patients recover smoother).",
+          "explainEn": "The doctor welcomes every question warmly and says informed patients recover better."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "How many days must Sohrab wait before lifting over five kilos?",
+          "qFa": "سهراب پیش از بلند کردن بار سنگین‌تر از ۵ کیلو چند روز باید صبر کند؟",
+          "options": [
+            "Three full days",
+            "Five full days",
+            "Ten full days",
+            "Twenty-one days"
+          ],
+          "answer": 2,
+          "explainFa": "پزشک گفت ده روز کامل (a full ten days) صبر کند.",
+          "explainEn": "He needs to wait a full ten days before heavy lifting."
         }
       ]
     },
     {
       "id": "aef-5-06",
       "bookId": "level5",
-      "cefr": "C1–C2",
+      "cefr": "C1",
       "unit": "Colloquial English 6 · Unit 9–10",
       "titleEn": "Reflecting on Mastery & Lifelong Fluency",
       "titleFa": "تأمل دربارهٔ تسلط بر زبان و یادگیری مادام‌العمر",
@@ -4933,6 +7217,66 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Reading a full novel together without reaching for a dictionary—and enjoying every page along the way.",
           "fa": "خواندن یک رمان کامل با هم بدون اینکه مدام سراغ دیکشنری برویم—و لذت بردن از تک‌تک صفحه‌هایش."
+        },
+        {
+          "role": "A",
+          "en": "Wait—which novel should we pick first? Something contemporary with lots of natural dialogue?",
+          "fa": "صبر کن؛ اول کدام رمان را انتخاب کنیم؟ یک کتاب معاصر با مکالمه‌های طبیعی فراوان؟"
+        },
+        {
+          "role": "B",
+          "en": "Yes! Modern fiction exposes you to subtle tone shifts, humor, and idioms that textbooks rarely capture.",
+          "fa": "بله! داستان معاصر تو را در معرض تغییر لحن‌های ظریف، طنز و اصطلاحاتی قرار می‌دهد که کتاب‌های درسی به‌ندرت پوشش می‌دهند."
+        },
+        {
+          "role": "A",
+          "en": "And we could read two chapters a week and debate the characters' choices over Friday tea.",
+          "fa": "و می‌توانیم هفته‌ای دو فصل بخوانیم و سر چای جمعه دربارهٔ تصمیم‌های شخصیت‌ها بحث کنیم."
+        },
+        {
+          "role": "B",
+          "en": "Now that is a book club I will never miss! Speaking of habits, what advice would you give someone starting from zero?",
+          "fa": "این دیگر باشگاه کتابی است که هیچ‌وقت از دست نمی‌دهم! حرف از عادت شد، به کسی که از صفر شروع می‌کند چه توصیه‌ای می‌کنی؟"
+        },
+        {
+          "role": "A",
+          "en": "Stop waiting until you feel 'ready' to speak—your first hundred messy sentences are the price of admission.",
+          "fa": "منتظر نمان تا حس کنی «آماده» صحبت کردنی؛ صد جملهٔ اولِ به‌هم‌ریخته بلیط ورود به روانی است."
+        },
+        {
+          "role": "B",
+          "en": "What a sharp way to put it! I would add: listen to real rhythms every day, even for fifteen minutes while walking.",
+          "fa": "چه بیان دقیقی! من هم اضافه می‌کنم: هر روز به ریتم واقعی زبان گوش بده، حتی فقط پانزده دقیقه موقع پیاده‌روی."
+        },
+        {
+          "role": "A",
+          "en": "Definitely—my ear caught natural linking and intonation way faster once I stopped translating word for word.",
+          "fa": "حتماً؛ وقتی ترجمهٔ کلمه‌به‌کلمه را کنار گذاشتم، گوشم خیلی سریع‌تر پیوند صداها و لحن طبیعی را گرفت."
+        },
+        {
+          "role": "B",
+          "en": "Remember when you used to pause mid-sentence to double-check every verb tense?",
+          "fa": "یادت هست قبلاً وسط جمله مکث می‌کردی تا زمان تک‌تک فعل‌ها را دوباره چک کنی؟"
+        },
+        {
+          "role": "A",
+          "en": "Don't remind me! Now when I slip up, I just self-correct smoothly and keep the conversation moving.",
+          "fa": "یادم نینداز! الان وقتی تپق می‌زنم، خیلی نرم اصلاحش می‌کنم و نمی‌گذارم مکالمه متوقف شود."
+        },
+        {
+          "role": "B",
+          "en": "That resilience is worth more than perfection—native speakers stumble and rephrase constantly too.",
+          "fa": "این انعطاف‌پذیری ارزشش از کمالِ خشک بیشتر است؛ خود انگلیسی‌زبان‌های بومی هم مدام جمله‌شان را وسط راه اصلاح می‌کنند."
+        },
+        {
+          "role": "A",
+          "en": "Alright, let's head to the bookshop this Saturday and pick our first novel together.",
+          "fa": "باشه، بیا این شنبه برویم کتاب‌فروشی و اولین رمانمان را با هم انتخاب کنیم."
+        },
+        {
+          "role": "B",
+          "en": "It is a date—and the first round of coffee is on me to celebrate reaching C1 and beyond!",
+          "fa": "قرار شد؛ و دور اول قهوه هم مهمان من به افتخار رسیدن به C1 و فراتر از آن!"
         }
       ],
       "phrases": [
@@ -4963,6 +7307,7 @@ window.LINGUA_AEF_DIALOGUES = {
       ],
       "quiz": [
         {
+          "skill": "comprehension",
           "qEn": "According to the father, what made the real difference?",
           "qFa": "به گفتهٔ پدر، چه چیزی واقعاً تفاوت اصلی را ساخت؟",
           "options": [
@@ -4976,6 +7321,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "He says showing up every single day made the real difference."
         },
         {
+          "skill": "comprehension",
           "qEn": "What helped break the fear of making mistakes?",
           "qFa": "چه کاری باعث شد ترس از اشتباه کردن بریزد؟",
           "options": [
@@ -4989,6 +7335,7 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "Practicing dialogues out loud broke the fear of making mistakes."
         },
         {
+          "skill": "comprehension",
           "qEn": "What is their next shared language milestone?",
           "qFa": "هدف مشترک بعدی آن‌ها در یادگیری زبان چیست؟",
           "options": [
@@ -5000,6 +7347,1488 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "قرار شد یک رمان کامل را بدون وابستگی به دیکشنری با هم بخوانند.",
           "explainEn": "Reading a full novel together without constantly checking a dictionary."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What does the daughter mean by 'the first hundred messy sentences are the price of admission'?",
+          "qFa": "منظور دختر از اینکه «صد جملهٔ اولِ به‌هم‌ریخته بلیط ورود است» چیست؟",
+          "options": [
+            "Early mistakes are unavoidable steps",
+            "You must pay for a speaking club",
+            "Grammar never matters in English",
+            "Writing is easier than speaking"
+          ],
+          "answer": 0,
+          "explainFa": "یعنی اشتباه کردن در شروعِ حرف زدن طبیعی و ضروری است و بدون آن به روانی نمی‌رسی.",
+          "explainEn": "Making messy mistakes early on is the necessary cost of gaining fluency."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What is the emotional tone between the father and daughter?",
+          "qFa": "لحن عاطفی گفت‌وگوی پدر و دختر چگونه است؟",
+          "options": [
+            "Affectionate, proud, and inspiring",
+            "Strict, instructional, and stern",
+            "Nostalgic yet somewhat sad",
+            "Competitive and teasing"
+          ],
+          "answer": 0,
+          "explainFa": "قدردانی متقابل، افتخار به مسیر مشترک و برنامه‌ریزی مشتاقانه برای مرحلهٔ بعد فضایی بسیار گرم و الهام‌بخش ساخته است.",
+          "explainEn": "They express mutual pride, warmth, and excitement for continuing their shared journey."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Why does the father recommend starting with contemporary fiction?",
+          "qFa": "چرا پدر پیشنهاد می‌دهد با داستان معاصر شروع کنند؟",
+          "options": [
+            "It teaches subtle tone and idioms",
+            "It has much shorter chapters",
+            "It includes Persian footnotes",
+            "It avoids natural dialogue"
+          ],
+          "answer": 0,
+          "explainFa": "داستان معاصر تغییر لحن‌های ظریف، طنز و اصطلاحات واقعی را نشان می‌دهد.",
+          "explainEn": "Modern fiction exposes readers to subtle tone shifts, humor, and idioms."
+        }
+      ]
+    },
+    {
+      "id": "aef-6-01",
+      "bookId": "level6",
+      "cefr": "C2",
+      "unit": "Mastery Seminar 1 · Rhetoric & Diplomacy",
+      "titleEn": "Mediating a High-Stakes Creative Disagreement",
+      "titleFa": "میانجی‌گری دیپلماتیک در یک اختلاف هنری حساس",
+      "situationEn": "An artistic director mediates between a lead designer and an exhibition sponsor whose visions clash days before opening night.",
+      "situationFa": "یک مدیر هنری چند روز پیش از افتتاحیهٔ نمایشگاه میان طراح ارشد و حامی مالی که دیدگاهشان در تضاد است میانجی‌گری می‌کند.",
+      "focusEn": "Diplomatic reframing, C2 hedging & concession, de-escalation under pressure",
+      "focusFa": "بازچارچوب‌بندی دیپلماتیک، نرم‌گویی و امتیازدهی سطح C2، و تنش‌زدایی زیر فشار",
+      "roles": [
+        {
+          "id": "A",
+          "name": "Director (Nadia)",
+          "nameFa": "مدیر هنری (نادیا)",
+          "accent": "uk"
+        },
+        {
+          "id": "B",
+          "name": "Sponsor (Arthur)",
+          "nameFa": "حامی مالی (آرتور)",
+          "accent": "us"
+        }
+      ],
+      "turns": [
+        {
+          "role": "A",
+          "en": "Arthur, thank you for stepping into the quiet room with me—I know tensions ran high during the walkthrough.",
+          "fa": "آرتور، ممنون که با من به این اتاق ساکت آمدی؛ می‌دانم در بازدید سالن فضا خیلی پرتنش شد."
+        },
+        {
+          "role": "B",
+          "en": "Frankly, Nadia, I was blindsided. We underwrote the main hall expecting bold brand presence, not a dim minimalist alcove.",
+          "fa": "صادقانه بگویم نادیا، غافلگیر شدم. ما هزینهٔ سالن اصلی را دادیم با انتظار حضور پررنگ برند، نه یک گوشهٔ کم‌نور مینیمال."
+        },
+        {
+          "role": "A",
+          "en": "That reaction makes complete sense from your vantage point—and had we briefed you on the lighting shift earlier, this shock wouldn't have happened.",
+          "fa": "این واکنش از زاویهٔ دید تو کاملاً منطقی است؛ و اگر زودتر دربارهٔ تغییر نورپردازی به تو اطلاع داده بودیم، این شوک پیش نمی‌آمد."
+        },
+        {
+          "role": "B",
+          "en": "I appreciate you owning that, yet acknowledgment alone doesn't explain why our banner was relegated to the side corridor.",
+          "fa": "قدردانم که مسئولیتش را می‌پذیری، اما اذعانِ صرف توضیح نمی‌دهد چرا بنر ما به راهروی کناری رانده شده است."
+        },
+        {
+          "role": "A",
+          "en": "To be clear, it wasn't meant as a demotion. The curator worried that bright overhead signage would wash out the archival ink pieces.",
+          "fa": "شفاف بگویم، اصلاً قصد کم‌اهمیت جلوه دادنش نبود. کیوریتور نگران بود تابلوی پرنور بالای سر، کارهای مرکب آرشیوی را کم‌رنگ کند."
+        },
+        {
+          "role": "B",
+          "en": "I respect the artwork's fragility—I am not asking to turn a museum into a billboard. I simply need our board to see tangible visibility.",
+          "fa": "به ظرافت آثار احترام می‌گذارم؛ نمی‌خواهم موزه را به بیلبورد تبدیل کنم. فقط لازم است هیئت‌مدیرهٔ ما دیده شدن ملموس ببیند."
+        },
+        {
+          "role": "A",
+          "en": "And that is a wholly legitimate requirement. What if we reframe visibility around prestige rather than sheer square footage?",
+          "fa": "و این یک خواستهٔ کاملاً موجه است. چطور است دیده شدن را به‌جای صرفاً متراژ تابلو، روی پرستیژ و اعتبار بازتعریف کنیم؟"
+        },
+        {
+          "role": "B",
+          "en": "Intriguing phrasing—what would that look like in concrete terms before Thursday's press preview?",
+          "fa": "بیان جالبی است؛ پیش از پیش‌نمایش مطبوعاتی پنجشنبه، این در عمل چه شکلی خواهد داشت؟"
+        },
+        {
+          "role": "A",
+          "en": "First, we place a backlit brass plaque bearing your foundation's name right at the grand entrance threshold—the exact spot every photographer frames.",
+          "fa": "اول، یک پلاک برنجی با نور مخفی و نام بنیاد شما درست در آستانهٔ ورودی اصلی می‌گذاریم؛ دقیقاً همان نقطه‌ای که همهٔ عکاسان قاب می‌بندند."
+        },
+        {
+          "role": "B",
+          "en": "Brass fits the architecture far better than vinyl, I will grant you that. What else?",
+          "fa": "برنج خیلی بهتر از وینیل با معماری می‌خواند، این را قبول دارم. دیگر چه؟"
+        },
+        {
+          "role": "A",
+          "en": "Second, we open the printed catalog with your foreword and invite you to deliver the two-minute toast before the curator's remarks.",
+          "fa": "دوم، کاتالوگ چاپی را با پیشگفتار شما آغاز می‌کنیم و دعوتتان می‌کنیم پیش از صحبت‌های کیوریتور، سخنرانی کوتاه دومینوتی افتتاحیه را ایراد کنید."
+        },
+        {
+          "role": "B",
+          "en": "Hmm—speaking first in the atrium would actually carry far more gravitas with our trustees than an oversized banner ever could.",
+          "fa": "هوم؛ صحبت کردن به‌عنوان نفر اول در سالن اصلی واقعاً نزد هیئت‌امنای ما وقار خیلی بیشتری دارد تا یک بنر غول‌پیکر."
+        },
+        {
+          "role": "A",
+          "en": "Precisely. Loud signage can occasionally backfire in fine-art circles, whereas understated patronage signals discernment.",
+          "fa": "دقیقاً. تابلوهای پرسرصدا در محافل هنر فاخر گاهی نتیجهٔ عکس می‌دهد، در حالی که حمایتِ باوقار نشانهٔ فرهیختگی است."
+        },
+        {
+          "role": "B",
+          "en": "You have a gift for turning a standoff into an upgrade, Nadia. Can the brass fabricator actually deliver by Wednesday evening?",
+          "fa": "تو استعداد عجیبی در تبدیل یک بن‌بست به یک ارتقا داری نادیا. آیا کارگاه برنج واقعاً می‌تواند تا عصر چهارشنبه تحویل دهد؟"
+        },
+        {
+          "role": "A",
+          "en": "I already rang our studio metalworker on the way over—he can engrave and polish it overnight if we approve the proof by four.",
+          "fa": "توی راه که می‌آمدم به فلزکار استودیومان زنگ زدم؛ اگر تا ساعت ۴ پیش‌طرح را تأیید کنیم، امشب حکاکی و پرداختش می‌کند."
+        },
+        {
+          "role": "B",
+          "en": "Wait—you had a contingency plan ready before we even sat down?",
+          "fa": "صبر کن؛ یعنی قبل از اینکه حتی بنشینیم طرح جایگزین آماده کرده بودی؟"
+        },
+        {
+          "role": "A",
+          "en": "Only out of respect for your time—I never like bringing someone a problem without at least one viable bridge.",
+          "fa": "فقط از سر احترام به وقت تو؛ هیچ‌وقت دوست ندارم مشکلی را پیش کسی ببرم بدون اینکه حداقل یک پل عملی آماده داشته باشم."
+        },
+        {
+          "role": "B",
+          "en": "Well, consider the bridge crossed. Send me the plaque typography proof and I will sign off within ten minutes.",
+          "fa": "خب، پل را عبور کرده بدان. پیش‌طرح تایپوگرافی پلاک را بفرست تا ظرف ده دقیقه تأییدش کنم."
+        },
+        {
+          "role": "A",
+          "en": "Thank you for meeting me halfway, Arthur—the curator will be thrilled that both the art and your foundation shine.",
+          "fa": "ممنون که نیمهٔ راه به استقبال آمدی آرتور؛ کیوریتور خیلی خوشحال می‌شود که هم هنر و هم بنیاد شما می‌درخشند."
+        },
+        {
+          "role": "B",
+          "en": "Likewise, Nadia. Let's make Thursday night unforgettable for all the right reasons.",
+          "fa": "همچنین نادیا. بیایید شب پنجشنبه را به بهترین شکل ممکن فراموش‌نشدنی کنیم."
+        }
+      ],
+      "phrases": [
+        {
+          "en": "Blindsided",
+          "fa": "به‌طور ناگهانی و بدون هشدار غافلگیر شدن",
+          "noteFa": "قوی‌تر از surprised؛ معمولاً برای شوک حرفه‌ای یا ناخوشایند.",
+          "noteEn": "Caught completely off guard by an unexpected setback."
+        },
+        {
+          "en": "Carry far more gravitas",
+          "fa": "وقار و وزن بسیار بیشتری داشتن",
+          "noteFa": "واژهٔ سطح C2 برای جدیت، اعتبار و سنگینی کلام یا جایگاه.",
+          "noteEn": "Command much greater seriousness, dignity, and authority."
+        },
+        {
+          "en": "Understated patronage",
+          "fa": "حمایت مالی باوقار و بی‌تظاهر",
+          "noteFa": "حمایت اصیل که بدون تبلیغات پرزرق‌وبرق اعتبار می‌آفریند.",
+          "noteEn": "Quiet, refined sponsorship that signals taste rather than flashiness."
+        },
+        {
+          "en": "Meet someone halfway",
+          "fa": "تا نیمهٔ راه آمدن و به توافق منصفانه رسیدن",
+          "noteFa": "اصطلاح کلیدی در مذاکره و حل تعارض.",
+          "noteEn": "Compromise mutually so both sides feel respected."
+        }
+      ],
+      "quiz": [
+        {
+          "skill": "comprehension",
+          "qEn": "Why had the curator moved the sponsor's banner to the side corridor?",
+          "qFa": "چرا کیوریتور بنر حامی مالی را به راهروی کناری منتقل کرده بود؟",
+          "options": [
+            "The banner had a spelling error",
+            "Bright signage risked washing out ink art",
+            "The entrance wall was newly painted",
+            "Arthur requested a quieter corner"
+          ],
+          "answer": 1,
+          "explainFa": "کیوریتور نگران بود تابلوی پرنور بالای سر آثار مرکب آرشیوی را کم‌رنگ کند.",
+          "explainEn": "The curator worried bright overhead signage would wash out the archival ink pieces."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What two prestige placements does Nadia propose instead of a big banner?",
+          "qFa": "نادیا به‌جای بنر بزرگ چه دو جایگاه باوقاری پیشنهاد می‌دهد؟",
+          "options": [
+            "A brass plaque and opening toast",
+            "A rooftop neon sign and dinner",
+            "A larger corridor and free tickets",
+            "A TV commercial and gift bags"
+          ],
+          "answer": 0,
+          "explainFa": "پلاک برنجی در آستانهٔ ورودی اصلی به همراه پیشگفتار کاتالوگ و سخنرانی کوتاه افتتاحیه.",
+          "explainEn": "A backlit brass plaque at the entrance threshold plus the catalog foreword and opening toast."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "How does Nadia ensure the brass plaque can be ready before Thursday?",
+          "qFa": "نادیا چطور مطمئن می‌شود پلاک برنجی پیش از پنجشنبه آماده شود؟",
+          "options": [
+            "She already called her metalworker",
+            "She ordered three plaques last month",
+            "She asked Arthur's staff to print it",
+            "She postponed the press preview"
+          ],
+          "answer": 0,
+          "explainFa": "او در مسیر آمدن به فلزکار استودیو زنگ زده بود تا در صورت تأیید تا ساعت ۴، شبانه آماده کند.",
+          "explainEn": "She had already called the studio metalworker to engrave and polish it overnight."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why was Arthur impressed that Nadia had already called the metalworker?",
+          "qFa": "چرا آرتور از اینکه نادیا از قبل به فلزکار زنگ زده بود تحت‌تأثیر قرار گرفت؟",
+          "options": [
+            "It proved she valued solving his concern",
+            "It showed she disliked the curator",
+            "It meant the plaque would be free",
+            "It revealed she wanted to end early"
+          ],
+          "answer": 0,
+          "explainFa": "داشتن طرح جایگزین عملی قبل از جلسه نشان داد او واقعاً برای وقت و دغدغهٔ آرتور احترام قائل است.",
+          "explainEn": "Having a ready contingency plan showed genuine foresight and respect for his stake."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Arthur's tone evolve from the start to the end of the dialogue?",
+          "qFa": "لحن آرتور از آغاز تا پایان مکالمه چطور تغییر می‌کند؟",
+          "options": [
+            "From indignant to genuinely impressed",
+            "From cheerful to deeply suspicious",
+            "From hesitant to openly hostile",
+            "From sarcastic to completely silent"
+          ],
+          "answer": 0,
+          "explainFa": "او در ابتدا دلخور و غافلگیر (blindsided) بود و در پایان با تحسین مهارت نادیا کاملاً همراه شد.",
+          "explainEn": "He shifts from feeling blindsided and indignant to warmly impressed and collaborative."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What rhetorical strategy makes Nadia's mediation so effective?",
+          "qFa": "کدام راهبرد بلاغی باعث موفقیت میانجی‌گری نادیا می‌شود؟",
+          "options": [
+            "Validating feelings before reframing value",
+            "Interrupting firmly to defend artists",
+            "Threatening to cancel the exhibition",
+            "Minimizing the sponsor's contribution"
+          ],
+          "answer": 0,
+          "explainFa": "نادیا ابتدا حقانیت احساس آرتور را می‌پذیرد و سپس دیده شدن را به پرستیژ ارتقا می‌دهد.",
+          "explainEn": "She validates his frustration first, then reframes visibility around prestige."
+        }
+      ]
+    },
+    {
+      "id": "aef-6-02",
+      "bookId": "level6",
+      "cefr": "C2",
+      "unit": "Mastery Seminar 2 · Ethics & Technology",
+      "titleEn": "Debating Algorithmic Bias in Hiring Systems",
+      "titleFa": "مناظرهٔ تخصصی دربارهٔ سوگیری الگوریتمی در استخدام",
+      "situationEn": "A data ethicist and a VP of Engineering debate whether automated résumé screening can ever be genuinely fair.",
+      "situationFa": "یک متخصص اخلاق داده و معاون فنی دربارهٔ اینکه آیا غربالگری خودکار رزومه می‌تواند واقعاً منصفانه باشد بحث می‌کنند.",
+      "focusEn": "Precision argumentation, counterfactual conditionals, C2 academic/policy discourse",
+      "focusFa": "استدلال دقیق، شرطی‌های خلافِ واقع و گفتمان تخصصی سیاست‌گذاری سطح C2",
+      "roles": [
+        {
+          "id": "A",
+          "name": "Ethicist (Dr. Mina)",
+          "nameFa": "متخصص اخلاق داده (دکتر مینا)",
+          "accent": "uk"
+        },
+        {
+          "id": "B",
+          "name": "VP Eng (Marcus)",
+          "nameFa": "معاون فنی (مارکوس)",
+          "accent": "us"
+        }
+      ],
+      "turns": [
+        {
+          "role": "A",
+          "en": "Marcus, I reviewed your hiring model's audit report—the throughput gains are undeniable, yet the proxy variables give me serious pause.",
+          "fa": "مارکوس، گزارش ممیزی مدل استخدامی‌تان را خواندم؛ افزایش سرعتش انکارناپذیر است، اما متغیرهای نیابتی واقعاً نگرانم می‌کند."
+        },
+        {
+          "role": "B",
+          "en": "We stripped out gender, age, and zip codes before training. Doesn't removing protected attributes eliminate bias at the source?",
+          "fa": "ما پیش از آموزش، جنسیت، سن و کد پستی را حذف کردیم. آیا حذف ویژگی‌های حساس، سوگیری را از ریشه پاک نمی‌کند؟"
+        },
+        {
+          "role": "A",
+          "en": "If only fairness were that straightforward! Even when explicit labels are purged, historical hiring data encodes them through subtle proxies.",
+          "fa": "ای کاش انصاف به همین سادگی بود! حتی وقتی برچسب‌های صریح حذف می‌شوند، داده‌های تاریخی استخدام آن‌ها را در قالب نشانه‌های پنهان رمزگذاری می‌کنند."
+        },
+        {
+          "role": "B",
+          "en": "Give me a concrete example from our own dataset—abstract warnings rarely persuade my engineering leads.",
+          "fa": "یک مثال ملموس از مجموعه دادهٔ خودمان بزن؛ هشدارهای انتزاعی به‌ندرت سرپرستان فنی مرا قانع می‌کند."
+        },
+        {
+          "role": "A",
+          "en": "Look at page fourteen: the classifier penalized career gaps over nine months and rewarded elite university athletics—both strongly skewed along socioeconomic lines.",
+          "fa": "صفحهٔ چهارده را ببین: طبقه‌بندی‌کننده وقفه‌های کاری بیش از نه ماه را جریمه کرده و ورزش‌های دانشگاه‌های خاص را تشویق کرده؛ هر دو به‌شدت با طبقهٔ اجتماعی همبسته‌اند."
+        },
+        {
+          "role": "B",
+          "en": "Okay, that stings—I hadn't noticed the athletics weight at all. Still, human recruiters carry notorious unconscious biases too.",
+          "fa": "باشه، این نکتهٔ سنگینی بود؛ اصلاً متوجه وزن ورزش نشده بودم. بااین‌حال، کارشناسان استخدام انسانی هم سوگیری‌های ناخودآگاه بدنامی دارند."
+        },
+        {
+          "role": "A",
+          "en": "Granted, humans are deeply fallible. The crucial difference is scale: one biased recruiter affects twenty applicants, whereas one skewed algorithm filters twenty thousand identically.",
+          "fa": "قبول دارم، انسان‌ها به‌شدت خطاپذیرند. تفاوت حیاتی مقیاس است: یک کارشناسِ دارای سوگیری روی بیست متقاضی اثر می‌گذارد، اما یک الگوریتم کج‌سنج بیست هزار نفر را یکسان حذف می‌کند."
+        },
+        {
+          "role": "B",
+          "en": "And unlike a human panel, an opaque model gives rejected candidates zero recourse or intelligible explanation.",
+          "fa": "و برخلاف یک هیئت انسانی، مدلِ جعبهٔ سیاه هیچ راه اعتراض یا توضیح قابل‌فهمی به متقاضیان ردشده نمی‌دهد."
+        },
+        {
+          "role": "A",
+          "en": "Exactly. That is why I am not arguing we revert to chaotic manual sorting—I am advocating structured human-in-the-loop oversight.",
+          "fa": "دقیقاً. به همین دلیل نمی‌گویم به غربالگری دستیِ آشفته برگردیم؛ بلکه طرفدار نظارت ساختاریافته با حضور انسان در چرخه هستم."
+        },
+        {
+          "role": "B",
+          "en": "How does that stay scalable when we receive four thousand applications for a single backend role?",
+          "fa": "وقتی برای یک موقعیت بک‌اند چهار هزار درخواست می‌گیریم، این رویکرد چطور مقیاس‌پذیر می‌ماند؟"
+        },
+        {
+          "role": "A",
+          "en": "Use deterministic filters solely for objective prerequisites—like work authorization or core certifications—and evaluate skills through anonymized work samples.",
+          "fa": "از فیلترهای قطعی فقط برای پیش‌نیازهای عینی—مثل مجوز کار یا گواهی‌های پایه—استفاده کن و مهارت را با نمونه‌کارِ بی‌نام بسنج."
+        },
+        {
+          "role": "B",
+          "en": "Anonymized work samples do level the playing field, though candidates with caregiving duties might struggle with lengthy take-home tests.",
+          "fa": "نمونه‌کار بی‌نام واقعاً زمین بازی را برابر می‌کند، هرچند متقاضیانِ دارای مسئولیت خانوادگی ممکن است با آزمون‌های طولانی خانگی به مشکل بخورند."
+        },
+        {
+          "role": "A",
+          "en": "Sharp observation! Capping assessments at ninety minutes—or letting applicants submit an existing portfolio piece—solves that inequity cleanly.",
+          "fa": "نکتهٔ تیزبینانه‌ای بود! محدود کردن ارزیابی به نود دقیقه—یا اجازهٔ ارسال یک نمونه‌کار قبلی—این نابرابری را تمیز حل می‌کند."
+        },
+        {
+          "role": "B",
+          "en": "What about auditing? Should we run quarterly disparate-impact tests on whichever hybrid pipeline we adopt?",
+          "fa": "دربارهٔ ممیزی چطور؟ آیا باید روی هر خط لولهٔ ترکیبی که می‌پذیریم، آزمون‌های فصلیِ اثر نابرابر اجرا کنیم؟"
+        },
+        {
+          "role": "A",
+          "en": "Indispensable—ideally conducted by an independent reviewer who has no incentive to flatter the existing model.",
+          "fa": "کاملاً ضروری است؛ و ایدئال این است که توسط ارزیاب مستقلی انجام شود که هیچ انگیزه‌ای برای توجیه مدل فعلی نداشته باشد."
+        },
+        {
+          "role": "B",
+          "en": "My leadership team might balk at the extra compliance cost initially.",
+          "fa": "تیم مدیریت من ممکن است در ابتدا در برابر هزینهٔ اضافی انطباق مقاومت کند."
+        },
+        {
+          "role": "A",
+          "en": "Remind them that one regulatory fine—or one viral exposé—costs ten times what proactive auditing does, not to mention the talent you quietly lose.",
+          "fa": "به آن‌ها یادآوری کن یک جریمهٔ نظارتی—یا یک افشاگری رسانه‌ای—ده برابر ممیزی پیشگیرانه هزینه دارد، تازه جدای از استعدادهایی که بی‌سروصدا از دست می‌دهید."
+        },
+        {
+          "role": "B",
+          "en": "Fair point—framing it as talent preservation and risk mitigation speaks directly to the board's language.",
+          "fa": "نکتهٔ درستی است؛ مطرح کردنش در قالب حفظ استعداد و کاهش ریسک دقیقاً به زبان هیئت‌مدیره است."
+        },
+        {
+          "role": "A",
+          "en": "Shall we draft a joint white paper proposing the anonymized-sample pilot for next quarter's hiring cycle?",
+          "fa": "موافقی یک سند پیشنهادی مشترک برای اجرای آزمایشیِ نمونه‌کار بی‌نام در دورهٔ استخدام فصل آینده بنویسیم؟"
+        },
+        {
+          "role": "B",
+          "en": "Count me in—I would rather build a slower pipeline we can defend in daylight than a fast one we have to hide.",
+          "fa": "روی من حساب کن؛ ترجیح می‌دهم خط لوله‌ای کمی کندتر بسازیم که در روشنایی روز بتوانیم از آن دفاع کنیم تا یک سیستم سریع که مجبور به پنهان کردنش باشیم."
+        }
+      ],
+      "phrases": [
+        {
+          "en": "Give me serious pause",
+          "fa": "مرا به تأمل و تردید جدی وادار کردن",
+          "noteFa": "نرم‌گویی بسیار شیک سطح C2 برای بیان نگرانی عمیق.",
+          "noteEn": "Polite, elevated way to say something causes deep concern."
+        },
+        {
+          "en": "Level the playing field",
+          "fa": "برابر کردن شرایط رقابت برای همه",
+          "noteFa": "اصطلاح کلیدی در بحث‌های عدالت، کسب‌وکار و سیاست‌گذاری.",
+          "noteEn": "Create fair, equal conditions for every participant."
+        },
+        {
+          "en": "Balk at",
+          "fa": "در برابر چیزی مقاومت یا مکث ناخوشایند نشان دادن",
+          "noteFa": "فعل دقیق برای تردید ناگهانی در برابر هزینه یا شرط.",
+          "noteEn": "Hesitate or push back against a cost or requirement."
+        },
+        {
+          "en": "Defend in daylight",
+          "fa": "در کمال شفافیت و در ملأ عام قابل دفاع بودن",
+          "noteFa": "استعارهٔ رسا برای شفافیت اخلاقی و قانونی.",
+          "noteEn": "Ethically sound enough to withstand full public scrutiny."
+        }
+      ],
+      "quiz": [
+        {
+          "skill": "comprehension",
+          "qEn": "Why wasn't removing gender, age, and zip codes sufficient to eliminate bias?",
+          "qFa": "چرا حذف جنسیت، سن و کد پستی برای از بین بردن سوگیری کافی نبود؟",
+          "options": [
+            "Historical data kept hidden proxies",
+            "The database lost half its rows",
+            "Recruiters re-entered zip codes",
+            "The software crashed on PDFs"
+          ],
+          "answer": 0,
+          "explainFa": "داده‌های تاریخی از طریق متغیرهای نیابتی (مثل وقفهٔ کاری یا ورزش‌های دانشگاه‌های خاص) سوگیری را بازتولید می‌کردند.",
+          "explainEn": "Historical hiring data encoded bias indirectly through subtle proxy variables."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "How does Dr. Mina suggest making work samples fair for applicants with caregiving duties?",
+          "qFa": "دکتر مینا چطور پیشنهاد می‌کند نمونه‌کار برای متقاضیانِ دارای مسئولیت خانوادگی منصفانه باشد؟",
+          "options": [
+            "Cap at 90 minutes or accept portfolios",
+            "Offer weekend overnight hackathons",
+            "Skip skill checks for parents only",
+            "Pay for childcare during interviews"
+          ],
+          "answer": 0,
+          "explainFa": "محدود کردن آزمون به ۹۰ دقیقه یا پذیرش نمونه‌کار قبلیِ متقاضی.",
+          "explainEn": "Cap assessments at 90 minutes or let applicants submit an existing portfolio piece."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What does Marcus say an opaque algorithm deprives rejected candidates of?",
+          "qFa": "مارکوس می‌گوید یک الگوریتم غیرشفاف متقاضیان ردشده را از چه چیزی محروم می‌کند؟",
+          "options": [
+            "Recourse and clear explanation",
+            "Free online coding courses",
+            "Higher starting base salaries",
+            "Direct access to the CEO"
+          ],
+          "answer": 0,
+          "explainFa": "او گفت مدل جعبهٔ سیاه هیچ راه اعتراض (recourse) یا توضیح قابل‌فهمی به متقاضیان نمی‌دهد.",
+          "explainEn": "An opaque model gives rejected candidates zero recourse or intelligible explanation."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why does Dr. Mina advise framing auditing around 'regulatory fines and lost talent'?",
+          "qFa": "چرا دکتر مینا پیشنهاد می‌کند ممیزی را در قالب «جریمهٔ نظارتی و از دست رفتن استعداد» مطرح کنند؟",
+          "options": [
+            "To align with executive priorities",
+            "Because ethics never matter to boards",
+            "To scare Marcus into resigning",
+            "To lower engineering salaries"
+          ],
+          "answer": 0,
+          "explainFa": "مارکوس تأیید کرد که این زاویه دقیقاً به زبان هیئت‌مدیره است و هزینهٔ انطباق را توجیه می‌کند.",
+          "explainEn": "Framing it as risk mitigation and talent preservation speaks directly to board priorities."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Marcus respond when Dr. Mina points out the flaws on page fourteen?",
+          "qFa": "واکنش و لحن مارکوس وقتی دکتر مینا ایراد صفحهٔ چهارده را نشان می‌دهد چگونه است؟",
+          "options": [
+            "Candid, receptive, and principled",
+            "Defensive and dismissive of ethics",
+            "Sarcastic and condescending",
+            "Indifferent to audit results"
+          ],
+          "answer": 0,
+          "explainFa": "مارکوس صادقانه گفت «Okay, that stings» و خودش هم خطرات الگوریتم جعبهٔ سیاه را نقد کرد.",
+          "explainEn": "He openly admits the flaw stings and collaborates earnestly on an ethical redesign."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What does Marcus's final metaphor ('defend in daylight') convey about his values?",
+          "qFa": "استعارهٔ پایانی مارکوس («در روشنایی روز قابل دفاع باشد») چه نگرشی را نشان می‌دهد؟",
+          "options": [
+            "Integrity outweighs raw speed",
+            "Night shifts hurt engineering",
+            "Public relations beats accuracy",
+            "Manual hiring is always faster"
+          ],
+          "answer": 0,
+          "explainFa": "او شفافیت و سلامت اخلاقی سیستم را بر سرعتِ صرفِ غیرقابل دفاع ترجیح می‌دهد.",
+          "explainEn": "He prioritizes ethical transparency and accountability over sheer processing speed."
+        }
+      ]
+    },
+    {
+      "id": "aef-6-03",
+      "bookId": "level6",
+      "cefr": "C2",
+      "unit": "Mastery Seminar 3 · Literature & Film",
+      "titleEn": "Dissecting an Ambiguous Ending in Cinema",
+      "titleFa": "واکاوی یک پایان باز و مبهم در نقد سینمایی",
+      "situationEn": "Two film lovers leave an independent cinema debating whether a director's ambiguous ending was artistic mastery or narrative evasion.",
+      "situationFa": "دو علاقه‌مند به سینما هنگام خروج از سالن بحث می‌کنند که آیا پایان بازِ کارگردان شاهکار هنری بود یا فرار از جمع‌بندی داستانی.",
+      "focusEn": "Literary & film criticism, cleft & inverted structures, subtle disagreement",
+      "focusFa": "نقد ادبی و سینمایی، ساختارهای تأکیدی و وارونگی، و اختلاف‌نظر ظریف",
+      "roles": [
+        {
+          "id": "A",
+          "name": "Leila",
+          "nameFa": "لیلا",
+          "accent": "uk"
+        },
+        {
+          "id": "B",
+          "name": "Julian",
+          "nameFa": "جولین",
+          "accent": "us"
+        }
+      ],
+      "turns": [
+        {
+          "role": "A",
+          "en": "I am still vibrating from that final shot—seldom have I seen a film trust its audience's intelligence so completely.",
+          "fa": "هنوز از آن پلان پایانی سرشار از هیجانم؛ به‌ندرت فیلمی دیده‌ام که این‌قدر کامل به هوش مخاطبش اعتماد کند."
+        },
+        {
+          "role": "B",
+          "en": "Interesting! I actually walked out wondering whether the director trusted us, or simply couldn't commit to an ending.",
+          "fa": "جالب است! من در واقع موقع خروج داشتم فکر می‌کردم آیا کارگردان به ما اعتماد کرد یا صرفاً نتوانست پای یک پایان بایستد."
+        },
+        {
+          "role": "A",
+          "en": "Oh, come on—had she spelled out whether the letter was forged, it would have flattened two hours of psychological tension into a routine whodunit.",
+          "fa": "اوه بی‌انصافی نکن؛ اگر صریح می‌گفت نامه جعلی بوده یا نه، دو ساعت تنش روان‌شناختی را به یک معمای پلیسی معمولی تقلیل می‌داد."
+        },
+        {
+          "role": "B",
+          "en": "I am not asking for spoon-fed exposition, Leila. There is a fine line between resonant ambiguity and withholding earned payoff.",
+          "fa": "توضیح لقمهٔ آماده نمی‌خواهم لیلا. مرز باریکی بین ابهام پرمعنا و دریغ کردنِ نتیجهٔ حقِ مخاطب وجود دارد."
+        },
+        {
+          "role": "A",
+          "en": "Look at what the final frame actually gave us, though: she didn't burn the letter, nor did she open it—she placed it beside her father's watch.",
+          "fa": "اما ببین قاب پایانی واقعاً چه چیزی به ما داد: او نه نامه را سوزاند و نه بازش کرد؛ کنار ساعت پدرش گذاشت."
+        },
+        {
+          "role": "B",
+          "en": "Wait—I missed the watch on the nightstand! That shifts the symbolism quite a bit.",
+          "fa": "صبر کن؛ من ساعت روی پاتختی را ندیدم! این نمادپردازی را خیلی عوض می‌کند."
+        },
+        {
+          "role": "A",
+          "en": "Exactly! The question was never who wrote the letter; it was whether she could finally stop letting the past dictate her present.",
+          "fa": "دقیقاً! مسئله هرگز این نبود که چه کسی نامه را نوشته؛ مسئله این بود که آیا بالاخره می‌تواند نگذارد گذشته بر حالش فرمانروایی کند."
+        },
+        {
+          "role": "B",
+          "en": "Alright, you have me reconsidering. Still, why linger on the detective's subplot for thirty minutes if the forgery itself doesn't matter?",
+          "fa": "باشه، وادارم کردی دوباره فکر کنم. بااین‌حال، اگر خود جعل مهم نیست چرا سی دقیقه روی خط داستانی کارآگاه مکث کرد؟"
+        },
+        {
+          "role": "A",
+          "en": "Think of the detective as a foil—his obsession with certainty mirrors her own paralysis during the first two acts.",
+          "fa": "کارآگاه را مثل یک شخصیتِ مکملِ متضاد ببین؛ وسواس او برای رسیدن به قطعیت، آینهٔ فلج‌شدگی خود زن در دو پردهٔ اول است."
+        },
+        {
+          "role": "B",
+          "en": "Now that is a compelling reading. When she walks past him in the rain without asking for his verdict, she is outgrowing his worldview.",
+          "fa": "این دیگر قرائت قانع‌کننده‌ای است. وقتی در باران از کنارش رد می‌شود بدون اینکه حکم نهایی‌اش را بپرسد، یعنی از جهان‌بینی او عبور کرده."
+        },
+        {
+          "role": "A",
+          "en": "Precisely—and notice how the score drops out completely in that moment, leaving only footsteps and streetcars.",
+          "fa": "دقیقاً؛ و ببین موسیقی متن در همان لحظه چطور کامل قطع می‌شود و فقط صدای قدم‌ها و تراموا می‌ماند."
+        },
+        {
+          "role": "B",
+          "en": "Sound design really did half the storytelling tonight. I still maintain the pacing dragged slightly in the courthouse scene.",
+          "fa": "طراحی صدا امشب واقعاً نصف داستان‌گویی را انجام داد. البته هنوز معتقدم ریتم در صحنهٔ دادگاه کمی کشدار شد."
+        },
+        {
+          "role": "A",
+          "en": "On that, I will concede! Trimming four minutes of legal jargon would have sharpened the whole middle act.",
+          "fa": "در این مورد حق را به تو می‌دهم! کوتاه کردن چهار دقیقه از اصطلاحات حقوقی کل پردهٔ میانی را تیزتر می‌کرد."
+        },
+        {
+          "role": "B",
+          "en": "It is funny how a twenty-minute post-film debate can completely transform how a movie settles in your memory.",
+          "fa": "جالب است که یک بحث بیست‌دقیقه‌ای بعد از فیلم چطور می‌تواند ته‌نشین شدن فیلم در حافظه را کاملاً دگرگون کند."
+        },
+        {
+          "role": "A",
+          "en": "That is the true test of art for me—not whether it pleases you instantly, but whether it keeps echoing the next morning.",
+          "fa": "برای من محک واقعی هنر همین است؛ نه اینکه همان لحظه خشنودت کند، بلکه آیا فردا صبح هم در ذهنت طنین می‌اندازد یا نه."
+        },
+        {
+          "role": "B",
+          "en": "Well, this one is definitely going to haunt my morning coffee. Do you know if the director has any earlier features streaming?",
+          "fa": "خب، این یکی قطعاً سر قهوهٔ فردا صبح هم رهایم نمی‌کند. می‌دانی این کارگردان فیلم‌های قدیمی‌تر هم برای تماشا دارد؟"
+        },
+        {
+          "role": "A",
+          "en": "She made a quiet debut about two radio archivists in Lisbon—same understated rigor, even sharper dialogue.",
+          "fa": "اولین فیلمش اثری آرام دربارهٔ دو آرشیودار رادیو در لیسبون است؛ همان دقتِ بی‌ادعا با دیالوگ‌های حتی تیزتر."
+        },
+        {
+          "role": "B",
+          "en": "Adding that to my weekend queue immediately—provided you promise to debrief it with me afterward.",
+          "fa": "همین الان به فهرست آخر هفته‌ام اضافه‌اش می‌کنم؛ به شرطی که قول بدهی بعدش با هم نقدش کنیم."
+        },
+        {
+          "role": "A",
+          "en": "Gladly—nothing beats sparring over cinema with someone who actually notices the pacing!",
+          "fa": "با کمال میل؛ هیچ چیز مثل کل‌کل سینمایی با کسی که واقعاً به ریتم توجه می‌کند لذت ندارد!"
+        },
+        {
+          "role": "B",
+          "en": "Touché! Now let's find somewhere open for late-night espresso before we dissect the cinematography too.",
+          "fa": "ضربهٔ فنی! حالا بیا قبل از اینکه فیلم‌برداری را هم کالبدشکافی کنیم، جایی برای اسپرسوی آخر شب پیدا کنیم."
+        }
+      ],
+      "phrases": [
+        {
+          "en": "Spoon-fed exposition",
+          "fa": "توضیح بیش‌ازحد ساده و لقمه‌آماده در داستان",
+          "noteFa": "اصطلاح رایج در نقد فیلم و ادبیات برای توضیحات مستقیم و غیرهنری.",
+          "noteEn": "Overly explicit explanation that leaves nothing for the audience to deduce."
+        },
+        {
+          "en": "Resonant ambiguity",
+          "fa": "ابهام پرطنین و معنادار",
+          "noteFa": "ابهامی که ذهن مخاطب را به تفکر عمیق وا می‌دارد.",
+          "noteEn": "Purposeful openness in art that deepens emotional meaning."
+        },
+        {
+          "en": "Act as a foil",
+          "fa": "نقش شخصیتِ متضاد برای برجسته‌سازی قهرمان داشتن",
+          "noteFa": "اصطلاح کلاسیک نقد ادبی و نمایشی.",
+          "noteEn": "A character whose contrast highlights another character's traits."
+        },
+        {
+          "en": "Touché!",
+          "fa": "به‌جا بود! / حق با توست! (در جدل شوخ‌طبعانه)",
+          "noteFa": "واژهٔ فرانسویِ رایج در انگلیسی برای پذیرش یک نکتهٔ تیز.",
+          "noteEn": "Witty acknowledgment of a clever point or comeback."
+        }
+      ],
+      "quiz": [
+        {
+          "skill": "comprehension",
+          "qEn": "What visual detail on the nightstand had Julian missed?",
+          "qFa": "جولین کدام جزئیات بصری روی پاتختی را ندیده بود؟",
+          "options": [
+            "A broken silver key",
+            "Her father's watch",
+            "A torn train ticket",
+            "An unread newspaper"
+          ],
+          "answer": 1,
+          "explainFa": "لیلا اشاره کرد زن نامه را کنار ساعت پدرش (her father's watch) گذاشت.",
+          "explainEn": "Julian missed that she placed the letter beside her father's watch."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "How does Leila interpret the detective's role in the film?",
+          "qFa": "لیلا نقش کارآگاه در فیلم را چطور تفسیر می‌کند؟",
+          "options": [
+            "As a foil mirroring her paralysis",
+            "As the secret author of the letter",
+            "As comic relief during trials",
+            "As an unnecessary editing error"
+          ],
+          "answer": 0,
+          "explainFa": "او کارآگاه را شخصیت متضاد/آینه‌ای می‌داند که وسواسش به قطعیت، وضعیت اولیهٔ زن را بازتاب می‌دهد.",
+          "explainEn": "She sees him as a foil whose obsession with certainty mirrors the protagonist's early paralysis."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Which criticism of the film does Leila agree with Julian on?",
+          "qFa": "لیلا در کدام انتقاد از فیلم با جولین هم‌نظر می‌شود؟",
+          "options": [
+            "The ending was too confusing",
+            "The courthouse scene dragged slightly",
+            "The sound design was too loud",
+            "The acting felt overly stiff"
+          ],
+          "answer": 1,
+          "explainFa": "لیلا پذیرفت که صحنهٔ دادگاه با کوتاه شدن چهار دقیقه اصطلاح حقوقی بهتر می‌شد.",
+          "explainEn": "She concedes that trimming four minutes of legal jargon in the courthouse scene would sharpen it."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why does Julian immediately add the director's debut film to his weekend queue?",
+          "qFa": "چرا جولین فوراً اولین فیلم کارگردان را به فهرست آخر هفته‌اش اضافه می‌کند؟",
+          "options": [
+            "Leila's analysis deepened his appreciation",
+            "He wants to prove Leila wrong",
+            "He lives in Lisbon himself",
+            "He dislikes all modern cinema"
+          ],
+          "answer": 0,
+          "explainFa": "گفت‌وگو و قرائت لیلا نگاه جولین را نسبت به هنر کارگردان کاملاً عوض کرد و علاقه‌مندش کرد.",
+          "explainEn": "Leila's reading transformed how he viewed the director's craft, making him eager to see more."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How would you characterize the intellectual tone between Leila and Julian?",
+          "qFa": "لحن گفت‌وگوی فکری بین لیلا و جولین چگونه است؟",
+          "options": [
+            "Lively, playful, and mutually open-minded",
+            "Condescending and fiercely competitive",
+            "Dry, formal, and emotionally flat",
+            "Polite yet secretly resentful"
+          ],
+          "answer": 0,
+          "explainFa": "هر دو با شوخ‌طبعی و احترام دیدگاه هم را به چالش می‌کشند و حاضرند وقتی نکتهٔ خوبی می‌شنوند نظرشان را اصلاح کنند.",
+          "explainEn": "They spar playfully, listen genuinely, and happily concede valid points to each other."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What does Leila's remark 'seldom have I seen...' signal about her style?",
+          "qFa": "شروع جملهٔ لیلا با وارونگی «seldom have I seen...» نشان‌دهندهٔ چه سبکی است؟",
+          "options": [
+            "Emphatic, articulate enthusiasm",
+            "Reluctant, mild boredom",
+            "Sarcastic dismissal of film",
+            "Uncertain, hesitant doubt"
+          ],
+          "answer": 0,
+          "explainFa": "وارونگی منفی (Negative Inversion) در سطح C2 برای بیان تحسین و تأکید رسا و ادبی به کار می‌رود.",
+          "explainEn": "Negative inversion adds emphatic, articulate weight to her admiration."
+        }
+      ]
+    },
+    {
+      "id": "aef-6-04",
+      "bookId": "level6",
+      "cefr": "C2",
+      "unit": "Mastery Seminar 4 · Law & Contracts",
+      "titleEn": "Scrutinizing Fine Print in an International Studio Contract",
+      "titleFa": "بررسی دقیق بندهای حقوقی در قرارداد بین‌المللی استودیو",
+      "situationEn": "An artist relocating abroad reviews a residency contract with a legal advisor, catching an overly broad non-compete clause and vague IP ownership terms.",
+      "situationFa": "هنرمندی که قصد مهاجرت کاری دارد قرارداد همکاری با یک استودیو را با مشاور حقوقی بررسی می‌کند و بند منع رقابت بیش‌ازحد گسترده و ابهام مالکیت آثار را کشف می‌کند.",
+      "focusEn": "Legal/contractual nuance, polite pushback, C2 precision in negotiation",
+      "focusFa": "ظرافت‌های قراردادی و حقوقی، اصلاح مؤدبانهٔ شروط و دقت مذاکره در سطح C2",
+      "roles": [
+        {
+          "id": "A",
+          "name": "Advisor (Elena)",
+          "nameFa": "مشاور حقوقی (النا)",
+          "accent": "us"
+        },
+        {
+          "id": "B",
+          "name": "Artist (Kourosh)",
+          "nameFa": "هنرمند (کوروش)",
+          "accent": "uk"
+        }
+      ],
+      "turns": [
+        {
+          "role": "A",
+          "en": "Kourosh, overall this studio residency offer is genuinely competitive—the base split and visa support are solid. Two clauses, however, warrant redlining before you sign.",
+          "fa": "کوروش، در کل این پیشنهاد همکاری استودیو واقعاً رقابتی است؛ سهم پایه و حمایت ویزا محکم است. اما دو بند پیش از امضا نیاز به اصلاح دارد."
+        },
+        {
+          "role": "B",
+          "en": "I am so glad I brought it to you first. Which clauses stood out?",
+          "fa": "خیلی خوشحالم اول آوردمش پیش تو. کدام بندها توجهت را جلب کرد؟"
+        },
+        {
+          "role": "A",
+          "en": "Start with section nine: the non-compete bars you from working within a fifty-mile radius for two full years after departure.",
+          "fa": "از بخش نه شروع کن: بند منع رقابت تو را تا دو سال کامل پس از خروج، در شعاع پنجاه مایلی از کار کردن منع می‌کند."
+        },
+        {
+          "role": "B",
+          "en": "Fifty miles covers the entire metro area! That would practically force my family to relocate again if the partnership ever soured.",
+          "fa": "پنجاه مایل کل کلان‌شهر را پوشش می‌دهد! اگر روزی همکاری به مشکل بخورد، عملاً خانواده‌ام را مجبور به اسباب‌کشی دوباره می‌کند."
+        },
+        {
+          "role": "A",
+          "en": "Precisely—and in many jurisdictions a restriction that sweeping isn't even enforceable, yet fighting it later is expensive and stressful.",
+          "fa": "دقیقاً؛ و در بسیاری از حوزه‌های قضایی چنین محدودیت گسترده‌ای حتی قابل اجرا نیست، اما دعوای حقوقی بعدی‌اش پرهزینه و فرساینده است."
+        },
+        {
+          "role": "B",
+          "en": "What is a fair counterproposal that protects the studio's client list without boxing me out of my own livelihood?",
+          "fa": "چه پیشنهاد جایگزین منصفانه‌ای هم فهرست مشتریان استودیو را حفظ می‌کند و هم راه معاش مرا نمی‌بندد؟"
+        },
+        {
+          "role": "A",
+          "en": "Swap the geographic non-compete for a narrowly tailored non-solicitation clause: you agree not to poach their existing clients for six months, while remaining free to work anywhere.",
+          "fa": "بند منع رقابت جغرافیایی را با یک بند دقیقِ منع جذب مشتری جایگزین کن: متعهد می‌شوی شش ماه مشتریان فعلی آن‌ها را نگیری، ولی آزادی هر جا کار کنی."
+        },
+        {
+          "role": "B",
+          "en": "That is infinitely more reasonable—any fair owner should recognize the difference between poaching and earning a living.",
+          "fa": "این بی‌نهایت منطقی‌تر است؛ هر مالک منصفی باید فرق بین مشتری‌دزدی و کسب درآمد شرافتمندانه را بفهمد."
+        },
+        {
+          "role": "A",
+          "en": "Now look at section twelve on intellectual property: as drafted, 'all sketches created during the term' belong exclusively to the studio.",
+          "fa": "حالا بخش دوازده دربارهٔ مالکیت فکری را ببین: به شکل فعلی، «همهٔ طرح‌هایی که در طول دوره کشیده می‌شوند» انحصاراً متعلق به استودیو است."
+        },
+        {
+          "role": "B",
+          "en": "Hold on—does that mean personal drawings I sketch at home on Sunday nights for my own portfolio would technically belong to them?",
+          "fa": "صبر کن؛ یعنی طراحی‌های شخصی‌ای که یکشنبه‌شب‌ها در خانه برای نمونه‌کار خودم می‌کشم از نظر حقوقی مال آن‌ها می‌شود؟"
+        },
+        {
+          "role": "A",
+          "en": "Under that wording, yes—even if they never intended to enforce it, boilerplate language can come back to bite you if the business is ever sold.",
+          "fa": "با این عبارت‌بندی، بله؛ حتی اگر خودشان قصد اجرایش را نداشته باشند، اگر روزی کسب‌وکار فروخته شود، این متن‌های قالبی می‌تواند برایت دردسر بسازد."
+        },
+        {
+          "role": "B",
+          "en": "What a crucial catch! How should we tighten that sentence so it stays clean for both sides?",
+          "fa": "چه نکتهٔ حیاتی‌ای گرفتی! آن جمله را چطور دقیق‌تر کنیم که برای هر دو طرف شفاف بماند؟"
+        },
+        {
+          "role": "A",
+          "en": "Limit studio ownership strictly to commissioned client work produced on studio time or using studio resources, and explicitly carve out personal artwork and pre-existing portfolios.",
+          "fa": "مالکیت استودیو را دقیقاً به کارهای سفارشیِ مشتری در ساعات یا با امکانات استودیو محدود کن، و آثار شخصی و نمونه‌کارهای قبلی را صریحاً مستثنی کن."
+        },
+        {
+          "role": "B",
+          "en": "I worry slightly about how to present these edits—I don't want to seem combative before day one.",
+          "fa": "کمی نگرانم این اصلاحات را چطور مطرح کنم؛ نمی‌خواهم قبل از روز اول لحنم ستیزه‌جویانه به نظر برسد."
+        },
+        {
+          "role": "A",
+          "en": "Tone is everything here. Frame it around longevity: 'I am thrilled to join long-term, and tightening these two standard clauses ensures total clarity for both of us.'",
+          "fa": "اینجا لحن همه‌چیز است. در قالب همکاری بلندمدت مطرحش کن: «برای همکاری بلندمدت بسیار هیجان‌زده‌ام و دقیق‌تر کردن این دو بند استاندارد شفافیت کامل را برای هر دوی ما تضمین می‌کند.»"
+        },
+        {
+          "role": "B",
+          "en": "That sounds calm, seasoned, and completely non-adversarial. How do reasonable employers usually react to redlines like these?",
+          "fa": "این لحن آرام، پخته و کاملاً غیرتقابلی است. کارفرماهای منطقی معمولاً به چنین اصلاحاتی چه واکنشی نشان می‌دهند؟"
+        },
+        {
+          "role": "A",
+          "en": "Good employers actually respect it—it signals you read carefully, honor commitments, and treat your craft as a serious profession.",
+          "fa": "کارفرماهای خوب در واقع به آن احترام می‌گذارند؛ نشانهٔ این است که دقیق می‌خوانی، پای تعهدت می‌مانی و به حرفت جدی نگاه می‌کنی."
+        },
+        {
+          "role": "B",
+          "en": "And if an employer refuses to budge even on personal Sunday sketches, that tells me something vital before I pack my bags.",
+          "fa": "و اگر کارفرمایی حتی روی طراحی‌های شخصی یکشنبه‌ها حاضر به انعطاف نشود، قبل از بستن چمدان‌هایم حقیقت مهمی را به من نشان می‌دهد."
+        },
+        {
+          "role": "A",
+          "en": "Spot on—a contract negotiation is always a preview of how a partnership will behave under pressure.",
+          "fa": "دقیقاً؛ مذاکرهٔ قرارداد همیشه پیش‌نمایشی از نحوهٔ رفتار یک شراکت زیر فشار است."
+        },
+        {
+          "role": "B",
+          "en": "Thank you, Elena—I feel ten times more grounded going into tomorrow's call with the owner.",
+          "fa": "ممنون النا؛ با آرامش و تسلط ده برابر بیشتر وارد تماس فردا با مالک استودیو می‌شوم."
+        }
+      ],
+      "phrases": [
+        {
+          "en": "Warrant redlining",
+          "fa": "نیاز به خط‌زدن و اصلاح حقوقی پیش از امضا داشتن",
+          "noteFa": "redline در قرارداد یعنی پیشنهاد ویرایش مشخص روی متن پیش‌نویس.",
+          "noteEn": "Require tracked legal edits before signing an agreement."
+        },
+        {
+          "en": "Boilerplate language",
+          "fa": "متن حقوقی قالبی و استانداردِ کپی‌شده",
+          "noteFa": "عبارت‌های آماده که گاهی بدون دقت وارد قراردادها می‌شوند.",
+          "noteEn": "Standard recycled legal text inserted into contracts."
+        },
+        {
+          "en": "Explicitly carve out",
+          "fa": "به‌طور صریح در قرارداد مستثنی کردن",
+          "noteFa": "اصطلاح دقیق حقوقی برای جدا کردن استثناها از یک قانون کلی.",
+          "noteEn": "Clearly exclude specific items from a broad rule."
+        },
+        {
+          "en": "Refuse to budge",
+          "fa": "ذره ای کوتاه نیامدن / انعطاف نشان ندادن",
+          "noteFa": "اصطلاح پرکاربرد در مذاکرات برای سرسختی کامل.",
+          "noteEn": "Refuse to compromise or change position even slightly."
+        }
+      ],
+      "quiz": [
+        {
+          "skill": "comprehension",
+          "qEn": "What does Elena suggest replacing the 50-mile non-compete with?",
+          "qFa": "النا پیشنهاد می‌دهد بند منع رقابت ۵۰ مایلی با چه چیزی جایگزین شود؟",
+          "options": [
+            "A six-month non-solicitation clause",
+            "A five-year worldwide restriction",
+            "A higher annual salary bonus",
+            "A verbal promise without writing"
+          ],
+          "answer": 0,
+          "explainFa": "جایگزینی با بند شش‌ماههٔ منع جذب مشتریان فعلی (non-solicitation) بدون محدودیت جغرافیایی.",
+          "explainEn": "A narrowly tailored six-month non-solicitation clause covering existing clients."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Why could vague IP boilerplate become dangerous even with a friendly owner?",
+          "qFa": "چرا متن قالبی مبهمِ مالکیت فکری حتی با یک مالک خوش‌برخورد می‌تواند خطرناک باشد؟",
+          "options": [
+            "A future buyer might enforce it",
+            "It voids the visa sponsorship",
+            "It cancels all Sunday holidays",
+            "It doubles local studio taxes"
+          ],
+          "answer": 0,
+          "explainFa": "النا گفت اگر روزی کسب‌وکار فروخته شود، مالک جدید می‌تواند به همان متن قالبی استناد کند.",
+          "explainEn": "If the business is ever sold, new owners could enforce the literal boilerplate wording."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "Which works should be explicitly carved out of studio IP ownership?",
+          "qFa": "کدام آثار باید صریحاً از مالکیت فکری استودیو مستثنی شوند؟",
+          "options": [
+            "Personal art and prior portfolios",
+            "All commissioned studio tattoos",
+            "Equipment purchased by the shop",
+            "Client appointment spreadsheets"
+          ],
+          "answer": 0,
+          "explainFa": "آثار شخصی (personal artwork) و نمونه‌کارهای قبلی (pre-existing portfolios).",
+          "explainEn": "Personal artwork and pre-existing portfolios should be carved out."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What does Kourosh mean by saying refusal to budge 'tells me something vital before I pack'?",
+          "qFa": "منظور کوروش از اینکه انعطاف‌ناپذیری کارفرما «پیش از بستن چمدان حقیقت مهمی را نشان می‌دهد» چیست؟",
+          "options": [
+            "It would be a red flag not to relocate",
+            "He needs larger suitcases for art",
+            "He would accept lower pay instead",
+            "He plans to visit as a tourist"
+          ],
+          "answer": 0,
+          "explainFa": "اگر کارفرما روی آثار شخصی هم منطقی نباشد، نشانهٔ هشدار جدی پیش از مهاجرت است.",
+          "explainEn": "Unreasonable rigidity over personal sketches would warn him against taking the job."
+        },
+        {
+          "skill": "tone",
+          "qEn": "Why does Elena advise framing edits around 'long-term clarity'?",
+          "qFa": "چرا النا توصیه می‌کند اصلاحات در قالب «شفافیت برای همکاری بلندمدت» مطرح شود؟",
+          "options": [
+            "To keep the negotiation non-adversarial",
+            "To hide the two edited clauses",
+            "To pressure the owner into rushing",
+            "To sound formally distant and cold"
+          ],
+          "answer": 0,
+          "explainFa": "این چارچوب لحن را پخته، آرام و غیرتقابلی (non-adversarial) نگه می‌دارد.",
+          "explainEn": "It keeps the tone constructive, seasoned, and collaborative rather than combative."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How does Elena's demeanor affect Kourosh by the end of the session?",
+          "qFa": "لحن و راهنمایی النا در پایان جلسه چه اثری روی کوروش می‌گذارد؟",
+          "options": [
+            "He feels calm and firmly grounded",
+            "He feels panicked about migrating",
+            "He becomes angry at the studio",
+            "He decides to skip reading contracts"
+          ],
+          "answer": 0,
+          "explainFa": "کوروش گفت با آرامش و تسلط ده برابر بیشتر (ten times more grounded) وارد تماس فردا می‌شود.",
+          "explainEn": "Her clear, measured counsel leaves him feeling ten times more grounded."
+        }
+      ]
+    },
+    {
+      "id": "aef-6-05",
+      "bookId": "level6",
+      "cefr": "C2",
+      "unit": "Mastery Seminar 5 · Media & Public Discourse",
+      "titleEn": "Unpacking Persuasive Rhetoric in Modern Journalism",
+      "titleFa": "کالبدشکافی فن بیان و لحن اقناعی در روزنامه‌نگاری مدرن",
+      "situationEn": "A senior editor and a young journalist analyze why two articles reporting the exact same economic data leave readers with opposite impressions.",
+      "situationFa": "یک سردبیر باسابقه و یک روزنامه‌نگار جوان بررسی می‌کنند چرا دو گزارش با آمار اقتصادی یکسان، برداشت کاملاً متضادی در ذهن خواننده می‌سازند.",
+      "focusEn": "Framing effects, loaded diction, C2 analytical precision & nuance",
+      "focusFa": "اثر چارچوب‌بندی، واژه‌گزینی جهت‌دار و دقت تحلیلی در سطح C2",
+      "roles": [
+        {
+          "id": "A",
+          "name": "Editor (Martin)",
+          "nameFa": "سردبیر (مارتین)",
+          "accent": "us"
+        },
+        {
+          "id": "B",
+          "name": "Journalist (Darya)",
+          "nameFa": "روزنامه‌نگار (دریا)",
+          "accent": "uk"
+        }
+      ],
+      "turns": [
+        {
+          "role": "A",
+          "en": "Darya, look at these two morning headlines side by side—both cite the exact same two-percent drop in retail vacancies.",
+          "fa": "دریا، به این دو تیتر صبح کنار هم نگاه کن؛ هر دو به همان کاهش دودرصدی مغازه‌های خالی استناد می‌کنند."
+        },
+        {
+          "role": "B",
+          "en": "Yet the first declares 'Downtown Stages a Fragile Comeback,' while the second warns 'Commercial Rents Surge Amid Tightening Supply.'",
+          "fa": "اما اولی اعلام می‌کند «مرکز شهر بازگشتی شکننده را رقم زد» و دومی هشدار می‌دهد «اجارهٔ تجاری در پی محدود شدن عرضه اوج گرفت»."
+        },
+        {
+          "role": "A",
+          "en": "Not a single factual error in either headline, yet each steers the reader's emotional verdict before paragraph one even begins.",
+          "fa": "هیچ خطای آماری در هیچ‌کدام از دو تیتر نیست، اما هر دو پیش از شروع پاراگراف اول، داوری احساسی خواننده را هدایت می‌کنند."
+        },
+        {
+          "role": "B",
+          "en": "It is wild how verb choice alone—'stages' versus 'surges'—can turn identical data into either optimism or alarm.",
+          "fa": "شگفت‌انگیز است که فقط انتخاب فعل—«رقم زد» در برابر «اوج گرفت»—چطور دادهٔ یکسان را به خوش‌بینی یا هشدار تبدیل می‌کند."
+        },
+        {
+          "role": "A",
+          "en": "And look deeper at whose voices appear first: article A quotes a chamber-of-commerce chair, whereas article B opens with a baker facing lease renewal.",
+          "fa": "و عمیق‌تر ببین صدای چه کسی اول می‌آید: گزارش الف رئیس اتاق بازرگانی را نقل می‌کند، در حالی که گزارش ب با نانوایی شروع می‌شود که در آستانهٔ تمدید اجاره است."
+        },
+        {
+          "role": "B",
+          "en": "So even seemingly neutral sequencing carries an implicit editorial stance.",
+          "fa": "پس حتی ترتیب ظاهراً خنثای نقل‌قول‌ها هم یک موضع تحریریهٔ ضمنی حمل می‌کند."
+        },
+        {
+          "role": "A",
+          "en": "Inevitably. Pure 'view-from-nowhere' objectivity is largely a myth—what separates rigorous reporting from propaganda is transparency of method.",
+          "fa": "به‌ناچار. بی‌طرفیِ مطلقِ بدون زاویه بیشتر یک افسانه است؛ چیزی که گزارشگری دقیق را از تبلیغات جدا می‌کند شفافیت در روش است."
+        },
+        {
+          "role": "B",
+          "en": "Meaning we show readers the baseline, the time window, and the counter-evidence rather than cherry-picking one dramatic percentage?",
+          "fa": "یعنی به جای گلچین کردن یک درصد دراماتیک، خط پایه، بازهٔ زمانی و شواهد متقابل را هم به خواننده نشان بدهیم؟"
+        },
+        {
+          "role": "A",
+          "en": "Exactly. Notice how omitting a five-year baseline makes a tiny seasonal blip look like a historic watershed.",
+          "fa": "دقیقاً. ببین حذف خط پایهٔ پنج‌ساله چطور یک نوسان فصلی کوچک را شبیه نقطهٔ عطف تاریخی جلوه می‌دهد."
+        },
+        {
+          "role": "B",
+          "en": "What about passive voice? I caught myself writing 'mistakes were made during zoning' in my draft yesterday.",
+          "fa": "دربارهٔ مجهول چطور؟ دیروز در پیش‌نویس خودم دیدم نوشته‌ام «در طرح تفصیلی اشتباهاتی رخ داد»."
+        },
+        {
+          "role": "A",
+          "en": "Ah, the classic accountability eraser! Whenever you see an agentless passive in public statements, ask immediately: who is being shielded from scrutiny?",
+          "fa": "آها، پاک‌کن کلاسیکِ پاسخ‌گویی! هر وقت در بیانیه‌های عمومی مجهولِ بی‌فاعل دیدی، فوراً بپرس چه کسی دارد از زیر ذره‌بین کنار کشیده می‌شود؟"
+        },
+        {
+          "role": "B",
+          "en": "Switching it to active voice forced me to verify which committee actually signed off on the variance.",
+          "fa": "تبدیلش به معلوم مرا وادار کرد دقیق بررسی کنم کدام کمیته واقعاً آن مجوز استثنا را امضا کرده است."
+        },
+        {
+          "role": "A",
+          "en": "That is journalism at its finest—syntax and ethics are far more intertwined than most students realize.",
+          "fa": "روزنامه‌نگاری در بهترین شکلش همین است؛ نحوِ جمله و اخلاق حرفه‌ای خیلی بیشتر از آنچه بیشتر دانشجوها فکر می‌کنند در هم تنیده‌اند."
+        },
+        {
+          "role": "B",
+          "en": "How do you balance vivid storytelling with restraint, though? Readers tune out dry spreadsheets.",
+          "fa": "اما چطور بین داستان‌گویی زنده و خویشتن‌داری تعادل برقرار می‌کنی؟ خواننده‌ها از جدول‌های خشک فرار می‌کنند."
+        },
+        {
+          "role": "A",
+          "en": "Anchor the piece in real human stakes—like that baker—without letting one anecdote masquerade as a citywide trend.",
+          "fa": "گزارش را روی مسئلهٔ واقعی انسانی—مثل همان نانوا—بنا کن، بی‌آنکه بگذاری یک روایت فردی خود را جای یک روند کلان‌شهری جا بزند."
+        },
+        {
+          "role": "B",
+          "en": "Pair the human portrait with the broader distribution so empathy and accuracy reinforce each other.",
+          "fa": "تصویر انسانی را با توزیع آماری کلان جفت کنیم تا همدلی و دقت یکدیگر را تقویت کنند."
+        },
+        {
+          "role": "A",
+          "en": "Beautifully put! Do that consistently and readers will trust your byline even when they disagree with a conclusion.",
+          "fa": "چه زیبا بیان کردی! این کار را مستمر انجام بده تا خواننده‌ها حتی وقتی با یک نتیجه‌گیری مخالف‌اند به نام و قلم تو اعتماد کنند."
+        },
+        {
+          "role": "B",
+          "en": "Honestly, that kind of trust feels like the rarest currency in media right now.",
+          "fa": "راستش این نوع اعتماد الان کمیاب‌ترین سرمایه در دنیای رسانه به نظر می‌رسد."
+        },
+        {
+          "role": "A",
+          "en": "It truly is—hard-won over years and squandered in a single sensationalized headline.",
+          "fa": "واقعاً همین‌طور است؛ طی سال‌ها به سختی به دست می‌آید و با یک تیتر زرد و هیجانی بر باد می‌رود."
+        },
+        {
+          "role": "B",
+          "en": "I am going back to revise my housing draft right now—starting by putting the five-year baseline right up top!",
+          "fa": "همین الان برمی‌گردم پیش‌نویس گزارش مسکن را ویرایش کنم؛ و از آوردن خط پایهٔ پنج‌ساله درست در بالا شروع می‌کنم!"
+        }
+      ],
+      "phrases": [
+        {
+          "en": "Cherry-picking",
+          "fa": "گلچین جهت‌دار شواهد و آمار",
+          "noteFa": "انتخاب تنها آن بخش از داده‌ها که حرف شما را تأیید می‌کند.",
+          "noteEn": "Selectively citing only data that supports a preferred narrative."
+        },
+        {
+          "en": "Agentless passive",
+          "fa": "جملهٔ مجهولِ بی‌فاعل (برای پنهان کردن مسئول)",
+          "noteFa": "مثل Mistakes were made که مشخص نمی‌کند چه کسی اشتباه کرد.",
+          "noteEn": "Passive phrasing that omits who performed the action."
+        },
+        {
+          "en": "Masquerade as",
+          "fa": "خود را به‌جای چیزی جا زدن",
+          "noteFa": "فعل سطح C2 برای نقد شواهد گمراه‌کننده یا ادعاهای توخالی.",
+          "noteEn": "Pretend or appear to be something it is not."
+        },
+        {
+          "en": "Squandered",
+          "fa": "بر باد رفته / به هدر داده شده",
+          "noteFa": "به‌ویژه برای از دست دادن اعتماد، فرصت یا سرمایه.",
+          "noteEn": "Wasted recklessly, especially trust, time, or resources."
+        }
+      ],
+      "quiz": [
+        {
+          "skill": "comprehension",
+          "qEn": "Why do the two headlines create opposite impressions despite identical statistics?",
+          "qFa": "چرا دو تیتر با وجود آمار یکسان، برداشت متضادی ایجاد می‌کنند؟",
+          "options": [
+            "Different verb framing and opening voices",
+            "One paper misprinted the percentage",
+            "They covered two different cities",
+            "One article omitted all quotes"
+          ],
+          "answer": 0,
+          "explainFa": "انتخاب افعال جهت‌دار و اینکه صدای چه کسی در آغاز گزارش بیاید، داوری احساسی خواننده را شکل می‌دهد.",
+          "explainEn": "Loaded verb choices and which stakeholder is quoted first steer the reader's impression."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What did switching from passive to active voice force Darya to do?",
+          "qFa": "تبدیل جمله از مجهول به معلوم، دریا را وادار به چه کاری کرد؟",
+          "options": [
+            "Verify which committee signed off",
+            "Shorten her headline by half",
+            "Interview three more bakers",
+            "Remove the five-year chart"
+          ],
+          "answer": 0,
+          "explainFa": "معلوم کردن جمله مجبورش کرد دقیق بررسی کند کدام کمیته واقعاً مجوز استثنا را امضا کرده است.",
+          "explainEn": "It forced her to verify which committee actually approved the zoning variance."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What does Martin say separates rigorous reporting from propaganda?",
+          "qFa": "به گفتهٔ مارتین چه چیزی گزارشگری دقیق را از تبلیغات جدا می‌کند؟",
+          "options": [
+            "Transparency of method and baselines",
+            "Avoiding human stories entirely",
+            "Writing exclusively in passive voice",
+            "Quoting only official spokespeople"
+          ],
+          "answer": 0,
+          "explainFa": "شفافیت در روش، ارائهٔ خط پایه، بازهٔ زمانی و شواهد متقابل.",
+          "explainEn": "Transparency of method—showing baselines, time windows, and counter-evidence."
+        },
+        {
+          "skill": "inference",
+          "qEn": "Why does Martin call agentless passive 'the classic accountability eraser'?",
+          "qFa": "چرا مارتین مجهول بی‌فاعل را «پاک‌کن کلاسیکِ پاسخ‌گویی» می‌نامد؟",
+          "options": [
+            "It hides who is responsible for errors",
+            "It makes sentences much too long",
+            "It confuses foreign language readers",
+            "It removes dates from news articles"
+          ],
+          "answer": 0,
+          "explainFa": "وقتی فاعل حذف می‌شود، مشخص نیست چه شخص یا نهادی مسئول اشتباه بوده و از زیر ذره‌بین در می‌رود.",
+          "explainEn": "Omitting the actor conceals who actually made the mistake or decision."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How would you describe the mentor-mentee tone between Martin and Darya?",
+          "qFa": "لحن رابطهٔ آموزشی بین مارتین و دریا چگونه است؟",
+          "options": [
+            "Sharp, principled, and deeply engaging",
+            "Patronizing and overly rigid",
+            "Cynical about all journalism",
+            "Casual and uncritical"
+          ],
+          "answer": 0,
+          "explainFa": "مارتین با مثال‌های دقیق آموزش می‌دهد و دریا با کنجکاوی و خودآگاهی حرفه‌ای بلافاصله در کارش به کار می‌برد.",
+          "explainEn": "Martin mentors with sharp craft insight and Darya engages with eager intellectual curiosity."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What does Darya's final line reveal about her attitude toward revision?",
+          "qFa": "جملهٔ پایانی دریا دربارهٔ نگرش او نسبت به ویرایش گزارش چه چیزی را نشان می‌دهد؟",
+          "options": [
+            "Energized and committed to accuracy",
+            "Annoyed by extra editing work",
+            "Uncertain about her data sources",
+            "Eager to write a dramatic headline"
+          ],
+          "answer": 0,
+          "explainFa": "او با اشتیاق فوری برمی‌گردد تا خط پایهٔ پنج‌ساله را درست در ابتدای گزارش بگذارد.",
+          "explainEn": "She is immediately energized to strengthen her draft's context and accuracy."
+        }
+      ]
+    },
+    {
+      "id": "aef-6-06",
+      "bookId": "level6",
+      "cefr": "C2",
+      "unit": "Mastery Seminar 6 · Language, Identity & Craft",
+      "titleEn": "Thinking in Two Languages Without Losing Your Voice",
+      "titleFa": "اندیشیدن به دو زبان بدون از دست دادن صدای اصیل خود",
+      "situationEn": "A bilingual novelist and a translator discuss how mastering a second language expands identity rather than erasing one's mother tongue.",
+      "situationFa": "یک رمان‌نویس دوزبانه و یک مترجم دربارهٔ اینکه چطور تسلط بر زبان دوم هویت انسان را گسترش می‌دهد بی‌آنکه زبان مادری را پاک کند گفت‌وگو می‌کنند.",
+      "focusEn": "Abstract synthesis, figurative precision, C2 conversational elegance",
+      "focusFa": "ترکیب مفاهیم انتزاعی، دقت استعاری و فصاحت گفتاری سطح C2",
+      "roles": [
+        {
+          "id": "A",
+          "name": "Translator (Soren)",
+          "nameFa": "مترجم (سورن)",
+          "accent": "uk"
+        },
+        {
+          "id": "B",
+          "name": "Novelist (Yalda)",
+          "nameFa": "رمان‌نویس (یلدا)",
+          "accent": "us"
+        }
+      ],
+      "turns": [
+        {
+          "role": "A",
+          "en": "Yalda, people often ask bilingual writers whether they feel like slightly different people in each language—do you recognize that in yourself?",
+          "fa": "یلدا، اغلب از نویسندگان دوزبانه می‌پرسند آیا در هر زبان کمی آدم متفاوتی می‌شوند؛ تو این را در خودت حس می‌کنی؟"
+        },
+        {
+          "role": "B",
+          "en": "Absolutely, though not in the fractured way people imagine. Persian invites lyricism and layered metaphor, whereas English nudges me toward economy and understatement.",
+          "fa": "حتماً، هرچند نه به آن شکل گسسته‌ای که مردم تصور می‌کنند. فارسی مرا به تغزل و استعارهٔ چندلایه دعوت می‌کند، در حالی که انگلیسی به سمت ایجاز و کم‌گویی سوقم می‌دهد."
+        },
+        {
+          "role": "A",
+          "en": "What a vivid contrast! Do you ever find a concept in one tongue that stubbornly refuses to cross the border intact?",
+          "fa": "چه تضاد زنده‌ای! آیا تا حالا به مفهومی در یک زبان برخورده‌ای که سرسختانه حاضر نشود سالم از مرز عبور کند؟"
+        },
+        {
+          "role": "B",
+          "en": "Constantly—words steeped in shared memory, like 'del-tangi,' lose half their pulse if you reduce them to 'homesickness' or 'longing.'",
+          "fa": "مدام؛ واژه‌هایی آغشته به حافظهٔ جمعی، مثل «دلتنگی»، اگر به homesickness یا longing تقلیلشان دهی نصف تپششان را از دست می‌دهند."
+        },
+        {
+          "role": "A",
+          "en": "Because translation isn't word substitution; it is recreating an emotional resonance with entirely different acoustic tools.",
+          "fa": "چون ترجمه جایگزینی کلمه نیست؛ بازآفرینی یک طنین احساسی با ابزارهای صوتی کاملاً متفاوت است."
+        },
+        {
+          "role": "B",
+          "en": "Yes! Early on, I felt anxious whenever my English carried faint echoes of Persian cadence—I tried so hard to sand them off.",
+          "fa": "بله! در ابتدا هر وقت انگلیسی‌ام پژواک کمرنگی از آهنگ فارسی داشت مضطرب می‌شدم؛ خیلی تلاش می‌کردم آن را سوهان بزنم و پاک کنم."
+        },
+        {
+          "role": "A",
+          "en": "And what changed your mind about sanding off those echoes?",
+          "fa": "و چه چیزی نظرت را دربارهٔ پاک کردن آن پژواک‌ها عوض کرد؟"
+        },
+        {
+          "role": "B",
+          "en": "An editor told me that my freshest images came precisely from the seam where two grammars collide—erase the seam, and the prose goes sterile.",
+          "fa": "یک ویراستار به من گفت تازه‌ترین تصویرهایم دقیقاً از همان درزی می‌آید که دو دستور زبان به هم می‌رسند؛ آن درز را پاک کنی، نثر بی‌جان می‌شود."
+        },
+        {
+          "role": "A",
+          "en": "That aligns with every great multilingual writer in history—fluency at the highest tier isn't mimicry; it is owning the instrument.",
+          "fa": "این دقیقاً با همهٔ نویسندگان بزرگ چندزبانهٔ تاریخ هم‌خوان است؛ روانی در بالاترین سطح، تقلید طوطی‌وار نیست؛ مالکیت ساز است."
+        },
+        {
+          "role": "B",
+          "en": "Owning the instrument—I love that. You learn the scales meticulously so you can eventually improvise with conviction.",
+          "fa": "مالکیت ساز؛ عاشق این تعبیر شدم. گام‌ها را با وسواس یاد می‌گیری تا در نهایت بتوانی با اطمینان بداهه‌نوازی کنی."
+        },
+        {
+          "role": "A",
+          "en": "Does that also change how you hear accents in everyday life?",
+          "fa": "آیا این نگاه طرز شنیدن لهجه‌ها در زندگی روزمره را هم برایت عوض کرده؟"
+        },
+        {
+          "role": "B",
+          "en": "Completely. An accent isn't a flaw to be apologized for—it is audible proof that someone knows at least one more world than you do.",
+          "fa": "کاملاً. لهجه نقصی نیست که بابتش عذرخواهی کنی؛ سندِ شنیداری این است که کسی حداقل یک دنیای دیگر بیشتر از تو می‌شناسد."
+        },
+        {
+          "role": "A",
+          "en": "Clarity and rhythm matter, of course, so listeners never strain—but stripping away every trace of origin was never the goal.",
+          "fa": "وضوح و ریتم البته مهم است تا شنونده به زحمت نیفتد؛ اما پاک کردن تک‌تک ردپاهای ریشه هرگز هدف نبوده."
+        },
+        {
+          "role": "B",
+          "en": "Exactly. Once learners stop chasing an illusory 'accent-free' mask, their spoken confidence leaps overnight.",
+          "fa": "دقیقاً. به محض اینکه زبان‌آموزها دست از تعقیب نقابِ خیالی «بدون لهجه» برمی‌دارند، اعتمادبه‌نفس گفتاری‌شان یک‌شبه جهش می‌کند."
+        },
+        {
+          "role": "A",
+          "en": "Speaking of your next book, are you drafting it in English first or switching back and forth between notebooks?",
+          "fa": "حرف از کتاب بعدی‌ات شد؛ پیش‌نویسش را اول به انگلیسی می‌نویسی یا بین دفترچه‌های دو زبان رفت‌وآمد می‌کنی؟"
+        },
+        {
+          "role": "B",
+          "en": "I draft dialogue in English to capture the clipped urban tempo, and sketch the inner monologues in Persian before braiding them together.",
+          "fa": "دیالوگ‌ها را به انگلیسی می‌نویسم تا ریتم کوتاه شهری را بگیرم، و تک‌گویی‌های درونی را به فارسی طرح می‌زنم پیش از اینکه در هم ببافمشان."
+        },
+        {
+          "role": "A",
+          "en": "No wonder your chapters breathe so differently—you are literally composing in stereo!",
+          "fa": "عجیب نیست که فصل‌هایت این‌قدر متفاوت نفس می‌کشند؛ تو عملاً به صورت استریو آهنگ‌سازی می‌کنی!"
+        },
+        {
+          "role": "B",
+          "en": "Ha! I might steal 'composing in stereo' for my next lecture—with full attribution, of course.",
+          "fa": "ها! شاید «آهنگ‌سازی استریو» را برای سخنرانی بعدی‌ام قرض بگیرم؛ البته با ذکر کامل منبع."
+        },
+        {
+          "role": "A",
+          "en": "Consider it a gift from one wordsmith to another. Here is to every bridge language builds.",
+          "fa": "آن را هدیه‌ای از یک واژه‌پرداز به دیگری بدان. به افتخار هر پلی که زبان می‌سازد."
+        },
+        {
+          "role": "B",
+          "en": "And to never forgetting the shore we started from while exploring every new horizon.",
+          "fa": "و به افتخار اینکه هنگام کشف هر افق تازه، هرگز ساحلی را که از آن شروع کردیم فراموش نکنیم."
+        }
+      ],
+      "phrases": [
+        {
+          "en": "Nudges me toward economy",
+          "fa": "مرا به سمت ایجاز و خلاصه‌گویی سوق می‌دهد",
+          "noteFa": "economy در نقد نوشتار یعنی رساندن بیشترین معنا با کمترین کلمه.",
+          "noteEn": "In writing, 'economy' means expressing deep meaning with concise precision."
+        },
+        {
+          "en": "Steeped in shared memory",
+          "fa": "آغشته و سرشار از حافظهٔ جمعی",
+          "noteFa": "استعارهٔ شیک سطح C2 (مثل دم کشیدن چای در معنا و تاریخ).",
+          "noteEn": "Deeply infused with collective history and emotion."
+        },
+        {
+          "en": "Sand them off",
+          "fa": "سوهان زدن و صاف/محو کردن ویژگی‌های متمایز",
+          "noteFa": "استعاره برای حذف ظرافت‌ها یا اصالت به‌منظور یکدست‌سازی.",
+          "noteEn": "Smooth away distinctive edges or traits to conform."
+        },
+        {
+          "en": "Composing in stereo",
+          "fa": "آفرینش دوکاناله (بهره‌گیری هم‌زمان از دو زبان/نگاه)",
+          "noteFa": "تعبیر خلاقانه برای هم‌افزایی دو زبان در ذهن.",
+          "noteEn": "Creating with the rich depth of two languages working together."
+        }
+      ],
+      "quiz": [
+        {
+          "skill": "comprehension",
+          "qEn": "How does Yalda contrast Persian and English in her writing?",
+          "qFa": "یلدا فارسی و انگلیسی را در نوشتارش چطور با هم مقایسه می‌کند؟",
+          "options": [
+            "Persian invites lyricism; English nudges economy",
+            "English is poetic; Persian is strictly technical",
+            "Both languages use identical metaphors",
+            "Persian avoids dialogue; English avoids mood"
+          ],
+          "answer": 0,
+          "explainFa": "او گفت فارسی به تغزل و استعارهٔ چندلایه دعوت می‌کند و انگلیسی به ایجاز و کم‌گویی سوق می‌دهد.",
+          "explainEn": "She says Persian invites lyricism and metaphor, while English nudges her toward economy."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "What stopped Yalda from trying to erase Persian cadence from her English?",
+          "qFa": "چه چیزی باعث شد یلدا دیگر سعی نکند آهنگ فارسی را از انگلیسی‌اش پاک کند؟",
+          "options": [
+            "An editor praised that creative seam",
+            "She stopped writing novels in English",
+            "Her readers asked for shorter books",
+            "She forgot how to speak Persian"
+          ],
+          "answer": 0,
+          "explainFa": "یک ویراستار گفت تازه‌ترین تصویرهایش دقیقاً از همان درزِ تلاقی دو زبان می‌آید.",
+          "explainEn": "An editor told her that her freshest images came from the seam where both grammars meet."
+        },
+        {
+          "skill": "comprehension",
+          "qEn": "How does Yalda draft her upcoming book?",
+          "qFa": "یلدا پیش‌نویس کتاب جدیدش را چطور می‌نویسد؟",
+          "options": [
+            "Dialogue in English, monologues in Persian",
+            "Entirely translated by software tools",
+            "Recorded aloud without any notebooks",
+            "Written exclusively in formal Persian"
+          ],
+          "answer": 0,
+          "explainFa": "دیالوگ‌ها را به انگلیسی و تک‌گویی‌های درونی را به فارسی می‌نویسد و سپس در هم می‌بافد.",
+          "explainEn": "She drafts urban dialogue in English and sketches inner monologues in Persian."
+        },
+        {
+          "skill": "inference",
+          "qEn": "What do Soren and Yalda imply is the true goal of pronunciation for adult learners?",
+          "qFa": "سورن و یلدا به‌طور ضمنی هدف واقعی تلفظ برای زبان‌آموزان بزرگسال را چه می‌دانند؟",
+          "options": [
+            "Clear rhythm without erasing origin",
+            "Sounding indistinguishable from royalty",
+            "Speaking as fast as possible always",
+            "Memorizing phonetic dictionaries only"
+          ],
+          "answer": 0,
+          "explainFa": "سورن گفت وضوح و ریتم مهم است تا شنونده به زحمت نیفتد، اما پاک کردن ردپای ریشه هرگز هدف نبوده.",
+          "explainEn": "Clarity and natural rhythm so listeners never strain, rather than masking one's origin."
+        },
+        {
+          "skill": "tone",
+          "qEn": "How would you describe the tone of this dialogue between Soren and Yalda?",
+          "qFa": "لحن گفت‌وگوی سورن و یلدا چگونه است؟",
+          "options": [
+            "Eloquent, reflective, and deeply affirming",
+            "Skeptical and academically detached",
+            "Melancholic and resigned",
+            "Debate-driven and adversarial"
+          ],
+          "answer": 0,
+          "explainFa": "هر دو با بلاغت، احترام عمیق به هر دو زبان و نگاهی الهام‌بخش دربارهٔ دوزبانگی صحبت می‌کنند.",
+          "explainEn": "Their exchange is articulate, warm, and deeply affirming of bilingual identity."
+        },
+        {
+          "skill": "tone",
+          "qEn": "What does Yalda's closing image ('never forgetting the shore we started from') convey?",
+          "qFa": "تصویر پایانی یلدا («هرگز ساحلی را که از آن شروع کردیم فراموش نکنیم») چه حسی منتقل می‌کند؟",
+          "options": [
+            "Gratitude for roots alongside growth",
+            "Fear of traveling to new places",
+            "Regret about learning English",
+            "Doubt about publishing her book"
+          ],
+          "answer": 0,
+          "explainFa": "پیوند زیبای وفاداری به ریشه و زبان مادری در کنار شوق کشف افق‌های تازه.",
+          "explainEn": "It celebrates honoring one's linguistic roots while embracing new horizons."
         }
       ]
     }

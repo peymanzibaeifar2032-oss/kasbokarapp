@@ -55,7 +55,19 @@ const Audio = {
     return { ready: false, none: true };
   },
   onDone: null,
+  lastError: null,
+  hasEnglishVoice() {
+    if (this.nativeAvailable()) {
+      try { const st = JSON.parse(window.LinguaNative.ttsStatus()); return !!(st && st.ready); } catch (e) { return true; }
+    }
+    if ("speechSynthesis" in window) {
+      const voices = window.speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+      return voices.length > 0;
+    }
+    return false;
+  },
   speak(text, slow, onDone, accentOverride) {
+    this.lastError = null;
     this.onDone = typeof onDone === "function" ? onDone : null;
     if (!text) { this.finish(); return; }
     const accent = accentOverride || (P && P.settings.accent) || "us";
@@ -63,27 +75,28 @@ const Audio = {
     if (this.nativeAvailable()) {
       const id = "u" + (++this.seq);
       const r = window.LinguaNative.speak(String(text), accent, rate, id);
-      if (typeof r === "string" && r.startsWith("ERR:")) { this.reportError(r.slice(4)); this.finish(); }
+      if (typeof r === "string" && r.startsWith("ERR:")) { const code = r.slice(4); this.lastError = code; this.reportError(code); this.finish(code); }
       return;
     }
     if ("speechSynthesis" in window) {
       const synth = window.speechSynthesis;
       const voices = synth.getVoices().filter(v => /^en/i.test(v.lang));
-      if (!voices.length) { this.reportError("no_english_voice"); this.finish(); return; }
+      if (!voices.length) { this.lastError = "no_english_voice"; this.reportError("no_english_voice"); this.finish("no_english_voice"); return; }
       synth.cancel();
       const u = new SpeechSynthesisUtterance(String(text));
       const want = accent === "uk" ? "en-GB" : "en-US";
       u.voice = voices.find(v => v.lang.replace("_", "-") === want) || voices[0];
       u.lang = u.voice.lang; u.rate = slow ? 0.65 : (this.rate || 1.0);
       u.onend = () => this.finish();
-      u.onerror = () => { this.reportError("playback"); this.finish(); };
+      u.onerror = () => { this.lastError = "playback"; this.reportError("playback"); this.finish("playback"); };
       synth.speak(u);
       return;
     }
+    this.lastError = "no_tts";
     this.reportError("no_tts");
-    this.finish();
+    this.finish("no_tts");
   },
-  finish() { const f = this.onDone; this.onDone = null; if (f) setTimeout(f, 50); },
+  finish(errCode) { const f = this.onDone; this.onDone = null; if (f) setTimeout(() => f(errCode || null), 50); },
   stop() {
     this.onDone = null;
     if (this.nativeAvailable() && window.LinguaNative.stopSpeak) window.LinguaNative.stopSpeak();
@@ -137,6 +150,7 @@ async function loadMeta() {
 }
 async function saveMeta() { await kvSet("meta", META); }
 async function loadProfile(id) {
+  if (window.LinguaAefStop) window.LinguaAefStop();
   let st = await kvGet("profile:" + id);
   const d = defaultProfile(PROFILE_DEFS.find(x => x.id === id));
   if (!st) { st = d; await kvSet("profile:" + id, st); }
@@ -307,7 +321,7 @@ function navBar(active) {
   const items = [["home", "🏠", "خانه"], ["path", "🗺️", "مسیر"], ["review", "🔁", "مرور"], ["vocab", "📚", "واژگان"], ["settings", "⚙️", "تنظیمات"]];
   return '<nav class="nav"><div class="in">' + items.map(it => '<button data-go="' + it[0] + '" class="' + (active === it[0] ? "on" : "") + '"><span class="ic">' + it[1] + '</span><span>' + esc(t(it[2])) + '</span></button>').join("") + '</div></nav>';
 }
-function render(html) { $app.innerHTML = html; window.scrollTo(0, 0); if (window.LinguaP4AfterRender) window.LinguaP4AfterRender(); }
+function render(html, opts) { $app.innerHTML = html; if (!(opts && opts.preserveScroll)) window.scrollTo(0, 0); if (window.LinguaP4AfterRender) window.LinguaP4AfterRender(); }
 function celebrate(title, text, big) {
   const d = document.createElement("div");
   d.className = "celebrate";
@@ -317,7 +331,13 @@ function celebrate(title, text, big) {
 }
 
 /* ---------------- screens ---------------- */
-async function go(name, params) { view = Object.assign({ name }, params || {}); await route(); }
+async function go(name, params) {
+  if (window.LinguaAefStop && (name !== "aef-dialogue" || (view && view.id && params && params.id && view.id !== params.id))) {
+    window.LinguaAefStop();
+  }
+  view = Object.assign({ name }, params || {});
+  await route();
+}
 async function route() {
   if (view.name !== "profiles" && !P) view.name = "profiles";
   switch (view.name) {
@@ -960,6 +980,17 @@ async function makeBackup() {
     delete safe.code;
     data.settings.online = safe;
   } else data.settings.online = online;
+  const aef = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("lingua_aef_progress_v1:")) {
+        const raw = localStorage.getItem(k);
+        if (raw) { try { aef[k] = JSON.parse(raw); } catch (e) {} }
+      }
+    }
+  } catch (e) {}
+  data.aef = aef;
   downloadText("lingua-ai-backup-" + todayKey() + ".json", "application/json", JSON.stringify(data));
 }
 async function restoreFromText(text) {
@@ -976,6 +1007,15 @@ async function restoreFromText(text) {
     const current = (await kvGet("settings:online")) || {};
     if (current && current.code) incoming.code = current.code;
     await kvSet("settings:online", incoming);
+  }
+  if (data.aef && typeof data.aef === "object") {
+    try {
+      for (const k in data.aef) {
+        if (Object.prototype.hasOwnProperty.call(data.aef, k) && k.startsWith("lingua_aef_progress_v1:") && data.aef[k] && typeof data.aef[k] === "object") {
+          localStorage.setItem(k, JSON.stringify(data.aef[k]));
+        }
+      }
+    } catch (e) {}
   }
   if (window.LinguaP4ReloadFocus) await window.LinguaP4ReloadFocus();
   P = null;
