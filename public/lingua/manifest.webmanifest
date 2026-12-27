@@ -1,0 +1,18 @@
+{
+  "name": "LINGUA AI",
+  "short_name": "LINGUA AI",
+  "description": "آموزش انگلیسی از صفر تا C2 برای فارسی‌زبانان",
+  "start_url": "/lingua/",
+  "scope": "/lingua/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "fa",
+  "theme_color": "#4f46e5",
+  "background_color": "#0b1020",
+  "icons": [
+    {"src": "/lingua/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/lingua/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/lingua/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
