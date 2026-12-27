@@ -14,7 +14,7 @@
       "options": [
         "فردا",
         "دیروز",
-        "امروز",
+        "در آن زمان",
         "هفته"
       ],
       "answer": 1,
@@ -126,7 +126,7 @@
       "kind": "mcq",
       "prompt": "cheap به فارسی چه معنایی دارد؟",
       "options": [
-        "گران",
+        "کمی گران",
         "ارزان",
         "بزرگ",
         "کوچک"
@@ -170,7 +170,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: قیمت این کت چقدر است؟",
+      "prompt": "به انگلیسی بنویس: می‌توانی قیمت این کت را به من نشان بدهی؟",
       "answers": [
         "Can you show me the price of this coat?",
         "Can you show me the price of this coat"
@@ -289,7 +289,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: اگر کلاس آنلاین باشد در اتاقم درس می‌خوانم.",
+      "prompt": "به انگلیسی بنویس: درس خواندن آنلاین در خانه برنامهٔ من برای امشب است.",
       "answers": [
         "Online study at home is my plan for tonight.",
         "Online study at home is my plan for tonight"

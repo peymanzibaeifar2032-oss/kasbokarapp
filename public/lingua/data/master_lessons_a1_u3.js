@@ -679,7 +679,7 @@
       {
         "prompt": "رضا کدام نوشیدنی را انتخاب می‌کند؟",
         "options": [
-          "قهوه",
+          "قهوه با شیر",
           "شیر",
           "چای سبز",
           "آب"
@@ -822,7 +822,7 @@
           "باغ",
           "کلاس",
           "آشپزخانه",
-          "شیراز"
+          "شهر شیراز"
         ],
         "answer": 2,
         "explain": "شیر در آشپزخانه است، ولی خانواده در باغ هستند."
@@ -1306,7 +1306,7 @@
     {
       "sit": "دوست نداشتن",
       "en": "In the evening, coffee is not good for me, and I don't like it.",
-      "fa": "من عصرها قهوه دوست ندارم.",
+      "fa": "عصر، قهوه برای من خوب نیست و آن را دوست ندارم.",
       "note": "don't like."
     },
     {
@@ -1544,7 +1544,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: من قهوه دوست ندارم.",
+      "prompt": "به انگلیسی بنویس: قهوه؟ نه، ممنون. برای من خوب نیست.",
       "answers": [
         "Coffee? No, thank you. It is not good for me.",
         "Coffee? No, thank you. It is not good for me"
@@ -1570,7 +1570,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: او شیر دوست ندارد. (she)",
+      "prompt": "به انگلیسی بنویس: شیر؟ او آن را دوست ندارد. او چای دوست دارد.",
       "answers": [
         "Milk? She doesn't like it. She likes tea.",
         "Milk? She doesn't like it. She likes tea",
@@ -1753,7 +1753,7 @@
         "para": 0,
         "prompt": "لیلا چه نوشیدنی‌ای دوست ندارد؟",
         "options": [
-          "چای",
+          "چای با شیر",
           "شیر",
           "قهوه",
           "آب"
@@ -1789,7 +1789,7 @@
         "para": 2,
         "prompt": "هانا چه چیزی دوست ندارد؟",
         "options": [
-          "سیب",
+          "یک سیب",
           "نان",
           "شیر",
           "برنج"
@@ -1912,7 +1912,7 @@
         "You"
       ],
       "answerText": "You like coffee, and your sister likes tea.",
-      "meaningFa": "تو قهوه دوست داری، ولی من چای دوست دارم.",
+      "meaningFa": "تو قهوه دوست داری و خواهرت چای دوست دارد.",
       "explain": "you like.",
       "whyFa": "you like.",
       "right": "You like coffee, and your sister likes tea."
@@ -1931,7 +1931,7 @@
         "He"
       ],
       "answerText": "He likes milk, and his sister likes tea.",
-      "meaningFa": "او صبح‌ها شیر دوست دارد.",
+      "meaningFa": "او شیر دوست دارد و خواهرش چای دوست دارد.",
       "explain": "he likes.",
       "whyFa": "he likes.",
       "right": "He likes milk, and his sister likes tea."
@@ -2226,7 +2226,7 @@
     {
       "sit": "سفارش آب",
       "en": "Can I have a glass of water, please? I am thirsty and tired.",
-      "fa": "می‌توانم یک لیوان آب داشته باشم، لطفاً؟",
+      "fa": "می‌توانم یک لیوان آب داشته باشم، لطفاً؟ تشنه و خسته هستم.",
       "note": "a glass of water."
     },
     {
@@ -2337,7 +2337,7 @@
       "options": [
         "کافه",
         "میز",
-        "فنجان",
+        "فنجان کوچک",
         "فهرست غذا"
       ],
       "answer": 3,
@@ -2442,7 +2442,7 @@
         "Here"
       ],
       "answerText": "Here you are, Reza, and your coffee is hot.",
-      "meaningFa": "بفرمایید، و قهوهٔ شما داغ است.",
+      "meaningFa": "بفرمایید رضا، و قهوهٔ شما داغ است.",
       "explain": "Here you are.",
       "whyFa": "Here you are.",
       "right": "Here you are, Reza, and your coffee is hot.",
@@ -2581,7 +2581,7 @@
       {
         "prompt": "مینا چه سفارش می‌دهد؟",
         "options": [
-          "قهوه",
+          "قهوه با شیر",
           "چای سبز",
           "شیر",
           "آب"
@@ -2678,7 +2678,7 @@
         "para": 0,
         "prompt": "هانا امروز چه می‌خواهد؟",
         "options": [
-          "چای",
+          "چای با شیر",
           "قهوه",
           "شیر",
           "آب"
@@ -2691,7 +2691,7 @@
         "prompt": "پیشخدمت چه می‌گوید؟",
         "options": [
           "بفرمایید",
-          "خداحافظ",
+          "خداحافظ، دوست من",
           "لطفاً",
           "سلام"
         ],
@@ -2824,7 +2824,7 @@
         "Can"
       ],
       "answerText": "Can I have water and tea, please, for my family?",
-      "meaningFa": "می‌توانم آب و چای داشته باشم، لطفاً؟",
+      "meaningFa": "می‌توانم برای خانواده‌ام آب و چای داشته باشم، لطفاً؟",
       "explain": "Can I have.",
       "whyFa": "Can I have.",
       "right": "Can I have water and tea, please, for my family?"
@@ -2983,7 +2983,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: فهرست غذا روی میز کافه است.",
+      "prompt": "به انگلیسی بنویس: می‌توانی فهرست غذا را روی یک میز کوچک ببینی.",
       "answers": [
         "You can see the menu on a small table.",
         "You can see the menu on a small table"
@@ -2997,7 +2997,7 @@
       "kind": "mcq",
       "prompt": "هانا چه می‌خواهد؟",
       "options": [
-        "چای",
+        "چای با شیر",
         "شیر",
         "نان",
         "یک سیب"

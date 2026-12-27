@@ -384,7 +384,7 @@
       "options": [
         "کتابخانه",
         "سینما",
-        "ایستگاه",
+        "یک ایستگاه",
         "مغازه"
       ],
       "answer": 0,
@@ -712,7 +712,7 @@
         "options": [
           "پشت خانهٔ آن‌ها",
           "کنار سینما",
-          "جلوی ایستگاه",
+          "جلوی ایستگاه در آن زمان",
           "در بازار"
         ],
         "answer": 0,
@@ -737,7 +737,7 @@
           "بانک و پارک",
           "کتابخانه و سینما",
           "خانه و بازار",
-          "ایستگاه و کافه"
+          "ایستگاه و کافه در آن زمان"
         ],
         "answer": 1,
         "explain": "between the library and the cinema."
@@ -1292,7 +1292,7 @@
         "چپ",
         "راست",
         "مستقیم",
-        "نزدیک"
+        "کمی نزدیک"
       ],
       "answer": 2,
       "explain": "straight یعنی مستقیم.",
@@ -1550,7 +1550,7 @@
       {
         "prompt": "هانا اول کجا را می‌پرسد؟",
         "options": [
-          "سینما",
+          "یک سینما",
           "کتابخانه",
           "بازار",
           "مدرسه"
@@ -1633,7 +1633,7 @@
         "options": [
           "بانک",
           "کتابخانه",
-          "سینما",
+          "یک سینما",
           "بازار"
         ],
         "answer": 1,
@@ -1670,7 +1670,7 @@
           "می‌پرسد",
           "تشکر می‌کند",
           "می‌خوابد",
-          "برمی‌گردد"
+          "او برمی‌گردد"
         ],
         "answer": 1,
         "explain": "I thank her."
@@ -2214,7 +2214,7 @@
       "kind": "mcq",
       "prompt": "near یعنی چه؟",
       "options": [
-        "دور",
+        "کمی دور",
         "پشت",
         "بین",
         "نزدیک"
@@ -2321,7 +2321,7 @@
         "This"
       ],
       "answerText": "This way is good. The library is here.",
-      "meaningFa": "این راه برای کتابخانه خوب است.",
+      "meaningFa": "این راه خوب است. کتابخانه اینجاست.",
       "explain": "way.",
       "whyFa": "way.",
       "right": "This way is good. The library is here.",
@@ -2337,7 +2337,7 @@
         "Our"
       ],
       "answerText": "Our cinema is near.",
-      "meaningFa": "سینما نزدیک اینجاست، سمت راست.",
+      "meaningFa": "سینمای ما نزدیک است.",
       "explain": "near here.",
       "whyFa": "near here.",
       "right": "Our cinema is near.",
@@ -2357,7 +2357,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: بیمارستان از مدرسه دور نیست.",
+      "prompt": "به انگلیسی بنویس: مدرسهٔ ما از بیمارستان دور نیست.",
       "answers": [
         "Our school is not far from the hospital.",
         "Our school is not far from the hospital"
@@ -2370,7 +2370,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: کافه نزدیک ایستگاه است.",
+      "prompt": "به انگلیسی بنویس: نزدیک ایستگاه، کافه کوچک است.",
       "answers": [
         "Near the station, the cafe is small.",
         "Near the station, the cafe is small"
@@ -2442,7 +2442,7 @@
       {
         "sp": "Tourist",
         "en": "Thank you very much, and goodbye.",
-        "fa": "خیلی ممنون."
+        "fa": "خیلی ممنون، و خداحافظ."
       },
       {
         "sp": "Woman",
@@ -2465,7 +2465,7 @@
       {
         "prompt": "موزه دور است؟",
         "options": [
-          "بله، دور است",
+          "بله، دور است در آن زمان",
           "نه، نزدیک است",
           "بسته است",
           "در خانه است"
@@ -2547,7 +2547,7 @@
         "para": 1,
         "prompt": "بعد از مستقیم رفتن باید چه کند؟",
         "options": [
-          "به چپ بپیچد",
+          "به چپ بپیچد در آن زمان",
           "به راست بپیچد",
           "برگردد",
           "بایستد"
@@ -2672,7 +2672,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: آیا ایستگاه از بازار دور است؟",
+      "prompt": "به انگلیسی بنویس: آیا بازار از ایستگاه دور است، رضا؟",
       "answers": [
         "Is the market far from the station, Reza?",
         "Is the market far from the station, Reza"
@@ -2719,7 +2719,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: کافه نزدیک ایستگاه است و کوچک است.",
+      "prompt": "به انگلیسی بنویس: نزدیک ایستگاه، یک کافهٔ کوچک آرام است.",
       "answers": [
         "Near the station, a small cafe is quiet.",
         "Near the station, a small cafe is quiet"
@@ -2731,7 +2731,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: نه، نزدیک است.",
+      "prompt": "به انگلیسی بنویس: نه، موزه نزدیک اینجاست.",
       "answers": [
         "No, the museum is near here.",
         "No, the museum is near here"
@@ -2773,7 +2773,7 @@
         "سینما",
         "کتابخانه",
         "بازار",
-        "ایستگاه"
+        "یک ایستگاه"
       ],
       "answer": 1,
       "explain": "library یعنی کتابخانه.",

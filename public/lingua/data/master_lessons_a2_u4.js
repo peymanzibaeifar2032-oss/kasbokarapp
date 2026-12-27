@@ -393,7 +393,7 @@
       {
         "prompt": "قرار دکتر رضا کی است؟",
         "options": [
-          "امروز",
+          "در آن زمان",
           "فردا صبح",
           "هفتهٔ بعد",
           "دیشب"
@@ -517,7 +517,7 @@
         "prompt": "مینا کی دوباره سالم شد؟",
         "options": [
           "دوشنبه",
-          "سه‌شنبه",
+          "روز سه‌شنبه",
           "چهارشنبه",
           "جمعه"
         ],
@@ -670,7 +670,7 @@
         "My"
       ],
       "answerText": "My sister is sick today and stayed at home.",
-      "meaningFa": "او امروز بیمار است.",
+      "meaningFa": "خواهرم امروز بیمار است و در خانه ماند.",
       "explain": "sick.",
       "whyFa": "sick.",
       "right": "My sister is sick today and stayed at home.",
@@ -687,7 +687,7 @@
         "My"
       ],
       "answerText": "My father feels ill today.",
-      "meaningFa": "او احساس بیماری می‌کند.",
+      "meaningFa": "پدرم امروز احساس بیماری می‌کند.",
       "explain": "ill.",
       "whyFa": "ill.",
       "right": "My father feels ill today.",
@@ -704,7 +704,7 @@
         "Take"
       ],
       "answerText": "Take this medicine after food.",
-      "meaningFa": "این دارو را بخور.",
+      "meaningFa": "این دارو را بعد از غذا بخور.",
       "explain": "medicine.",
       "whyFa": "medicine.",
       "right": "Take this medicine after food.",
@@ -712,7 +712,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: سردرد دارم.",
+      "prompt": "به انگلیسی بنویس: امروز سردرد بدی دارم.",
       "answers": [
         "Today I have a bad headache.",
         "Today I have a bad headache"
@@ -849,14 +849,14 @@
         "My"
       ],
       "answerText": "My brother has a pain in his hand.",
-      "meaningFa": "در دستم درد دارم.",
+      "meaningFa": "برادرم در دستش درد دارد.",
       "explain": "pain.",
       "whyFa": "pain.",
       "right": "My brother has a pain in his hand."
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: مینا با سردرد بیدار شد.",
+      "prompt": "به انگلیسی بنویس: مینا بعد از بیدار شدن در دوشنبهٔ گذشته سردرد داشت.",
       "answers": [
         "Mina had a headache after she woke up last Monday.",
         "Mina had a headache after she woke up last Monday"
@@ -870,7 +870,7 @@
       "kind": "mcq",
       "prompt": "tooth یعنی چه؟",
       "options": [
-        "دست",
+        "یک دست",
         "چشم",
         "دندان",
         "سر"
@@ -892,7 +892,7 @@
         "On"
       ],
       "answerText": "On Wednesday, Mina was healthy again.",
-      "meaningFa": "چهارشنبه دوباره احساس سلامتی کرد.",
+      "meaningFa": "چهارشنبه مینا دوباره سالم بود.",
       "explain": "healthy.",
       "whyFa": "healthy.",
       "right": "On Wednesday, Mina was healthy again."
@@ -911,7 +911,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: دکتر گفت غذای سالم لازم است.",
+      "prompt": "به انگلیسی بنویس: دکتر گفت او به غذای سالم نیاز داشت.",
       "answers": [
         "The doctor said she needed healthy food.",
         "The doctor said she needed healthy food"
@@ -923,7 +923,7 @@
     },
     {
       "kind": "type",
-      "prompt": "مرور درس‌های قبل: به انگلیسی بنویس: این کیف ارزان است.",
+      "prompt": "مرور درس‌های قبل: این کیف قرمز امروز ارزان است.",
       "answers": [
         "This red bag is cheap today.",
         "This red bag is cheap today"
@@ -1329,7 +1329,7 @@
       {
         "prompt": "هانا باید چه بنوشد؟",
         "options": [
-          "آب سرد",
+          "آب سرد در آن زمان",
           "چای گرم",
           "شیر",
           "قهوه"
@@ -1433,7 +1433,7 @@
         "prompt": "سارا نباید شب چه بنوشد؟",
         "options": [
           "آب",
-          "چای",
+          "چای با شیر",
           "قهوه",
           "شیر"
         ],
@@ -1456,7 +1456,7 @@
         "para": 2,
         "prompt": "سارا آن شب چه کرد؟",
         "options": [
-          "دیر خوابید",
+          "او دیر خوابید",
           "زودتر خوابید",
           "کار کرد",
           "سفر کرد"
@@ -1519,7 +1519,7 @@
       "kind": "mcq",
       "prompt": "سؤال توصیه با کدام کلمه شروع می‌شود؟",
       "options": [
-        "Do",
+        "Do not",
         "Should",
         "Are",
         "Did"
@@ -1560,7 +1560,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: امروز نباید به مدرسه بروی.",
+      "prompt": "به انگلیسی بنویس: امروز از مدرسه در خانه بمان.",
       "answers": [
         "Stay home from school today.",
         "Stay home from school today"
@@ -1627,7 +1627,7 @@
         "Too"
       ],
       "answerText": "Too much bread is not good.",
-      "meaningFa": "نباید زیاد شیرینی بخوری.",
+      "meaningFa": "خوردن نان زیاد خوب نیست.",
       "explain": "shouldn't.",
       "whyFa": "shouldn't.",
       "right": "Too much bread is not good.",
@@ -1645,7 +1645,7 @@
         "Is"
       ],
       "answerText": "Is staying at home today good?",
-      "meaningFa": "باید امروز در خانه بمانم؟",
+      "meaningFa": "آیا ماندن در خانه امروز خوب است؟",
       "explain": "Should.",
       "whyFa": "Should.",
       "right": "Is staying at home today good?",
@@ -1666,7 +1666,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: امروز نباید سر کار بروی، چون بیماری.",
+      "prompt": "به انگلیسی بنویس: چون بیماری، در اتاقت استراحت کن.",
       "answers": [
         "Because you are sick, rest in your room.",
         "Because you are sick, rest in your room"
@@ -1799,7 +1799,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: باید زودتر بخوابی.",
+      "prompt": "به انگلیسی بنویس: خوب است زودتر بخوابی.",
       "answers": [
         "It is good to sleep earlier.",
         "It is good to sleep earlier"
@@ -1815,7 +1815,7 @@
       "options": [
         "کار",
         "استراحت",
-        "نوشیدن",
+        "نوشیدن آب",
         "خوردن"
       ],
       "answer": 1,
@@ -1837,14 +1837,14 @@
         "Coffee"
       ],
       "answerText": "Coffee at night is not good for sleep.",
-      "meaningFa": "نباید شب قهوه بنوشی.",
+      "meaningFa": "قهوه در شب برای خواب خوب نیست.",
       "explain": "shouldn't.",
       "whyFa": "shouldn't.",
       "right": "Coffee at night is not good for sleep."
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: باید در طول روز آب بنوشی.",
+      "prompt": "به انگلیسی بنویس: در طول روز، آب برای تو خوب است.",
       "answers": [
         "During the day, water is good for you.",
         "During the day, water is good for you"
@@ -2252,7 +2252,7 @@
       {
         "prompt": "لیلا چه مشکلی دارد؟",
         "options": [
-          "دندان‌درد",
+          "دندان‌درد در این مورد",
           "سردرد و خستگی",
           "سرفه",
           "دل‌درد"
@@ -2375,7 +2375,7 @@
         "options": [
           "از دوشنبه",
           "از جمعه",
-          "از امروز",
+          "از در آن زمان",
           "از ماه پیش"
         ],
         "answer": 0,
@@ -2448,7 +2448,7 @@
         "بعد",
         "از زمان",
         "قبل",
-        "حالا"
+        "حالا در این هفته"
       ],
       "answer": 1,
       "explain": "since یعنی از زمان.",
@@ -2593,7 +2593,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: چه مدت است این‌طور هستید؟",
+      "prompt": "به انگلیسی بنویس: این مشکل چه مدت طول کشیده است؟",
       "answers": [
         "How long has this problem lasted?",
         "How long has this problem lasted"
@@ -2606,7 +2606,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: از دیروز.",
+      "prompt": "به انگلیسی بنویس: از دیروز صبح شروع شد.",
       "answers": [
         "It started yesterday morning.",
         "It started yesterday morning"
@@ -2619,7 +2619,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: باید استراحت کنی و آب زیاد بنوشی.",
+      "prompt": "به انگلیسی بنویس: استراحت خوب است و آب زیاد هم خوب است.",
       "answers": [
         "Rest is good, and lots of water is good too.",
         "Rest is good, and lots of water is good too"
@@ -2732,14 +2732,14 @@
         "The"
       ],
       "answerText": "The doctor asked how long he felt like this.",
-      "meaningFa": "دکتر پرسید چه مدت است این‌طور است.",
+      "meaningFa": "دکتر پرسید چه مدت است او این‌طور احساس می‌کند.",
       "explain": "How long.",
       "whyFa": "How long.",
       "right": "The doctor asked how long he felt like this."
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: امید با پدرش به مطب رفت.",
+      "prompt": "به انگلیسی بنویس: امید و پدرش سه‌شنبه صبح به مطب رفتند.",
       "answers": [
         "Omid and his father went to the doctor's on Tuesday morning.",
         "Omid and his father went to the doctor's on Tuesday morning"
@@ -2782,7 +2782,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: مشکل جدی نیست.",
+      "prompt": "به انگلیسی بنویس: دکتر گفت جدی نیست.",
       "answers": [
         "The doctor said it was not serious.",
         "The doctor said it was not serious"
@@ -2806,7 +2806,7 @@
     },
     {
       "kind": "type",
-      "prompt": "مرور درس‌های قبل: به انگلیسی بنویس: باید استراحت کنی.",
+      "prompt": "مرور درس‌های قبل: باید امروز استراحت کنی.",
       "answers": [
         "You should rest today.",
         "You should rest today"

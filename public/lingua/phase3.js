@@ -749,7 +749,8 @@ const OnlineAI = {
   pending: {}, seq: 0,
   request(method, path, body) {
     const cfg = onlineCfg || {};
-    const url = String(cfg.url || "").replace(/\/+$/, "") + path;
+    const base = String(cfg.url || DEFAULT_ONLINE_URL).replace(/\/+$/, "") || DEFAULT_ONLINE_URL;
+    const url = base + path;
     const headers = { "Content-Type": "application/json", "X-Lingua-Client": "com.peymanzibaeifar.linguaai" };
     if (cfg.code) { headers["X-Lingua-Access"] = cfg.code; headers["X-Lingua-Access-Code"] = cfg.code; }
     if (isNative() && N().httpRequest) {

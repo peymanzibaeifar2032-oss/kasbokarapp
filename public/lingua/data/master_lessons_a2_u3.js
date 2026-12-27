@@ -385,7 +385,7 @@
           "ده دلار",
           "بیست دلار",
           "سی دلار",
-          "چهل دلار"
+          "چهل دلار در آن زمان"
         ],
         "answer": 1,
         "explain": "twenty dollars."
@@ -507,7 +507,7 @@
           "کیف سیاه",
           "کفش",
           "کت",
-          "کلاه"
+          "کلاه کوچک"
         ],
         "answer": 0,
         "explain": "a black bag."
@@ -682,7 +682,7 @@
         "This"
       ],
       "answerText": "This red bag is cheap.",
-      "meaningFa": "این کیف ارزان است.",
+      "meaningFa": "این کیف قرمز ارزان است.",
       "explain": "cheap.",
       "whyFa": "cheap.",
       "right": "This red bag is cheap.",
@@ -699,7 +699,7 @@
         "That"
       ],
       "answerText": "That black coat is expensive.",
-      "meaningFa": "آن کت گران است.",
+      "meaningFa": "آن کت سیاه گران است.",
       "explain": "expensive.",
       "whyFa": "expensive.",
       "right": "That black coat is expensive.",
@@ -718,7 +718,7 @@
         "There"
       ],
       "answerText": "There is a discount for clothes today.",
-      "meaningFa": "امروز تخفیف هست.",
+      "meaningFa": "امروز برای لباس تخفیف هست.",
       "explain": "discount.",
       "whyFa": "discount.",
       "right": "There is a discount for clothes today.",
@@ -726,7 +726,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: چه اندازه‌ای برای این پیراهن لازم داری؟",
+      "prompt": "به انگلیسی بنویس: کدام اندازه برای این پیراهن مناسب است؟",
       "answers": [
         "Which size is right for this shirt?",
         "Which size is right for this shirt"
@@ -752,7 +752,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: می‌توانم این کفش سیاه را پرو کنم؟",
+      "prompt": "به انگلیسی بنویس: می‌خواهم این کفش‌های سیاه را پرو کنم.",
       "answers": [
         "I want to try on these black shoes.",
         "I want to try on these black shoes"
@@ -860,7 +860,7 @@
         "Today"
       ],
       "answerText": "Today I pay by card.",
-      "meaningFa": "می‌توانم با کارت پرداخت کنم؟",
+      "meaningFa": "امروز با کارت پرداخت می‌کنم.",
       "explain": "card.",
       "whyFa": "card.",
       "right": "Today I pay by card."
@@ -881,7 +881,7 @@
       "kind": "mcq",
       "prompt": "cash یعنی چه؟",
       "options": [
-        "کارت",
+        "یک کارت",
         "پول نقد",
         "رسید",
         "حراج"
@@ -903,7 +903,7 @@
         "My"
       ],
       "answerText": "My new bag was not expensive.",
-      "meaningFa": "کیف گران نبود.",
+      "meaningFa": "کیف نو من گران نبود.",
       "explain": "expensive.",
       "whyFa": "expensive.",
       "right": "My new bag was not expensive."
@@ -922,7 +922,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: مشتری قبل از آن‌ها نقد پرداخت کرد.",
+      "prompt": "به انگلیسی بنویس: یک مشتری امروز صبح نقد پرداخت کرد.",
       "answers": [
         "One customer paid in cash this morning.",
         "One customer paid in cash this morning"
@@ -1451,7 +1451,7 @@
         "para": 2,
         "prompt": "جفت با تخفیف نسبت به کفش‌های سیاه چطور بود؟",
         "options": [
-          "گران‌تر",
+          "کمی گران‌تر",
           "ارزان‌تر",
           "بدتر",
           "بزرگ‌تر"
@@ -1617,7 +1617,7 @@
         "My"
       ],
       "answerText": "My school bag is smaller than the black bag.",
-      "meaningFa": "این کیف از آن کیف کوچک‌تر است.",
+      "meaningFa": "کیف مدرسهٔ من از کیف سیاه کوچک‌تر است.",
       "explain": "smaller.",
       "whyFa": "smaller.",
       "right": "My school bag is smaller than the black bag.",
@@ -1636,7 +1636,7 @@
         "Today"
       ],
       "answerText": "Today the road is worse than yesterday.",
-      "meaningFa": "این راه از آن راه بدتر است.",
+      "meaningFa": "امروز راه از دیروز بدتر است.",
       "explain": "worse.",
       "whyFa": "worse.",
       "right": "Today the road is worse than yesterday.",
@@ -1659,7 +1659,7 @@
         "The"
       ],
       "answerText": "The red coat is more expensive for winter than the shirt.",
-      "meaningFa": "این کت از آن پیراهن گران‌تر است.",
+      "meaningFa": "کت قرمز برای زمستان از پیراهن گران‌تر است.",
       "explain": "more expensive.",
       "whyFa": "more expensive.",
       "right": "The red coat is more expensive for winter than the shirt.",
@@ -1667,7 +1667,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: این پیراهن از آن یکی ارزان‌تر است.",
+      "prompt": "به انگلیسی بنویس: پیراهن سبز برای مدرسه از آن یکی ارزان‌تر است.",
       "answers": [
         "The green shirt is cheaper for school than that one.",
         "The green shirt is cheaper for school than that one"
@@ -1680,7 +1680,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: اتاق من از اتاق تو بزرگ‌تر است.",
+      "prompt": "به انگلیسی بنویس: باغ از حمام بزرگ‌تر است.",
       "answers": [
         "The garden is bigger than the bathroom.",
         "The garden is bigger than the bathroom"
@@ -1693,7 +1693,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: کیف سیاه برای کتاب‌ها بهتر است.",
+      "prompt": "به انگلیسی بنویس: برای کتاب‌هایم، یک کیف سیاه بهتر است.",
       "answers": [
         "For my books, a black bag is better.",
         "For my books, a black bag is better"
@@ -1802,14 +1802,14 @@
         "Today"
       ],
       "answerText": "Today the blue bag has a lower price.",
-      "meaningFa": "کیف آبی از کیف سیاه ارزان‌تر است.",
+      "meaningFa": "امروز کیف آبی قیمت کمتری دارد.",
       "explain": "cheaper.",
       "whyFa": "cheaper.",
       "right": "Today the blue bag has a lower price."
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: مغازهٔ اول از مغازهٔ دوم کوچک‌تر بود.",
+      "prompt": "به انگلیسی بنویس: دیروز، مغازهٔ اول از دومی کوچک‌تر به نظر می‌رسید.",
       "answers": [
         "Yesterday, the first shop looked smaller than the second one.",
         "Yesterday, the first shop looked smaller than the second one"
@@ -1846,7 +1846,7 @@
         "For"
       ],
       "answerText": "For walking, the black shoes were better.",
-      "meaningFa": "آن کفش‌ها از کفش‌های ارزان بهتر بودند.",
+      "meaningFa": "برای راه رفتن، کفش‌های سیاه بهتر بودند.",
       "explain": "better.",
       "whyFa": "better.",
       "right": "For walking, the black shoes were better."
@@ -1865,7 +1865,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: این کتاب از آن کتاب جالب‌تر است.",
+      "prompt": "به انگلیسی بنویس: این داستان از آن فیلم جالب‌تر است.",
       "answers": [
         "This story is more interesting than that film.",
         "This story is more interesting than that film"
@@ -1877,7 +1877,7 @@
     },
     {
       "kind": "type",
-      "prompt": "مرور درس‌های قبل: به انگلیسی بنویس: این کیف ارزان است.",
+      "prompt": "مرور درس‌های قبل: این کیف قرمز ارزان است.",
       "answers": [
         "This red bag is cheap.",
         "This red bag is cheap"
@@ -2263,7 +2263,7 @@
         "options": [
           "سفر",
           "مدرسه",
-          "ورزش",
+          "ورزش کردن",
           "خانه"
         ],
         "answer": 1,
@@ -2274,7 +2274,7 @@
         "options": [
           "گران بود",
           "خیلی کوچک بود",
-          "راحت نبود",
+          "راحت نبود در آن زمان",
           "پاره بود"
         ],
         "answer": 1,
@@ -2384,7 +2384,7 @@
         "options": [
           "گران بود",
           "خیلی کوچک بود",
-          "رنگ نداشت",
+          "رنگ نداشت در آن زمان",
           "راحت بود"
         ],
         "answer": 1,
@@ -2471,7 +2471,7 @@
       "options": [
         "اول",
         "سرانجام",
-        "دیروز",
+        "دیروز در این هفته",
         "ارزان"
       ],
       "answer": 1,
@@ -2484,7 +2484,7 @@
       "kind": "mcq",
       "prompt": "مرور درس‌های قبل: cheaper یعنی چه؟",
       "options": [
-        "گران‌تر",
+        "کمی گران‌تر",
         "ارزان‌تر",
         "بهتر",
         "بدتر"
@@ -2559,7 +2559,7 @@
         "The"
       ],
       "answerText": "The black shoes were comfortable but expensive.",
-      "meaningFa": "جفت اول راحت بود ولی گران.",
+      "meaningFa": "کفش‌های سیاه راحت بودند ولی گران.",
       "explain": "comfortable.",
       "whyFa": "comfortable.",
       "right": "The black shoes were comfortable but expensive.",
@@ -2579,7 +2579,7 @@
         "The"
       ],
       "answerText": "The brown shoes are too small for me.",
-      "meaningFa": "جفت قهوه‌ای خیلی کوچک است.",
+      "meaningFa": "کفش‌های قهوه‌ای برای من خیلی کوچک هستند.",
       "explain": "too small.",
       "whyFa": "too small.",
       "right": "The brown shoes are too small for me.",
@@ -2597,7 +2597,7 @@
         "My"
       ],
       "answerText": "My mother paid by card yesterday.",
-      "meaningFa": "با کارت پرداخت کرد و رسید خواست.",
+      "meaningFa": "مادرم دیروز با کارت پرداخت کرد.",
       "explain": "receipt.",
       "whyFa": "receipt.",
       "right": "My mother paid by card yesterday.",
@@ -2605,7 +2605,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: نیما کفش نو می‌خواست.",
+      "prompt": "به انگلیسی بنویس: نیما دیروز کفش نو می‌خواست.",
       "answers": [
         "Nima wanted new shoes yesterday.",
         "Nima wanted new shoes yesterday"
@@ -2618,7 +2618,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: او یک جفت راحت می‌خواست.",
+      "prompt": "به انگلیسی بنویس: برادرم برای مدرسه کفش راحت می‌خواست.",
       "answers": [
         "My brother wanted comfortable shoes for school.",
         "My brother wanted comfortable shoes for school"
@@ -2631,7 +2631,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: سرانجام جفت مناسب را خرید.",
+      "prompt": "به انگلیسی بنویس: سرانجام او کفش مناسب را برای مدرسه خرید.",
       "answers": [
         "In the end, he bought the right shoes for school.",
         "In the end, he bought the right shoes for school"
@@ -2696,7 +2696,7 @@
         "خرید",
         "می‌خواست",
         "پوشید",
-        "پرداخت"
+        "عمل پرداخت"
       ],
       "answer": 1,
       "explain": "wanted یعنی می‌خواست.",
@@ -2709,7 +2709,7 @@
       "options": [
         "یک کفش",
         "یک جفت کفش",
-        "کفش جفت",
+        "کفش جفت در آن زمان",
         "جفت"
       ],
       "answer": 1,
@@ -2747,7 +2747,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: جفت دوم ارزان‌تر بود ولی خیلی کوچک بود.",
+      "prompt": "به انگلیسی بنویس: کفش‌های قهوه‌ای ارزان‌تر برای مدرسه خیلی کوچک بودند.",
       "answers": [
         "The cheaper brown shoes were too small for school.",
         "The cheaper brown shoes were too small for school"
@@ -2787,14 +2787,14 @@
         "In"
       ],
       "answerText": "In the end, Nima bought the blue shoes for school.",
-      "meaningFa": "سرانجام نیما جفت آبی را خرید.",
+      "meaningFa": "در پایان، نیما کفش‌های آبی را برای مدرسه خرید.",
       "explain": "finally.",
       "whyFa": "finally.",
       "right": "In the end, Nima bought the blue shoes for school."
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: او با کارت پرداخت کرد.",
+      "prompt": "به انگلیسی بنویس: او دیروز با کارت پرداخت کرد.",
       "answers": [
         "He paid by card yesterday.",
         "He paid by card yesterday"
@@ -2818,7 +2818,7 @@
     },
     {
       "kind": "type",
-      "prompt": "مرور درس‌های قبل: به انگلیسی بنویس: این کیف ارزان است.",
+      "prompt": "مرور درس‌های قبل: این کیف قرمز امروز ارزان است.",
       "answers": [
         "This red bag is cheap today.",
         "This red bag is cheap today"
@@ -2881,7 +2881,7 @@
         "Her"
       ],
       "answerText": "Her school bag is smaller than the red one.",
-      "meaningFa": "کیف من از کیف تو کوچک‌تر است.",
+      "meaningFa": "کیف مدرسهٔ او از کیف قرمز کوچک‌تر است.",
       "explain": "smaller.",
       "whyFa": "smaller.",
       "right": "Her school bag is smaller than the red one."
@@ -2930,7 +2930,7 @@
     },
     {
       "kind": "type",
-      "prompt": "به انگلیسی بنویس: امروز برای لباس تخفیف هست.",
+      "prompt": "به انگلیسی بنویس: امروز مغازه برای پیراهن‌ها تخفیف دارد.",
       "answers": [
         "Today the shop has a discount for shirts.",
         "Today the shop has a discount for shirts"
@@ -2944,7 +2944,7 @@
       "kind": "mcq",
       "prompt": "مقایسهٔ کلمهٔ bad کدام شکل است؟",
       "options": [
-        "شکل با er",
+        "شکل با er در آن زمان",
         "شکل بی‌قاعده",
         "با more",
         "شکل عالی"
