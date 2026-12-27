@@ -337,6 +337,7 @@ async function route() {
     default:
       if (window.LinguaIdiomRoutes && window.LinguaIdiomRoutes[view.name]) return window.LinguaIdiomRoutes[view.name](view);
       if (window.LinguaVideoRoutes && window.LinguaVideoRoutes[view.name]) return window.LinguaVideoRoutes[view.name](view);
+      if (window.LinguaAefRoutes && window.LinguaAefRoutes[view.name]) return window.LinguaAefRoutes[view.name](view);
       if (window.LinguaDeepRoutes && window.LinguaDeepRoutes[view.name]) return window.LinguaDeepRoutes[view.name](view);
       if (window.LinguaWritingRoutes && window.LinguaWritingRoutes[view.name]) return window.LinguaWritingRoutes[view.name](view);
       if (window.LinguaPhase3Routes && window.LinguaPhase3Routes[view.name]) return window.LinguaPhase3Routes[view.name](view);
@@ -435,6 +436,7 @@ function screenHome() {
     '<div class="stat"><div class="lbl">مرورهای سررسیده</div><div class="val">' + faNum(due) + '</div></div>' +
     '<div class="stat"><div class="lbl">روزهای پیاپی</div><div class="val">' + faNum(streak()) + ' 🔥</div></div></div>' +
     (Object.keys(skills).length ? '<div class="card"><h3>تسلط به تفکیک مهارت</h3>' + Object.keys(skills).map(k => '<div class="small" style="margin-top:6px">' + esc(k) + " — " + pct(skills[k].pct) + ' <span class="muted">(' + faNum(skills[k].t) + ' پاسخ)</span><div class="bar m"><i style="width:' + skills[k].pct + '%"></i></div></div>').join("") + '</div>' : "") +
+    (window.LinguaAefHomeHtml ? window.LinguaAefHomeHtml() : "") +
     (window.LinguaPhase3HomeHtml ? window.LinguaPhase3HomeHtml() : "") +
     (window.LinguaP4HomeHtml ? window.LinguaP4HomeHtml() : "") +
     navBar("home") + placementModal);
@@ -1155,6 +1157,7 @@ window.linguaBack = function () {
   const cel = document.querySelector(".celebrate"); if (cel) { cel.remove(); return "stay"; }
   const badge = document.querySelector(".badge-pop"); if (badge) { badge.remove(); return "stay"; }
   if (view.name === "profiles") return "exit";
+  if (window.LinguaAefBack && window.LinguaAefBack()) return "stay";
   if (window.LinguaPhase3Back && window.LinguaPhase3Back()) return "stay";
   if (window.LinguaPhase4Back && window.LinguaPhase4Back()) return "stay";
   if (view.name === "home") { P = null; go("profiles"); return "stay"; }

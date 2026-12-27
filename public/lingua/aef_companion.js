@@ -1,0 +1,612 @@
+/* LINGUA AI — American English File Companion Conversations UI & Interactive Studio */
+(function () {
+  const K = window.LinguaCore;
+  if (!K) return;
+  const DATA = window.LINGUA_AEF_DIALOGUES || { books: [], dialogues: [] };
+  const BOOKS = DATA.books || [];
+  const DIALOGUES = DATA.dialogues || [];
+  const BY_ID = {};
+  DIALOGUES.forEach(d => { BY_ID[d.id] = d; });
+
+  const esc = K.esc;
+  const faNum = K.faNum;
+  const isEn = () => !!(K.P && K.P.settings && K.P.settings.lang === "en");
+  const num = (n) => isEn() ? String(n) : faNum(n);
+  const tr = (fa, en) => isEn() ? en : fa;
+
+  /* ---------------- Isolated per-profile localStorage ---------------- */
+  function storageKey() {
+    const pid = (K.P && K.P.id) ? K.P.id : "guest";
+    return "lingua_aef_progress_v1:" + pid;
+  }
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(storageKey());
+      const parsed = raw ? JSON.parse(raw) : null;
+      return (parsed && typeof parsed === "object") ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function saveProgress(map) {
+    try {
+      localStorage.setItem(storageKey(), JSON.stringify(map || {}));
+    } catch (e) {}
+  }
+  function getItemProgress(id) {
+    const all = loadProgress();
+    return all[id] || { completed: false, quizBest: 0, quizTotal: 0, roleplayDone: false, lastAt: 0 };
+  }
+  function patchItemProgress(id, patch) {
+    const all = loadProgress();
+    const cur = all[id] || { completed: false, quizBest: 0, quizTotal: 0, roleplayDone: false, lastAt: 0 };
+    all[id] = Object.assign({}, cur, patch, { lastAt: Date.now() });
+    saveProgress(all);
+    return all[id];
+  }
+  function statsAll() {
+    const all = loadProgress();
+    let done = 0;
+    const byBook = {};
+    BOOKS.forEach(b => { byBook[b.id] = { total: 0, done: 0 }; });
+    DIALOGUES.forEach(d => {
+      if (!byBook[d.bookId]) byBook[d.bookId] = { total: 0, done: 0 };
+      byBook[d.bookId].total++;
+      if (all[d.id] && all[d.id].completed) {
+        done++;
+        byBook[d.bookId].done++;
+      }
+    });
+    return { total: DIALOGUES.length, done, byBook };
+  }
+
+  /* ---------------- Fisher-Yates MCQ shuffle (preserves exact key) ---------------- */
+  function shuffleMcq(q) {
+    const tagged = q.options.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+    for (let i = tagged.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = tagged[i];
+      tagged[i] = tagged[j];
+      tagged[j] = tmp;
+    }
+    return {
+      qEn: q.qEn,
+      qFa: q.qFa,
+      options: tagged.map(x => x.text),
+      answer: tagged.findIndex(x => x.isCorrect),
+      explainFa: q.explainFa,
+      explainEn: q.explainEn
+    };
+  }
+
+  /* ---------------- State ---------------- */
+  const hubFilter = { book: "all", q: "" };
+  const S = {
+    id: null,
+    tab: "listen",     // "listen" | "roleplay" | "practice"
+    speed: 1.0,        // 1.0 | 0.75
+    showFa: true,
+    playing: false,
+    playIdx: -1,
+    playToken: 0,
+    rpRole: "B",       // user's chosen role: "A" | "B"
+    rpStep: 0,
+    rpRevealed: false,
+    quizItems: [],
+    quizChoices: {},
+    quizChecked: false
+  };
+
+  function stopPlayback() {
+    S.playing = false;
+    S.playIdx = -1;
+    S.playToken++;
+    try { K.Audio.stop(); K.Audio.setRate(1.0); } catch (e) {}
+  }
+
+  function roleInfo(d, roleId) {
+    return (d.roles || []).find(r => r.id === roleId) || { id: roleId, name: roleId, nameFa: roleId, accent: roleId === "A" ? "us" : "uk" };
+  }
+
+  function speakLine(text, accent, rateOverride, onDone) {
+    const r = rateOverride || S.speed || 1.0;
+    try {
+      K.Audio.setRate(r);
+      K.Audio.speak(text, false, () => {
+        try { K.Audio.setRate(1.0); } catch (e) {}
+        if (typeof onDone === "function") onDone();
+      }, accent || "us");
+    } catch (e) {
+      if (typeof onDone === "function") onDone();
+    }
+  }
+
+  function playFullDialogue(d, startIdx) {
+    stopPlayback();
+    S.playing = true;
+    S.playIdx = startIdx || 0;
+    const tok = ++S.playToken;
+    function step() {
+      if (!S.playing || tok !== S.playToken) return;
+      if (S.playIdx >= d.turns.length) {
+        S.playing = false;
+        S.playIdx = -1;
+        if (K.view.name === "aef-dialogue") renderDialogue();
+        return;
+      }
+      if (K.view.name === "aef-dialogue") renderDialogue();
+      const turn = d.turns[S.playIdx];
+      const ri = roleInfo(d, turn.role);
+      speakLine(turn.en, ri.accent, S.speed, () => {
+        if (!S.playing || tok !== S.playToken) return;
+        S.playIdx++;
+        setTimeout(step, 350);
+      });
+    }
+    step();
+  }
+
+  function initDialogueState(id) {
+    const d = BY_ID[id];
+    if (!d) return false;
+    if (S.id !== id) {
+      stopPlayback();
+      S.id = id;
+      S.tab = "listen";
+      S.rpRole = "B";
+      S.rpStep = 0;
+      S.rpRevealed = false;
+      S.quizItems = (d.quiz || []).map(shuffleMcq);
+      S.quizChoices = {};
+      S.quizChecked = false;
+    }
+    return true;
+  }
+
+  /* ---------------- Home Entry Card ---------------- */
+  window.LinguaAefHomeHtml = function () {
+    const st = statsAll();
+    const pctVal = st.total ? Math.round((st.done / st.total) * 100) : 0;
+    return '<div class="card aef-home-card" id="aef-home-card">' +
+      '<div class="aef-home-top">' +
+        '<span class="aef-badge">American English File · ExitWest</span>' +
+        '<span class="small muted">' + num(st.done) + ' / ' + num(st.total) + '</span>' +
+      '</div>' +
+      '<h3>🗣️ ' + tr("مکالمه‌های همراه American English File", "American English File Companion Dialogues") + '</h3>' +
+      '<p class="small muted">' + tr(
+        "۳۶ مکالمهٔ اختصاصی از Starter (Pre-A1) تا Level 5 (C1–C2) همگام با فصل‌های کتاب و دورهٔ ExitWest — با پخش صوتی آهسته و عادی، نقش‌آفرینی تعاملی، عبارات کلیدی و آزمون کوتاه.",
+        "36 original dialogues from Starter (Pre-A1) to Level 5 (C1–C2) aligned with book units & ExitWest — with normal/slow audio, interactive roleplay, key phrases, and quick checks."
+      ) + '</p>' +
+      '<div class="bar" style="margin:8px 0"><i style="width:' + pctVal + '%"></i></div>' +
+      '<div class="aef-chips">' + BOOKS.map(b => '<span class="aef-chip">' + esc(b.code) + ' · ' + esc(b.cefr) + '</span>').join("") + '</div>' +
+      '<button class="btn pri block" style="margin-top:10px" data-go="aef">' + tr("شروع مکالمه‌های همراه", "Open Companion Dialogues") + '</button>' +
+    '</div>';
+  };
+
+  /* ---------------- Hub Screen ---------------- */
+  function screenAefHub() {
+    stopPlayback();
+    const st = statsAll();
+    const allProg = loadProgress();
+    const qRaw = hubFilter.q.trim();
+    const q = qRaw.toLowerCase();
+    const list = DIALOGUES.filter(d => {
+      if (hubFilter.book !== "all" && d.bookId !== hubFilter.book) return false;
+      if (!q) return true;
+      return d.titleEn.toLowerCase().includes(q) ||
+        d.titleFa.includes(qRaw) ||
+        d.unit.toLowerCase().includes(q) ||
+        d.focusEn.toLowerCase().includes(q) ||
+        d.focusFa.includes(qRaw) ||
+        d.phrases.some(p => p.en.toLowerCase().includes(q) || p.fa.includes(qRaw));
+    });
+
+    const bookTabs = '<div class="aef-book-tabs">' +
+      '<button class="aef-btab ' + (hubFilter.book === "all" ? "on" : "") + '" data-aef-book="all">' + tr("همه", "All") + ' (' + num(st.total) + ')</button>' +
+      BOOKS.map(b => {
+        const bs = st.byBook[b.id] || { total: 0, done: 0 };
+        return '<button class="aef-btab ' + (hubFilter.book === b.id ? "on" : "") + '" data-aef-book="' + esc(b.id) + '">' +
+          esc(b.code) + ' <span class="aef-cefr">' + esc(b.cefr) + '</span> (' + num(bs.done) + '/' + num(bs.total) + ')' +
+        '</button>';
+      }).join("") +
+    '</div>';
+
+    const activeBook = BOOKS.find(b => b.id === hubFilter.book);
+    const bookDesc = activeBook ? '<div class="card small muted" style="margin-top:8px">' + esc(isEn() ? activeBook.descEn : activeBook.descFa) + '</div>' : "";
+
+    const cards = list.map(d => {
+      const pr = allProg[d.id];
+      const done = !!(pr && pr.completed);
+      const rp = !!(pr && pr.roleplayDone);
+      return '<button class="card aef-item ' + (done ? "done" : "") + '" data-aef-open="' + esc(d.id) + '">' +
+        '<div class="aef-item-top">' +
+          '<span class="tag">' + esc(d.cefr) + '</span>' +
+          '<span class="small muted">' + esc(d.unit) + '</span>' +
+          (done ? '<span class="aef-done-pill">✅ ' + tr("تکمیل‌شده", "Done") + '</span>' : '') +
+        '</div>' +
+        '<div class="aef-item-title">' + esc(isEn() ? d.titleEn : d.titleFa) + '</div>' +
+        '<div class="en small muted" dir="ltr">' + esc(isEn() ? d.titleFa : d.titleEn) + '</div>' +
+        '<div class="small muted" style="margin-top:6px">🎯 ' + esc(isEn() ? d.focusEn : d.focusFa) + '</div>' +
+        '<div class="aef-item-meta small muted">' +
+          '<span>💬 ' + num(d.turns.length) + ' ' + tr("دیالوگ", "turns") + '</span>' +
+          '<span>📌 ' + num(d.phrases.length) + ' ' + tr("عبارت", "phrases") + '</span>' +
+          (rp ? '<span>🎭 ✓</span>' : '') +
+          (pr && pr.quizTotal ? '<span>📝 ' + num(pr.quizBest) + '/' + num(pr.quizTotal) + '</span>' : '') +
+        '</div>' +
+      '</button>';
+    }).join("");
+
+    K.render(
+      K.topBar(tr("مکالمه‌های American English File", "AEF Companion Dialogues"), "home") +
+      '<div class="hero" id="aef-hub">' +
+        '<h1>🗣️ ' + tr("مکالمه‌های همراه American English File", "AEF Companion Conversations") + '</h1>' +
+        '<p>' + tr(
+          "همگام با کتاب‌های Starter تا Level 5 و ویدئوهای ExitWest — گوش بده، نقش‌آفرینی کن و عبارات واقعی را مسلط شو.",
+          "Aligned with Starter through Level 5 and ExitWest — listen, roleplay, and master natural spoken English."
+        ) + '</p>' +
+        '<div class="small" style="margin-top:6px">' + tr("پیشرفت کل:", "Overall progress:") + ' <b>' + num(st.done) + ' / ' + num(st.total) + '</b></div>' +
+      '</div>' +
+      bookTabs +
+      bookDesc +
+      '<input id="aef-search" class="search" placeholder="' + tr("جستجو در موضوع، گرامر یا عبارات...", "Search topic, grammar, or phrases...") + '" value="' + esc(hubFilter.q) + '">' +
+      '<div class="small muted" style="margin:6px 2px">' + num(list.length) + ' ' + tr("مکالمه", "dialogues") + '</div>' +
+      (cards || '<div class="card small muted">' + tr("مکالمه‌ای با این جستجو پیدا نشد.", "No dialogues matched your search.") + '</div>') +
+      K.navBar("home")
+    );
+  }
+
+  /* ---------------- Dialogue Screen ---------------- */
+  function renderListenTab(d) {
+    const controls = '<div class="card aef-controls">' +
+      '<div class="row">' +
+        (S.playing
+          ? '<button class="btn pri" data-aef-act="stop">⏹ ' + tr("توقف پخش", "Stop") + '</button>'
+          : '<button class="btn pri" data-aef-act="play-all">▶ ' + tr("پخش کل مکالمه", "Play Full Dialogue") + '</button>') +
+        '<button class="btn ' + (S.speed === 0.75 ? "pri" : "") + '" data-aef-act="toggle-speed">' +
+          (S.speed === 0.75 ? "🐢 0.75×" : "⚡ 1.0×") +
+        '</button>' +
+        '<button class="btn" data-aef-act="toggle-fa">' +
+          (S.showFa ? tr("🙈 مخفی فارسی", "🙈 Hide Persian") : tr("👁️ نمایش فارسی", "👁️ Show Persian")) +
+        '</button>' +
+      '</div>' +
+    '</div>';
+
+    const bubbles = d.turns.map((t, idx) => {
+      const ri = roleInfo(d, t.role);
+      const isActive = S.playing && S.playIdx === idx;
+      return '<div class="aef-turn aef-role-' + esc(t.role) + (isActive ? " active" : "") + '">' +
+        '<div class="aef-turn-head">' +
+          '<b>' + esc(isEn() ? ri.name : (ri.nameFa + " (" + ri.name + ")")) + '</b>' +
+          '<div class="aef-turn-btns">' +
+            '<button class="btn small-btn" data-aef-say="' + idx + '" data-aef-slow="0" aria-label="Play line">🔊</button>' +
+            '<button class="btn small-btn" data-aef-say="' + idx + '" data-aef-slow="1" aria-label="Play slow">🐢</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="en aef-en" dir="ltr">' + esc(t.en) + '</div>' +
+        (S.showFa ? '<div class="aef-fa small muted">' + esc(t.fa) + '</div>' : '') +
+      '</div>';
+    }).join("");
+
+    return controls + '<div class="aef-turns">' + bubbles + '</div>';
+  }
+
+  function renderRoleplayTab(d) {
+    const rA = roleInfo(d, "A");
+    const rB = roleInfo(d, "B");
+    const total = d.turns.length;
+    const step = Math.max(0, Math.min(S.rpStep, total - 1));
+    const cur = d.turns[step];
+    const isUser = cur.role === S.rpRole;
+    const curRole = roleInfo(d, cur.role);
+    const doneAll = step === total - 1 && (!isUser || S.rpRevealed);
+
+    let stageHtml = "";
+    if (!isUser) {
+      stageHtml = '<div class="card aef-rp-card partner">' +
+        '<div class="small muted">' + tr("نوبت طرف مقابل:", "Partner's turn:") + ' <b>' + esc(isEn() ? curRole.name : curRole.nameFa) + '</b></div>' +
+        '<div class="en aef-rp-en" dir="ltr">' + esc(cur.en) + '</div>' +
+        (S.showFa ? '<div class="small muted">' + esc(cur.fa) + '</div>' : '') +
+        '<div class="row" style="margin-top:10px">' +
+          '<button class="btn" data-aef-say="' + step + '" data-aef-slow="0">🔊 ' + tr("پخش مجدد", "Replay") + '</button>' +
+          '<button class="btn" data-aef-say="' + step + '" data-aef-slow="1">🐢 0.75×</button>' +
+        '</div>' +
+      '</div>';
+    } else {
+      stageHtml = '<div class="card aef-rp-card user">' +
+        '<div class="small muted">🎤 ' + tr("نوبت شماست:", "Your turn:") + ' <b>' + esc(isEn() ? curRole.name : curRole.nameFa) + '</b></div>' +
+        '<div class="aef-rp-cue">' + tr("این جمله را اول به انگلیسی بلند بگو:", "Say this aloud in English first:") + '</div>' +
+        '<div class="aef-rp-fa">' + esc(cur.fa) + '</div>' +
+        (S.rpRevealed
+          ? '<div class="aef-rp-reveal">' +
+              '<div class="en aef-rp-en" dir="ltr">' + esc(cur.en) + '</div>' +
+              '<div class="row" style="margin-top:8px">' +
+                '<button class="btn" data-aef-say="' + step + '" data-aef-slow="0">🔊 ' + tr("شنیدن و تکرار", "Listen & Shadow") + '</button>' +
+                '<button class="btn" data-aef-say="' + step + '" data-aef-slow="1">🐢 0.75×</button>' +
+              '</div>' +
+            '</div>'
+          : '<button class="btn pri block" style="margin-top:10px" data-aef-act="rp-reveal">👁️ ' + tr("نمایش جملهٔ انگلیسی برای مقایسه", "Reveal English Line") + '</button>') +
+      '</div>';
+    }
+
+    return '<div class="card">' +
+      '<div class="small muted" style="margin-bottom:6px">' + tr("نقش خودت را انتخاب کن:", "Choose your role:") + '</div>' +
+      '<div class="row">' +
+        '<button class="btn ' + (S.rpRole === "A" ? "pri" : "") + '" style="flex:1" data-aef-role="A">' + tr("نقش A:", "Role A:") + ' ' + esc(isEn() ? rA.name : rA.nameFa) + '</button>' +
+        '<button class="btn ' + (S.rpRole === "B" ? "pri" : "") + '" style="flex:1" data-aef-role="B">' + tr("نقش B:", "Role B:") + ' ' + esc(isEn() ? rB.name : rB.nameFa) + '</button>' +
+      '</div>' +
+      '<div class="small muted" style="margin-top:8px">' + tr("مرحله", "Turn") + ' ' + num(step + 1) + ' ' + tr("از", "of") + ' ' + num(total) + '</div>' +
+      '<div class="bar" style="margin-top:4px"><i style="width:' + Math.round(((step + 1) / total) * 100) + '%"></i></div>' +
+    '</div>' +
+    stageHtml +
+    '<div class="row" style="margin-top:8px">' +
+      '<button class="btn" data-aef-act="rp-prev"' + (step === 0 ? " disabled" : "") + '>◀ ' + tr("قبلی", "Prev") + '</button>' +
+      (step < total - 1
+        ? '<button class="btn pri" style="flex:1" data-aef-act="rp-next">' + tr("مرحلهٔ بعدی", "Next Turn") + ' ▶</button>'
+        : '<button class="btn pri" style="flex:1" data-aef-act="rp-finish">' + (doneAll ? "🎉 " : "") + tr("ثبت پایان نقش‌آفرینی", "Finish Roleplay") + '</button>') +
+      '<button class="btn" data-aef-act="rp-reset">↺</button>' +
+    '</div>';
+  }
+
+  function renderPracticeTab(d) {
+    const phrasesHtml = '<div class="card"><h3>📌 ' + tr("عبارات کلیدی این مکالمه", "Key Expressions") + '</h3>' +
+      d.phrases.map((p, i) => '<div class="aef-phrase">' +
+        '<div class="aef-phrase-top">' +
+          '<b class="en" dir="ltr">' + esc(p.en) + '</b>' +
+          '<button class="btn small-btn" data-aef-phrase="' + i + '" aria-label="Play phrase">🔊</button>' +
+        '</div>' +
+        '<div class="small">' + esc(p.fa) + '</div>' +
+        '<div class="small muted">' + esc(isEn() ? p.noteEn : p.noteFa) + '</div>' +
+      '</div>').join("") +
+    '</div>';
+
+    const qs = S.quizItems || [];
+    let score = 0;
+    const quizCards = qs.map((q, qi) => {
+      const picked = S.quizChoices[qi];
+      if (S.quizChecked && picked === q.answer) score++;
+      const opts = q.options.map((o, oi) => {
+        let cls = "";
+        if (S.quizChecked) {
+          if (oi === q.answer) cls = "good";
+          else if (oi === picked) cls = "wrong";
+        } else if (oi === picked) {
+          cls = "sel";
+        }
+        return '<button class="opt ' + cls + '" data-aef-q="' + qi + '" data-aef-o="' + oi + '"' + (S.quizChecked ? " disabled" : "") + '><span class="en" dir="ltr">' + esc(o) + '</span></button>';
+      }).join("");
+      return '<div class="aef-qcard">' +
+        '<div class="small muted">' + tr("سؤال", "Question") + ' ' + num(qi + 1) + '</div>' +
+        '<div class="en" dir="ltr" style="font-weight:600;margin:4px 0">' + esc(q.qEn) + '</div>' +
+        '<div class="small muted" style="margin-bottom:8px">' + esc(q.qFa) + '</div>' +
+        '<div class="opts">' + opts + '</div>' +
+        (S.quizChecked ? '<div class="feedback ' + (picked === q.answer ? "ok" : "bad") + '" style="margin-top:8px">' + esc(isEn() ? q.explainEn : q.explainFa) + '</div>' : '') +
+      '</div>';
+    }).join("");
+
+    const allAnswered = qs.length > 0 && qs.every((_, qi) => S.quizChoices[qi] !== undefined);
+    const quizFooter = S.quizChecked
+      ? '<div class="feedback info" id="aef-quiz-score">' + tr("نتیجهٔ آزمون کوتاه:", "Quick check score:") + ' <b>' + num(score) + ' / ' + num(qs.length) + '</b></div>' +
+        '<button class="btn block" style="margin-top:8px" data-aef-act="quiz-retry">🔀 ' + tr("تکرار با ترتیب جدید گزینه‌ها", "Retry with Shuffled Options") + '</button>'
+      : '<button class="btn pri block" data-aef-act="quiz-check"' + (allAnswered ? "" : " disabled") + '>' + tr("بررسی پاسخ‌ها", "Check Answers") + '</button>';
+
+    return phrasesHtml +
+      '<div class="card" id="aef-quiz"><h3>📝 ' + tr("آزمون کوتاه درک مطلب و عبارات", "Quick Comprehension & Phrase Check") + '</h3>' +
+        quizCards + quizFooter +
+      '</div>';
+  }
+
+  function renderDialogue() {
+    const d = BY_ID[S.id];
+    if (!d) return screenAefHub();
+    const pr = getItemProgress(d.id);
+    const tabs = '<div class="aef-mode-tabs">' +
+      '<button class="aef-mtab ' + (S.tab === "listen" ? "on" : "") + '" data-aef-tab="listen">🎧 ' + tr("مکالمه و صوت", "Listen") + '</button>' +
+      '<button class="aef-mtab ' + (S.tab === "roleplay" ? "on" : "") + '" data-aef-tab="roleplay">🎭 ' + tr("نقش‌آفرینی", "Roleplay") + '</button>' +
+      '<button class="aef-mtab ' + (S.tab === "practice" ? "on" : "") + '" data-aef-tab="practice">📌 ' + tr("عبارات و آزمون", "Phrases & Quiz") + '</button>' +
+    '</div>';
+
+    let body = "";
+    if (S.tab === "listen") body = renderListenTab(d);
+    else if (S.tab === "roleplay") body = renderRoleplayTab(d);
+    else body = renderPracticeTab(d);
+
+    const completeBtn = '<div class="card">' +
+      '<button class="btn ' + (pr.completed ? "" : "pri") + ' block" data-aef-act="toggle-done">' +
+        (pr.completed ? "✅ " + tr("تکمیل‌شده (لغو علامت)", "Completed (Mark Incomplete)") : "✓ " + tr("علامت‌گذاری به‌عنوان تکمیل‌شده", "Mark Dialogue as Completed")) +
+      '</button>' +
+    '</div>';
+
+    K.render(
+      K.topBar(isEn() ? d.titleEn : d.titleFa, "aef") +
+      '<div class="card aef-dlg-head" id="aef-dialogue-view">' +
+        '<div class="aef-item-top"><span class="tag">' + esc(d.cefr) + '</span><span class="small muted">' + esc(d.unit) + '</span>' +
+          (pr.completed ? '<span class="aef-done-pill">✅</span>' : '') + '</div>' +
+        '<h2 style="margin:6px 0 2px">' + esc(isEn() ? d.titleEn : d.titleFa) + '</h2>' +
+        '<div class="en small muted" dir="ltr">' + esc(isEn() ? d.titleFa : d.titleEn) + '</div>' +
+        '<p class="small" style="margin:8px 0 4px">' + esc(isEn() ? d.situationEn : d.situationFa) + '</p>' +
+        '<div class="small muted">🎯 <b>' + tr("تمرکز:", "Focus:") + '</b> ' + esc(isEn() ? d.focusEn : d.focusFa) + '</div>' +
+      '</div>' +
+      tabs +
+      body +
+      completeBtn +
+      K.navBar("home")
+    );
+  }
+
+  function screenAefDialogue(v) {
+    const id = (v && v.id) || S.id || (DIALOGUES[0] && DIALOGUES[0].id);
+    if (!initDialogueState(id)) return screenAefHub();
+    renderDialogue();
+  }
+
+  /* ---------------- Routes & Back Handler ---------------- */
+  window.LinguaAefRoutes = {
+    aef: screenAefHub,
+    "aef-dialogue": screenAefDialogue
+  };
+  window.LinguaAefBack = function () {
+    if (K.view.name === "aef-dialogue") {
+      stopPlayback();
+      K.go("aef");
+      return true;
+    }
+    if (K.view.name === "aef") {
+      stopPlayback();
+      K.go("home");
+      return true;
+    }
+    return false;
+  };
+  window.LinguaAefAPI = {
+    books: BOOKS,
+    dialogues: DIALOGUES,
+    shuffleMcq,
+    storageKey,
+    loadProgress
+  };
+
+  /* ---------------- Event Delegation ---------------- */
+  document.addEventListener("click", function (e) {
+    const bTab = e.target.closest("[data-aef-book]");
+    if (bTab) {
+      hubFilter.book = bTab.getAttribute("data-aef-book");
+      screenAefHub();
+      return;
+    }
+    const openBtn = e.target.closest("[data-aef-open]");
+    if (openBtn) {
+      const id = openBtn.getAttribute("data-aef-open");
+      K.go("aef-dialogue", { id });
+      return;
+    }
+    const mTab = e.target.closest("[data-aef-tab]");
+    if (mTab) {
+      stopPlayback();
+      S.tab = mTab.getAttribute("data-aef-tab");
+      renderDialogue();
+      return;
+    }
+    const sayBtn = e.target.closest("[data-aef-say]");
+    if (sayBtn) {
+      const d = BY_ID[S.id]; if (!d) return;
+      const idx = Number(sayBtn.getAttribute("data-aef-say"));
+      const slow = sayBtn.getAttribute("data-aef-slow") === "1";
+      const turn = d.turns[idx]; if (!turn) return;
+      stopPlayback();
+      const ri = roleInfo(d, turn.role);
+      speakLine(turn.en, ri.accent, slow ? 0.75 : S.speed);
+      return;
+    }
+    const phrBtn = e.target.closest("[data-aef-phrase]");
+    if (phrBtn) {
+      const d = BY_ID[S.id]; if (!d) return;
+      const p = d.phrases[Number(phrBtn.getAttribute("data-aef-phrase"))];
+      if (!p) return;
+      stopPlayback();
+      speakLine(p.en, "us", S.speed);
+      return;
+    }
+    const roleBtn = e.target.closest("[data-aef-role]");
+    if (roleBtn) {
+      stopPlayback();
+      S.rpRole = roleBtn.getAttribute("data-aef-role");
+      S.rpStep = 0;
+      S.rpRevealed = false;
+      renderDialogue();
+      return;
+    }
+    const optBtn = e.target.closest("[data-aef-q]");
+    if (optBtn && !S.quizChecked) {
+      const qi = Number(optBtn.getAttribute("data-aef-q"));
+      const oi = Number(optBtn.getAttribute("data-aef-o"));
+      S.quizChoices[qi] = oi;
+      renderDialogue();
+      return;
+    }
+    const actEl = e.target.closest("[data-aef-act]");
+    if (!actEl) return;
+    const act = actEl.getAttribute("data-aef-act");
+    const d = BY_ID[S.id];
+    if (!d) return;
+
+    if (act === "play-all") { playFullDialogue(d, 0); return; }
+    if (act === "stop") { stopPlayback(); renderDialogue(); return; }
+    if (act === "toggle-speed") { S.speed = S.speed === 1.0 ? 0.75 : 1.0; renderDialogue(); return; }
+    if (act === "toggle-fa") { S.showFa = !S.showFa; renderDialogue(); return; }
+    if (act === "rp-reveal") { S.rpRevealed = true; renderDialogue(); return; }
+    if (act === "rp-prev") {
+      stopPlayback();
+      S.rpStep = Math.max(0, S.rpStep - 1);
+      S.rpRevealed = false;
+      renderDialogue();
+      return;
+    }
+    if (act === "rp-next") {
+      stopPlayback();
+      S.rpStep = Math.min(d.turns.length - 1, S.rpStep + 1);
+      S.rpRevealed = false;
+      renderDialogue();
+      const nextTurn = d.turns[S.rpStep];
+      if (nextTurn && nextTurn.role !== S.rpRole) {
+        const ri = roleInfo(d, nextTurn.role);
+        speakLine(nextTurn.en, ri.accent, S.speed);
+      }
+      return;
+    }
+    if (act === "rp-reset") {
+      stopPlayback();
+      S.rpStep = 0;
+      S.rpRevealed = false;
+      renderDialogue();
+      return;
+    }
+    if (act === "rp-finish") {
+      stopPlayback();
+      patchItemProgress(d.id, { roleplayDone: true, completed: true });
+      K.toast(tr("عالی! نقش‌آفرینی این مکالمه ثبت شد.", "Awesome! Roleplay completed."));
+      renderDialogue();
+      return;
+    }
+    if (act === "quiz-check") {
+      S.quizChecked = true;
+      let sc = 0;
+      S.quizItems.forEach((q, qi) => { if (S.quizChoices[qi] === q.answer) sc++; });
+      const prev = getItemProgress(d.id);
+      const best = Math.max(prev.quizBest || 0, sc);
+      patchItemProgress(d.id, {
+        quizBest: best,
+        quizTotal: S.quizItems.length,
+        completed: prev.completed || sc >= Math.ceil(S.quizItems.length * 0.66)
+      });
+      renderDialogue();
+      return;
+    }
+    if (act === "quiz-retry") {
+      S.quizItems = (d.quiz || []).map(shuffleMcq);
+      S.quizChoices = {};
+      S.quizChecked = false;
+      renderDialogue();
+      return;
+    }
+    if (act === "toggle-done") {
+      const prev = getItemProgress(d.id);
+      patchItemProgress(d.id, { completed: !prev.completed });
+      renderDialogue();
+      return;
+    }
+  });
+
+  let aefSearchTimer = null;
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "aef-search") {
+      hubFilter.q = e.target.value;
+      clearTimeout(aefSearchTimer);
+      aefSearchTimer = setTimeout(() => {
+        if (K.view.name !== "aef") return;
+        screenAefHub();
+        const inp = document.getElementById("aef-search");
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }, 200);
+    }
+  });
+})();
