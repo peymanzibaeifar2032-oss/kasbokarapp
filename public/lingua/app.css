@@ -296,3 +296,47 @@ img, svg{max-width:100%}
 .wc-speeds button{padding:4px 9px}
 
 .wc-native>div{direction:ltr;text-align:left}
+
+
+/* ===== American English File Companion Dialogues ===== */
+.aef-home-card { border: 1.5px solid var(--pri); }
+.aef-home-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.aef-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(79,70,229,.18); color: var(--pri); }
+.aef-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.aef-chip { font-size: 11px; padding: 3px 8px; border-radius: 8px; background: var(--bg2, rgba(128,128,128,.12)); border: 1px solid var(--bd, rgba(128,128,128,.2)); }
+.aef-book-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 6px; -webkit-overflow-scrolling: touch; }
+.aef-btab { flex: 0 0 auto; border: 1px solid var(--bd, rgba(128,128,128,.25)); background: var(--card); color: var(--fg); border-radius: 999px; padding: 7px 12px; font-size: 12px; cursor: pointer; font-family: inherit; }
+.aef-btab.on { background: var(--pri); color: #fff; border-color: var(--pri); font-weight: 600; }
+.aef-btab .aef-cefr { opacity: .82; font-size: 11px; }
+.aef-item { display: block; width: 100%; text-align: start; cursor: pointer; font-family: inherit; color: var(--fg); transition: transform .12s ease; }
+.aef-item:active { transform: scale(.99); }
+.aef-item.done { border-inline-start: 4px solid var(--ok, #10b981); }
+.aef-item-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.aef-item-title { font-weight: 700; font-size: 15px; margin-top: 2px; }
+.aef-item-meta { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.aef-done-pill { margin-inline-start: auto; font-size: 11px; font-weight: 700; color: var(--ok, #10b981); }
+.aef-mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.aef-mtab { border: 1px solid var(--bd, rgba(128,128,128,.25)); background: var(--card); color: var(--fg); border-radius: 12px; padding: 9px 6px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.aef-mtab.on { background: var(--pri); color: #fff; border-color: var(--pri); }
+.aef-controls .row { flex-wrap: wrap; gap: 8px; }
+.aef-turns { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.aef-turn { background: var(--card); border: 1px solid var(--bd, rgba(128,128,128,.2)); border-radius: 14px; padding: 12px; }
+.aef-turn.aef-role-A { border-inline-start: 4px solid var(--pri); }
+.aef-turn.aef-role-B { border-inline-start: 4px solid var(--ok, #10b981); }
+.aef-turn.active { box-shadow: 0 0 0 2px var(--pri); }
+.aef-turn-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+.aef-turn-btns { display: flex; gap: 6px; }
+.btn.small-btn { padding: 4px 9px; font-size: 13px; min-height: 30px; }
+.aef-en { font-size: 15px; line-height: 1.55; font-weight: 500; }
+.aef-fa { margin-top: 5px; line-height: 1.5; }
+.aef-rp-card.user { border: 1.5px solid var(--pri); }
+.aef-rp-card.partner { border-inline-start: 4px solid var(--ok, #10b981); }
+.aef-rp-en { font-size: 16px; line-height: 1.55; font-weight: 600; margin: 8px 0; }
+.aef-rp-cue { font-size: 12px; color: var(--pri); font-weight: 600; margin-top: 6px; }
+.aef-rp-fa { font-size: 15px; font-weight: 600; margin: 6px 0; line-height: 1.6; }
+.aef-rp-reveal { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--bd, rgba(128,128,128,.3)); }
+.aef-phrase { padding: 10px 0; border-bottom: 1px solid var(--bd, rgba(128,128,128,.16)); }
+.aef-phrase:last-child { border-bottom: none; padding-bottom: 0; }
+.aef-phrase-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+.aef-qcard { padding: 12px 0; border-bottom: 1px solid var(--bd, rgba(128,128,128,.16)); margin-bottom: 10px; }
+.aef-qcard:last-of-type { border-bottom: none; }
