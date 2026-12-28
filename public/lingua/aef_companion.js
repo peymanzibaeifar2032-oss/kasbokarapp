@@ -236,7 +236,7 @@
     const pctVal = st.total ? Math.round((st.done / st.total) * 100) : 0;
     return '<div class="card aef-home-card" id="aef-home-card">' +
       '<div class="aef-home-top">' +
-        '<span class="aef-badge">AEF · ExitWest · C2</span>' +
+        '<span class="aef-badge">' + tr("سطح‌بندی‌شده · Pre-A1 تا C2", "Graded · Pre-A1 to C2") + '</span>' +
         '<span class="small muted">' + num(st.done) + ' / ' + num(st.total) + '</span>' +
       '</div>' +
       '<h3>🗣️ ' + tr("مکالمه‌های همراه تمرین سطح‌بندی‌شده", "Leveled Companion Dialogues") + '</h3>' +
@@ -307,7 +307,7 @@
     }).join("");
 
     K.render(
-      K.topBar(tr("مکالمه‌های American English File", "AEF Companion Dialogues"), "home") +
+      K.topBar(tr("مکالمه‌های سطح‌بندی‌شده", "Graded Conversations"), "home") +
       '<div class="hero" id="aef-hub">' +
         '<h1>🗣️ ' + tr("مکالمه‌های همراه تمرین سطح‌بندی‌شده", "Leveled Companion Conversations") + '</h1>' +
         '<p>' + tr(

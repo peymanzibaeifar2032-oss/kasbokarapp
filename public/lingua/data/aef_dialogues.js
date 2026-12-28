@@ -7,7 +7,7 @@ window.LINGUA_AEF_DIALOGUES = {
       "cefr": "Pre-A1",
       "code": "Starter",
       "titleEn": "Starter · Pre-A1",
-      "titleFa": "کتاب Starter (سطح Pre-A1)",
+      "titleFa": "سطح مقدماتی (Pre-A1)",
       "descFa": "مکالمه‌های پایه و روزمره از صفر: احوال‌پرسی، هتل، کافه، خرید ساده، ساعت و آدرس.",
       "descEn": "Core survival dialogues from zero: greetings, hotel check-in, coffee shop, shopping, time, and directions."
     },
@@ -16,7 +16,7 @@ window.LINGUA_AEF_DIALOGUES = {
       "cefr": "A1",
       "code": "Level 1",
       "titleEn": "Level 1 · A1",
-      "titleFa": "کتاب ۱ (سطح A1)",
+      "titleFa": "سطح ۱ (A1)",
       "descFa": "مکالمه‌های کاربردی سطح مقدماتی: پذیرش هتل، کافه، خرید لباس، مسیرپرسیدن، رستوران و برنامه‌ریزی سفر.",
       "descEn": "Everyday elementary conversations: hotel issues, meeting people at a café, clothes shopping, directions, dining, and travel plans."
     },
@@ -25,7 +25,7 @@ window.LINGUA_AEF_DIALOGUES = {
       "cefr": "A2",
       "code": "Level 2",
       "titleEn": "Level 2 · A2",
-      "titleFa": "کتاب ۲ (سطح A2)",
+      "titleFa": "سطح ۲ (A2)",
       "descFa": "موقعیت‌های واقعی پیش‌متوسط: تماس با پذیرش، اعتراض مؤدبانه در رستوران، تعویض کالا، داروخانه، حمل‌ونقل و برنامهٔ آخر هفته.",
       "descEn": "Pre-intermediate real-world situations: calling reception, polite restaurant complaints, returning items, pharmacy, transport, and weekend plans."
     },
@@ -34,7 +34,7 @@ window.LINGUA_AEF_DIALOGUES = {
       "cefr": "B1",
       "code": "Level 3",
       "titleEn": "Level 3 · B1",
-      "titleFa": "کتاب ۳ (سطح B1)",
+      "titleFa": "سطح ۳ (B1)",
       "descFa": "مکالمه‌های مستقل سطح متوسط: واکنش به خبرها، آشنایی با خانواده، اجارهٔ خانه، خدمات مشتریان، مصاحبهٔ شغلی و هماهنگی کاری.",
       "descEn": "Independent intermediate interactions: reacting to news, social visits, renting an apartment, customer service, job interviews, and workplace talk."
     },
@@ -43,7 +43,7 @@ window.LINGUA_AEF_DIALOGUES = {
       "cefr": "B2",
       "code": "Level 4",
       "titleEn": "Level 4 · B2",
-      "titleFa": "کتاب ۴ (سطح B2)",
+      "titleFa": "سطح ۴ (B2)",
       "descFa": "گفت‌وگوهای عمیق فوق‌متوسط: تحلیل خبر و نظر شخصی، دفاع از دیدگاه، حل سوءتفاهم، مهاجرت و شغل، و اصطلاحات طبیعی گفتاری.",
       "descEn": "Upper-intermediate fluency: discussing news, defending viewpoints, resolving misunderstandings diplomatically, career & relocation, and spoken idioms."
     },
@@ -52,7 +52,7 @@ window.LINGUA_AEF_DIALOGUES = {
       "cefr": "C1",
       "code": "Level 5",
       "titleEn": "Level 5 · C1",
-      "titleFa": "کتاب ۵ (سطح C1)",
+      "titleFa": "سطح ۵ (C1)",
       "descFa": "تسلط پیشرفتهٔ C1: مناظرهٔ حرفه‌ای و نرم‌گویی، مذاکرهٔ مدیریتی، طنز ظریف و روایتگری میان‌فرهنگی با مکالمه‌های عمیق ۲۰ نوبتی.",
       "descEn": "Advanced C1 fluency: nuanced debate and hedging, executive pitching, dry irony, and cross-cultural storytelling in 20-turn dialogues."
     },
@@ -61,9 +61,9 @@ window.LINGUA_AEF_DIALOGUES = {
       "cefr": "C2",
       "code": "پیشرفته C2",
       "titleEn": "Advanced C2 (Independent)",
-      "titleFa": "پیشرفته C2 (مستقل از کتاب)",
-      "descFa": "سطح مستقل پیشرفتهٔ C2 (خارج از مجموعهٔ American English File): دیپلماسی و نقد ادبی/هنری، استدلال فلسفی و حقوقی، ظرافت‌های بلاغی، و مکالمه‌های ۲۰ نوبتی در سطح بومیِ حرفه‌ای.",
-      "descEn": "Independent C2 Mastery level (outside the American English File series): diplomatic conflict resolution, artistic & literary critique, legal/ethical nuance, and native-level 20-turn discourse."
+      "titleFa": "پیشرفته C2",
+      "descFa": "سطح مستقل پیشرفتهٔ C2: دیپلماسی و نقد ادبی/هنری، استدلال فلسفی و حقوقی، ظرافت‌های بلاغی، و مکالمه‌های ۲۰ نوبتی در سطح بومیِ حرفه‌ای.",
+      "descEn": "Independent Advanced C2 level: diplomatic conflict resolution, artistic & literary critique, legal/ethical nuance, and native-level 20-turn discourse."
     }
   ],
   "dialogues": [
@@ -623,17 +623,17 @@ window.LINGUA_AEF_DIALOGUES = {
         },
         {
           "skill": "inference",
-          "qEn": "How many days per week does Leo NOT have this class?",
-          "qFa": "لئو چند روز در هفته این کلاس را ندارد؟",
+          "qEn": "What does Leo's reply 'We are early' tell us?",
+          "qFa": "پاسخ لئو «We are early» (زود رسیده‌ایم) چه چیزی را نشان می‌دهد؟",
           "options": [
-            "Two days each week",
-            "Three days each week",
-            "Four days each week",
-            "Five days each week"
+            "They arrived before class began",
+            "They missed the first bus",
+            "The class was cancelled today",
+            "Lunch break already ended"
           ],
-          "answer": 2,
-          "explainFa": "هفته ۷ روز است و او فقط ۳ روز (دوشنبه، چهارشنبه، جمعه) کلاس دارد، پس ۴ روز ندارد.",
-          "explainEn": "He has class 3 days a week, so he does not have it on 4 days."
+          "answer": 0,
+          "explainFa": "ساعت ۸:۴۵ است و کلاس ساعت ۹ شروع می‌شود، پس آن‌ها قبل از شروع کلاس رسیده‌اند.",
+          "explainEn": "It is 8:45 and class starts at 9:00, so they arrived before class began."
         },
         {
           "skill": "tone",
@@ -1276,18 +1276,18 @@ window.LINGUA_AEF_DIALOGUES = {
           "explainEn": "The receptionist answered as Studio Nine Hair Salon."
         },
         {
-          "qEn": "What day will Dorsa visit the salon?",
-          "qFa": "درسا چه روزی به سالن می‌رود؟",
           "skill": "comprehension",
+          "qEn": "What phone number does Dorsa give the salon?",
+          "qFa": "درسا چه شماره تلفنی به سالن می‌دهد؟",
           "options": [
-            "Friday",
-            "Saturday",
-            "Sunday",
-            "Monday"
+            "555-0129",
+            "555-0912",
+            "555-0192",
+            "555-0291"
           ],
-          "answer": 1,
-          "explainEn": "Both Dorsa and the receptionist confirm the appointment for Saturday.",
-          "explainFa": "هم درسا و هم مسئول پذیرش قرار را برای روز شنبه تأیید می‌کنند."
+          "answer": 2,
+          "explainEn": "Dorsa says 'my number is 555-0192.'",
+          "explainFa": "درسا می‌گوید: «شماره‌ام ۵۵۵-۰۱۹۲ است.»"
         }
       ]
     },
@@ -1449,17 +1449,17 @@ window.LINGUA_AEF_DIALOGUES = {
         },
         {
           "skill": "inference",
-          "qEn": "What can we infer about the hotel's Wi-Fi cards?",
-          "qFa": "دربارهٔ کارت‌های رمز وای‌فای هتل چه استنباطی می‌شود کرد؟",
+          "qEn": "What can we infer about Farhad when he accepts the city map?",
+          "qFa": "وقتی فرهاد نقشهٔ شهر را قبول می‌کند، چه چیزی دربارهٔ او می‌توان استنباط کرد؟",
           "options": [
-            "They had the old password",
-            "They cost extra money",
-            "They only work in lobbies",
-            "They expire every night"
+            "He works as a tour guide",
+            "He is new in New York and wants help getting around",
+            "He is checking out this evening",
+            "He wants to return his room key"
           ],
-          "answer": 0,
-          "explainFa": "چون صبح شبکه به‌روزرسانی شده بود، روی کارت اتاق هنوز رمز قدیمی چاپ شده بود.",
-          "explainEn": "Because the network was updated that morning, the printed card still had the old code."
+          "answer": 1,
+          "explainFa": "او تازه وارد نیویورک شده و می‌گوید نقشهٔ شهر خیلی کمکش می‌کند، پس احتمالاً شهر را خوب نمی‌شناسد.",
+          "explainEn": "He has just arrived in New York and says a city map would be very helpful, so he likely does not know the city well."
         },
         {
           "skill": "tone",
@@ -8077,17 +8077,17 @@ window.LINGUA_AEF_DIALOGUES = {
         },
         {
           "skill": "inference",
-          "qEn": "Why was Arthur impressed that Nadia had already called the metalworker?",
-          "qFa": "چرا آرتور از اینکه نادیا از قبل به فلزکار زنگ زده بود تحت‌تأثیر قرار گرفت؟",
+          "qEn": "What can we infer about Nadia when she admits the sponsor should have been briefed earlier?",
+          "qFa": "وقتی نادیا می‌پذیرد که باید زودتر به اسپانسر اطلاع داده می‌شد، چه چیزی دربارهٔ او استنباط می‌شود؟",
           "options": [
-            "It proved she valued solving his concern",
-            "It showed she disliked the curator",
-            "It meant the plaque would be free",
-            "It revealed she wanted to end early"
+            "She blames the curator for the dispute",
+            "She wants to cancel the press preview",
+            "She demands a larger banner instead",
+            "She takes responsibility to ease the tension"
           ],
-          "answer": 0,
-          "explainFa": "داشتن طرح جایگزین عملی قبل از جلسه نشان داد او واقعاً برای وقت و دغدغهٔ آرتور احترام قائل است.",
-          "explainEn": "Having a ready contingency plan showed genuine foresight and respect for his stake."
+          "answer": 3,
+          "explainFa": "نادیا به‌جای دفاع یا مقصر دانستن دیگران، کوتاهی در اطلاع‌رسانی را می‌پذیرد تا فضا آرام شود.",
+          "explainEn": "Instead of defending herself, Nadia owns the communication gap, which helps calm the disagreement."
         },
         {
           "skill": "tone",
@@ -9037,17 +9037,17 @@ window.LINGUA_AEF_DIALOGUES = {
         },
         {
           "skill": "inference",
-          "qEn": "Why does Martin call agentless passive 'the classic accountability eraser'?",
-          "qFa": "چرا مارتین مجهول بی‌فاعل را «پاک‌کن کلاسیکِ پاسخ‌گویی» می‌نامد؟",
+          "qEn": "Why does Darya decide to put the five-year baseline at the top of her draft?",
+          "qFa": "چرا دریا تصمیم می‌گیرد خط مبنای پنج‌ساله را در ابتدای پیش‌نویسش بیاورد؟",
           "options": [
-            "It hides who is responsible for errors",
-            "It makes sentences much too long",
-            "It confuses foreign language readers",
-            "It removes dates from news articles"
+            "To make the article much shorter",
+            "So a small seasonal blip is not read as a historic shift",
+            "To avoid quoting the local baker",
+            "Because her editor dislikes statistics"
           ],
-          "answer": 0,
-          "explainFa": "وقتی فاعل حذف می‌شود، مشخص نیست چه شخص یا نهادی مسئول اشتباه بوده و از زیر ذره‌بین در می‌رود.",
-          "explainEn": "Omitting the actor conceals who actually made the mistake or decision."
+          "answer": 1,
+          "explainFa": "مارتین توضیح داد حذف خط مبنای پنج‌ساله باعث می‌شود یک تغییر فصلی کوچک مثل یک نقطهٔ عطف تاریخی به نظر برسد؛ دریا با گذاشتن آن در ابتدا از این برداشت جلوگیری می‌کند.",
+          "explainEn": "Martin explained that omitting the five-year baseline makes a tiny seasonal blip look like a historic watershed, so Darya adds it up top."
         },
         {
           "skill": "tone",
