@@ -152,17 +152,25 @@
     return S.slowMode ? 0.75 : (S.speed || userSavedRate());
   }
 
-  function speakLine(text, accent, rateOverride, onDone) {
+  /* 3.5.2: shared role voice options {accent, gender, pitchOffset}; falls back to accent only. */
+  function roleVoice(d, roleId) {
+    if (K.Audio && typeof K.Audio.roleVoiceOpts === "function") return K.Audio.roleVoiceOpts(d, roleId);
+    const ri = roleInfo(d, roleId);
+    return { accent: ri.accent, gender: ri.gender || null, pitchOffset: 0 };
+  }
+
+  function speakLine(text, accent, rateOverride, onDone, voice) {
     const r = rateOverride || activeRate();
     if (S.prevRate === null) {
       S.prevRate = (+K.Audio.rate > 0) ? +K.Audio.rate : userSavedRate();
     }
     try {
       K.Audio.setRate(r);
+      const vopts = (voice && voice.gender) ? { gender: voice.gender, pitchOffset: voice.pitchOffset || 0 } : null;
       K.Audio.speak(text, false, (errCode) => {
         if (!S.playing) restorePrevRate();
         if (typeof onDone === "function") onDone(errCode || K.Audio.lastError || null);
-      }, accent || "us");
+      }, accent || "us", vopts);
     } catch (e) {
       if (!S.playing) restorePrevRate();
       if (typeof onDone === "function") onDone("playback");
@@ -194,7 +202,7 @@
       }
       if (K.view.name === "aef-dialogue") renderDialogue({ preserveScroll: true, scrollActiveIntoView: true });
       const turn = d.turns[S.playIdx];
-      const ri = roleInfo(d, turn.role);
+      const ri = roleVoice(d, turn.role);
       speakLine(turn.en, ri.accent, activeRate(), (errCode) => {
         if (!S.playing || tok !== S.playToken) return;
         // Item 4: On any TTS/voice error, stop immediately — never repeat errors for remaining lines!
@@ -205,7 +213,7 @@
         }
         S.playIdx++;
         setTimeout(step, 350);
-      });
+      }, ri);
     }
     step();
   }
@@ -594,8 +602,8 @@
       const slow = sayBtn.getAttribute("data-aef-slow") === "1";
       const turn = d.turns[idx]; if (!turn) return;
       stopPlayback();
-      const ri = roleInfo(d, turn.role);
-      speakLine(turn.en, ri.accent, slow ? 0.75 : activeRate());
+      const ri = roleVoice(d, turn.role);
+      speakLine(turn.en, ri.accent, slow ? 0.75 : activeRate(), null, ri);
       return;
     }
     const phrBtn = e.target.closest("[data-aef-phrase]");
@@ -650,8 +658,8 @@
       renderDialogue({ preserveScroll: true });
       const nextTurn = d.turns[S.rpStep];
       if (nextTurn && nextTurn.role !== S.rpRole) {
-        const ri = roleInfo(d, nextTurn.role);
-        speakLine(nextTurn.en, ri.accent, activeRate());
+        const ri = roleVoice(d, nextTurn.role);
+        speakLine(nextTurn.en, ri.accent, activeRate(), null, ri);
       }
       return;
     }

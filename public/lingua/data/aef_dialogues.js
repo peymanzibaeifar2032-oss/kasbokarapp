@@ -83,13 +83,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Desk Clerk",
           "nameFa": "مسئول پذیرش",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Sara",
           "nameFa": "سارا",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -287,13 +289,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Barista",
           "nameFa": "باریستا",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Amir",
           "nameFa": "امیر",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -491,13 +495,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Nadia",
           "nameFa": "نادیا",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Leo",
           "nameFa": "لئو",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -695,13 +701,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Sales Clerk",
           "nameFa": "فروشنده",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Taraneh",
           "nameFa": "ترانه",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -899,13 +907,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Peyman",
           "nameFa": "پیمان",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Local Walker",
           "nameFa": "عابر محلی",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -1103,13 +1113,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Salon Reception",
           "nameFa": "پذیرش سالن",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Dorsa",
           "nameFa": "درسا",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -1307,13 +1319,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Farhad",
           "nameFa": "فرهاد",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Front Desk",
           "nameFa": "پذیرش هتل",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -1521,13 +1535,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Chris",
           "nameFa": "کریس",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Mina",
           "nameFa": "مینا",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -1735,13 +1751,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Ramin",
           "nameFa": "رامین",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Store Assistant",
           "nameFa": "فروشنده",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -1949,13 +1967,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Niloofar",
           "nameFa": "نیلوفر",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Café Worker",
           "nameFa": "کارمند کافه",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -2163,13 +2183,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Server",
           "nameFa": "گارسون",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Parisa",
           "nameFa": "پریسا",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -2377,13 +2399,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Hannah",
           "nameFa": "هانا",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Sina",
           "nameFa": "سینا",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -2591,13 +2615,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Reception",
           "nameFa": "پذیرش هتل",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Kaveh",
           "nameFa": "کاوه",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -2805,13 +2831,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Shirin",
           "nameFa": "شیرین",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Waiter",
           "nameFa": "گارسون",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -3019,13 +3047,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Babak",
           "nameFa": "بابک",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Cashier",
           "nameFa": "صندوقدار",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -3233,13 +3263,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Pharmacist",
           "nameFa": "داروساز",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Laleh",
           "nameFa": "لاله",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -3447,13 +3479,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Omid",
           "nameFa": "امید",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Station Attendant",
           "nameFa": "متصدی ایستگاه",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -3661,13 +3695,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Jordan",
           "nameFa": "جردن",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Nima",
           "nameFa": "نیما",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -3875,13 +3911,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Elena",
           "nameFa": "النا",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Taha",
           "nameFa": "طاها",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -4085,13 +4123,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Host (Claire)",
           "nameFa": "میزبان (کلر)",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Saeed",
           "nameFa": "سعید",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -4295,13 +4335,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Leasing Agent",
           "nameFa": "مشاور املاک",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Arash",
           "nameFa": "آرش",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -4505,13 +4547,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Support Agent",
           "nameFa": "کارشناس پشتیبانی",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Mahsa",
           "nameFa": "مهسا",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -4715,13 +4759,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Studio Manager",
           "nameFa": "مدیر استودیو",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Peyman",
           "nameFa": "پیمان",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -4925,13 +4971,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Project Lead",
           "nameFa": "سرپرست پروژه",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Darius",
           "nameFa": "داریوش",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -5135,13 +5183,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Sam",
           "nameFa": "سم",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Raha",
           "nameFa": "رها",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -5355,13 +5405,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Rachel",
           "nameFa": "ریچل",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Farzad",
           "nameFa": "فرزاد",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -5575,13 +5627,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "David",
           "nameFa": "دیوید",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Mitra",
           "nameFa": "میترا",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -5795,13 +5849,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Instructor",
           "nameFa": "استاد راهنما",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Tara",
           "nameFa": "تارا",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -6015,13 +6071,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Client",
           "nameFa": "مشتری",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Behzad",
           "nameFa": "بهزاد",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -6235,13 +6293,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Alex",
           "nameFa": "الکس",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Yasamin",
           "nameFa": "یاسمین",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -6455,13 +6515,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Claire",
           "nameFa": "کلر",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Kian",
           "nameFa": "کیان",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -6695,13 +6757,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Investor",
           "nameFa": "سرمایه‌گذار",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Shayan",
           "nameFa": "شایان",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -6935,13 +6999,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Mark",
           "nameFa": "مارک",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Nazanin",
           "nameFa": "نازنین",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -7175,13 +7241,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Hannah",
           "nameFa": "هانا",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Parham",
           "nameFa": "پرهام",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -7415,13 +7483,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Specialist",
           "nameFa": "پزشک متخصص",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Sohrab",
           "nameFa": "سهراب",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -7655,13 +7725,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Daughter",
           "nameFa": "دختر",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Father",
           "nameFa": "پدر",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -7895,13 +7967,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Director (Nadia)",
           "nameFa": "مدیر هنری (نادیا)",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Sponsor (Arthur)",
           "nameFa": "حامی مالی (آرتور)",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -8135,13 +8209,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Ethicist (Dr. Mina)",
           "nameFa": "متخصص اخلاق داده (دکتر مینا)",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "VP Eng (Marcus)",
           "nameFa": "معاون فنی (مارکوس)",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -8375,13 +8451,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Leila",
           "nameFa": "لیلا",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Julian",
           "nameFa": "جولین",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -8615,13 +8693,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Advisor (Elena)",
           "nameFa": "مشاور حقوقی (النا)",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         },
         {
           "id": "B",
           "name": "Artist (Kourosh)",
           "nameFa": "هنرمند (کوروش)",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         }
       ],
       "turns": [
@@ -8855,13 +8935,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Editor (Martin)",
           "nameFa": "سردبیر (مارتین)",
-          "accent": "us"
+          "accent": "us",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Journalist (Darya)",
           "nameFa": "روزنامه‌نگار (دریا)",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "female"
         }
       ],
       "turns": [
@@ -9095,13 +9177,15 @@ window.LINGUA_AEF_DIALOGUES = {
           "id": "A",
           "name": "Translator (Soren)",
           "nameFa": "مترجم (سورن)",
-          "accent": "uk"
+          "accent": "uk",
+          "gender": "male"
         },
         {
           "id": "B",
           "name": "Novelist (Yalda)",
           "nameFa": "رمان‌نویس (یلدا)",
-          "accent": "us"
+          "accent": "us",
+          "gender": "female"
         }
       ],
       "turns": [

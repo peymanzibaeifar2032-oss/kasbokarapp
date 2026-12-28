@@ -854,9 +854,13 @@ function aefPlaylist(levelId) {
     turns.forEach((t, ti) => {
       const role = (d.roles || []).find(r => r.id === t.role) || {};
       const accent = role.accent || (t.role === "A" ? "us" : "uk");
+      // 3.5.2: carry the role gender and same-gender pitch offset into each playback item.
+      const rv = (K.Audio && typeof K.Audio.roleVoiceOpts === "function") ? K.Audio.roleVoiceOpts(d, t.role) : { gender: role.gender || null, pitchOffset: 0 };
       items.push({
         en: t.en, fa: t.fa || "", aef: true,
         accent: accent,
+        gender: rv.gender || null,
+        pitchOffset: rv.pitchOffset || 0,
         book: book.code, unit: d.unit, dialogueId: d.id, dialogueNo: di + 1,
         titleEn: d.titleEn, titleFa: d.titleFa,
         sp: role.name || t.role || "", spFa: role.nameFa || "",
@@ -1030,7 +1034,7 @@ function listenPlayCurrent() {
     }
     if (K.view.name === "listen") screenListen();
     setTimeout(() => { if (tok === LP.token && LP.playing) listenPlayCurrent(); }, 800);
-  }, it.accent || undefined);
+  }, it.accent || undefined, (it.aef && it.gender) ? { gender: it.gender, pitchOffset: it.pitchOffset || 0 } : null);
 }
 function listenStop() { const was = LP.playing; LP.playing = false; LP.token++; if (was) K.Audio.stop(); }
 window.LinguaListenStop = function () { listenStop(); LP.rendered = false; };

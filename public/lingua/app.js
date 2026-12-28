@@ -86,15 +86,84 @@ const Audio = {
     }
     return false;
   },
-  speak(text, slow, onDone, accentOverride) {
+
+  /* 3.5.2: role voice gender. Recognizable male/female English voice names across
+     Chrome/Edge/Safari/Samsung/Google/Apple/Microsoft voices (and Google TTS voice codes). */
+  MALE_VOICE_RE: /(^|[^a-z])(daniel|david|mark|guy|george|alex|fred|aaron|arthur|oliver|ryan|andrew|brian|christopher|eric|roger|steffan|james|thomas|gordon|rishi|male)([^a-z]|$)|(^|[^a-z])en[-_](us|gb|au)[-_]x[-_](iom|iob|iol|tpd|gbb|gbd|rjs|gbd)([^a-z]|$)/i,
+  FEMALE_VOICE_RE: /(^|[^a-z])(samantha|victoria|karen|moira|tessa|zira|aria|jenny|sonia|libby|emma|ava|allison|susan|martha|catherine|katherine|serena|kate|fiona|female)([^a-z]|$)|(^|[^a-z])en[-_](us|gb|au)[-_]x[-_](sfg|tpf|iog|iob?f|gba|gbc|fis)([^a-z]|$)/i,
+  voiceGender(v) {
+    const n = String((v && (v.name || "")) + " " + (v && (v.voiceURI || "")));
+    if (/female/i.test(n)) return "female";
+    if (this.FEMALE_VOICE_RE.test(n)) return "female";
+    if (this.MALE_VOICE_RE.test(n)) return "male";
+    return null;
+  },
+  clampPitch(x) { x = +x; if (!isFinite(x) || x <= 0) x = 1.0; return Math.max(0.5, Math.min(2.0, Math.round(x * 1000) / 1000)); },
+  /* Pick an English voice of the requested gender, preferring the requested accent. */
+  findGenderVoice(voices, gender, accent) {
+    if (gender !== "male" && gender !== "female") return null;
+    const want = accent === "uk" ? "en-gb" : "en-us";
+    const lang = v => String((v && v.lang) || "").replace("_", "-").toLowerCase();
+    const same = (voices || []).filter(v => this.voiceGender(v) === gender);
+    if (!same.length) return null;
+    return same.find(v => lang(v) === want) || same.find(v => lang(v).startsWith(want)) || same[0];
+  },
+  /* Effective pitch: explicit pitch wins; otherwise 1.0 when a matching-gender voice exists,
+     else fallback 0.75 (male) / 1.05 (female); plus same-gender pitchOffset. */
+  resolvePitch(opts, genderMatched) {
+    const o = opts || {};
+    const off = isFinite(+o.pitchOffset) ? +o.pitchOffset : 0;
+    if (isFinite(+o.pitch) && +o.pitch > 0) return this.clampPitch(+o.pitch + off);
+    const g = o.gender;
+    if (g !== "male" && g !== "female") return 1.0;
+    const base = genderMatched ? 1.0 : (g === "male" ? 0.75 : 1.05);
+    return this.clampPitch(base + off);
+  },
+  /* 3.5.2: shared helper for aef_companion.js and phase3.js.
+     Returns { accent, gender, pitchOffset } for one role of a dialogue.
+     Same-gender pairs: first role -0.07, second role +0.07 so they stay distinguishable. */
+  roleVoiceOpts(dialogue, roleId) {
+    const roles = (dialogue && Array.isArray(dialogue.roles)) ? dialogue.roles : [];
+    let idx = roles.findIndex(r => r && r.id === roleId);
+    const role = idx >= 0 ? roles[idx] : null;
+    const accent = (role && role.accent) || (roleId === "A" ? "us" : "uk");
+    const gender = role && (role.gender === "male" || role.gender === "female") ? role.gender : null;
+    let pitchOffset = 0;
+    if (gender && roles.length === 2) {
+      const other = roles[idx === 0 ? 1 : 0];
+      if (other && other.gender === gender) pitchOffset = idx === 0 ? -0.07 : 0.07;
+    }
+    return { accent, gender, pitchOffset };
+  },
+  /* 3.5.2: optional 5th arg voiceOpts {gender, pitch, pitchOffset}; 2nd arg may also be an options object
+     {slow, onDone, accent, gender, pitch, pitchOffset}. Existing positional callers are unchanged. */
+  speak(text, slow, onDone, accentOverride, voiceOpts) {
     this.lastError = null;
+    let opts = {};
+    if (slow && typeof slow === "object") {
+      opts = slow;
+      onDone = typeof opts.onDone === "function" ? opts.onDone : onDone;
+      accentOverride = opts.accent || accentOverride;
+      slow = !!opts.slow;
+    }
+    if (voiceOpts && typeof voiceOpts === "object") opts = Object.assign({}, opts, voiceOpts);
+    else if (accentOverride && typeof accentOverride === "object") { opts = Object.assign({}, opts, accentOverride); accentOverride = opts.accent; }
+    const gender = (opts.gender === "male" || opts.gender === "female") ? opts.gender : "";
+    const pitchOffset = isFinite(+opts.pitchOffset) ? +opts.pitchOffset : 0;
     this.onDone = typeof onDone === "function" ? onDone : null;
     if (!text) { this.finish(); return; }
     const accent = accentOverride || (P && P.settings.accent) || "us";
     const rate = slow ? 0.65 : (this.rate || 1.0);
     if (this.nativeAvailable()) {
       const id = "u" + (++this.seq);
-      const r = window.LinguaNative.speak(String(text), accent, rate, id);
+      let r;
+      if (gender && typeof window.LinguaNative.speakWithVoice === "function") {
+        // Native engine picks a matching-gender voice or applies the fallback pitch itself.
+        const explicit = (isFinite(+opts.pitch) && +opts.pitch > 0) ? +opts.pitch : 0;
+        r = window.LinguaNative.speakWithVoice(String(text), accent, rate, id, gender, pitchOffset, explicit);
+      } else {
+        r = window.LinguaNative.speak(String(text), accent, rate, id);
+      }
       if (typeof r === "string" && r.startsWith("ERR:")) { const code = r.slice(4); this.lastError = code; this.reportError(code); this.finish(code); }
       return;
     }
@@ -109,15 +178,22 @@ const Audio = {
       const u = new SpeechSynthesisUtterance(String(text));
       const want = accent === "uk" ? "en-GB" : "en-US";
       const wantLow = want.toLowerCase();
+      let genderMatched = false;
       if (voices.length > 0) {
         u.voice = voices.find(v => String(v.lang || "").replace("_", "-").toLowerCase() === wantLow)
           || voices.find(v => String(v.lang || "").replace("_", "-").toLowerCase().startsWith(wantLow))
           || voices[0];
+        if (gender) {
+          const gv = this.findGenderVoice(voices, gender, accent);
+          if (gv) { u.voice = gv; genderMatched = true; }
+        }
         u.lang = (u.voice && u.voice.lang) || want;
       } else {
         u.lang = want;
       }
       u.rate = slow ? 0.65 : (this.rate || 1.0);
+      // 3.5.2: every utterance sets its own pitch; normal speech (no role gender/pitch) is always 1.0.
+      u.pitch = this.resolvePitch({ gender, pitch: opts.pitch, pitchOffset }, genderMatched);
       u.onend = () => this.finish();
       u.onerror = () => { this.lastError = "playback"; this.reportError("playback"); this.finish("playback"); };
       synth.speak(u);
