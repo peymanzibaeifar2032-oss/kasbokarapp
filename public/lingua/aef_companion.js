@@ -1,4 +1,4 @@
-/* LINGUA AI — American English File Companion Conversations UI & Interactive Studio (3.4.0) */
+/* LINGUA AI — American English File Companion Conversations UI & Interactive Studio (3.5.0) */
 (function () {
   const K = window.LinguaCore;
   if (!K) return;
@@ -53,19 +53,23 @@
     return all[id];
   }
 
-  /* ---------------- Activity & Streak Recording (Item 6 — idempotent, no double-count) ---------------- */
-  function recordAefActivityOnce(id) {
+  /* ---------------- Activity & Streak Recording (3.5.0 — at most once per calendar day per dialogue) ---------------- */
+  function recordAefActivityDaily(id) {
+    if (!id) return false;
+    const dKey = K.todayKey();
     const prev = getItemProgress(id);
-    if (prev.activityLogged) return false;
+    if (prev.activityLoggedOn === dKey) return false;
     if (K.P) {
       if (!K.P.activity || typeof K.P.activity !== "object") K.P.activity = {};
-      const dKey = K.todayKey();
       K.P.activity[dKey] = (K.P.activity[dKey] || 0) + 1;
       try { K.save(); } catch (e) {}
     }
-    patchItemProgress(id, { activityLogged: true, activityLoggedOn: K.todayKey() });
+    const days = Array.isArray(prev.activityDays) ? prev.activityDays.slice(-60) : [];
+    if (!days.includes(dKey)) days.push(dKey);
+    patchItemProgress(id, { activityLogged: true, activityLoggedOn: dKey, activityDays: days });
     return true;
   }
+  const recordAefActivityOnce = recordAefActivityDaily;
 
   function statsAll() {
     const all = loadProgress();
@@ -184,6 +188,7 @@
         S.playing = false;
         S.playIdx = -1;
         restorePrevRate();
+        if ((startIdx || 0) === 0) recordAefActivityDaily(d.id);
         if (K.view.name === "aef-dialogue") renderDialogue({ preserveScroll: true });
         return;
       }
@@ -229,18 +234,15 @@
   window.LinguaAefHomeHtml = function () {
     const st = statsAll();
     const pctVal = st.total ? Math.round((st.done / st.total) * 100) : 0;
-    const lastBook = BOOKS[BOOKS.length - 1];
-    const rangeLabel = lastBook ? (BOOKS[0].code + " (" + BOOKS[0].cefr + ") تا " + lastBook.code + " (" + lastBook.cefr + ")") : "Pre-A1 تا C2";
-    const rangeLabelEn = lastBook ? (BOOKS[0].code + " (" + BOOKS[0].cefr + ") to " + lastBook.code + " (" + lastBook.cefr + ")") : "Pre-A1 to C2";
     return '<div class="card aef-home-card" id="aef-home-card">' +
       '<div class="aef-home-top">' +
-        '<span class="aef-badge">American English File · ExitWest</span>' +
+        '<span class="aef-badge">AEF · ExitWest · C2</span>' +
         '<span class="small muted">' + num(st.done) + ' / ' + num(st.total) + '</span>' +
       '</div>' +
-      '<h3>🗣️ ' + tr("مکالمه‌های همراه American English File", "American English File Companion Dialogues") + '</h3>' +
+      '<h3>🗣️ ' + tr("مکالمه‌های همراه تمرین سطح‌بندی‌شده", "Leveled Companion Dialogues") + '</h3>' +
       '<p class="small muted">' + tr(
-        num(st.total) + " مکالمهٔ اختصاصی از " + rangeLabel + " همگام با فصل‌های کتاب و دورهٔ ExitWest — با پخش صوتی، نقش‌آفرینی تعاملی، عبارات کلیدی و آزمون درک مطلب، استنباط و لحن.",
-        st.total + " original dialogues from " + rangeLabelEn + " aligned with book units & ExitWest — with audio, interactive roleplay, key phrases, and comprehension, inference & tone checks."
+        num(st.total) + " مکالمهٔ تألیفی سطح‌بندی‌شده از Starter (Pre-A1) تا Level 5 (C1) به‌علاوهٔ سطح مستقل پیشرفته C2 — با پخش صوتی، نقش‌آفرینی تعاملی، عبارات کلیدی و آزمون درک مطلب، استنباط و لحن.",
+        st.total + " original leveled dialogues from Starter (Pre-A1) to Level 5 (C1) plus an independent Advanced C2 level — with audio, interactive roleplay, key phrases, and comprehension, inference & tone checks."
       ) + '</p>' +
       '<div class="bar" style="margin:8px 0"><i style="width:' + pctVal + '%"></i></div>' +
       '<div class="aef-chips">' + BOOKS.map(b => '<span class="aef-chip">' + esc(b.code) + ' · ' + esc(b.cefr) + '</span>').join("") + '</div>' +
@@ -307,10 +309,10 @@
     K.render(
       K.topBar(tr("مکالمه‌های American English File", "AEF Companion Dialogues"), "home") +
       '<div class="hero" id="aef-hub">' +
-        '<h1>🗣️ ' + tr("مکالمه‌های همراه American English File", "AEF Companion Conversations") + '</h1>' +
+        '<h1>🗣️ ' + tr("مکالمه‌های همراه تمرین سطح‌بندی‌شده", "Leveled Companion Conversations") + '</h1>' +
         '<p>' + tr(
-          "همگام با کتاب‌های Starter تا Level 6 (C2) و ویدئوهای ExitWest — گوش بده، نقش‌آفرینی کن و عبارات واقعی را مسلط شو.",
-          "Aligned with Starter through Level 6 (C2) and ExitWest — listen, roleplay, and master natural spoken English."
+          "مکالمه‌های تألیفی از Starter تا Level 5 (C1) به‌علاوهٔ سطح مستقل پیشرفته C2 — گوش بده، نقش‌آفرینی کن و عبارات واقعی را مسلط شو.",
+          "Original practice dialogues from Starter through Level 5 (C1) plus an independent Advanced C2 level — listen, roleplay, and master natural spoken English."
         ) + '</p>' +
         '<div class="small" style="margin-top:6px">' + tr("پیشرفت کل:", "Overall progress:") + ' <b>' + num(st.done) + ' / ' + num(st.total) + '</b></div>' +
       '</div>' +
@@ -552,6 +554,7 @@
     storageKey,
     loadProgress,
     stopPlayback,
+    recordDailyActivity: recordAefActivityDaily,
     getState: () => ({ id: S.id, playing: S.playing, playIdx: S.playIdx, speed: S.speed, slowMode: S.slowMode, activeRate: activeRate() })
   };
 
@@ -694,7 +697,7 @@
       const prev = getItemProgress(d.id);
       const nextDone = !prev.completed;
       patchItemProgress(d.id, { completed: nextDone });
-      if (nextDone) recordAefActivityOnce(d.id);
+      // 3.5.0: Manual completion toggle must NOT record daily activity or streak.
       renderDialogue({ preserveScroll: true });
       return;
     }

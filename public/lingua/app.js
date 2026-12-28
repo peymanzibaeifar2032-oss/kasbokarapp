@@ -108,9 +108,12 @@ const Audio = {
       synth.cancel();
       const u = new SpeechSynthesisUtterance(String(text));
       const want = accent === "uk" ? "en-GB" : "en-US";
+      const wantLow = want.toLowerCase();
       if (voices.length > 0) {
-        u.voice = voices.find(v => String(v.lang || "").replace("_", "-") === want) || voices[0];
-        u.lang = u.voice.lang || want;
+        u.voice = voices.find(v => String(v.lang || "").replace("_", "-").toLowerCase() === wantLow)
+          || voices.find(v => String(v.lang || "").replace("_", "-").toLowerCase().startsWith(wantLow))
+          || voices[0];
+        u.lang = (u.voice && u.voice.lang) || want;
       } else {
         u.lang = want;
       }
@@ -1011,16 +1014,21 @@ async function makeBackup() {
     data.settings.online = safe;
   } else data.settings.online = online;
   const aef = {};
+  const listenPos = {};
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (k && k.startsWith("lingua_aef_progress_v1:")) {
         const raw = localStorage.getItem(k);
         if (raw) { try { aef[k] = JSON.parse(raw); } catch (e) {} }
+      } else if (k && k.startsWith("lingua_listen_pos_v1:")) {
+        const raw = localStorage.getItem(k);
+        if (raw) { try { listenPos[k] = JSON.parse(raw); } catch (e) {} }
       }
     }
   } catch (e) {}
   data.aef = aef;
+  data.listenPos = listenPos;
   downloadText("lingua-ai-backup-" + todayKey() + ".json", "application/json", JSON.stringify(data));
 }
 async function restoreFromText(text) {
@@ -1043,6 +1051,15 @@ async function restoreFromText(text) {
       for (const k in data.aef) {
         if (Object.prototype.hasOwnProperty.call(data.aef, k) && k.startsWith("lingua_aef_progress_v1:") && data.aef[k] && typeof data.aef[k] === "object") {
           localStorage.setItem(k, JSON.stringify(data.aef[k]));
+        }
+      }
+    } catch (e) {}
+  }
+  if (data.listenPos && typeof data.listenPos === "object") {
+    try {
+      for (const k in data.listenPos) {
+        if (Object.prototype.hasOwnProperty.call(data.listenPos, k) && k.startsWith("lingua_listen_pos_v1:") && data.listenPos[k] && typeof data.listenPos[k] === "object") {
+          localStorage.setItem(k, JSON.stringify(data.listenPos[k]));
         }
       }
     } catch (e) {}
