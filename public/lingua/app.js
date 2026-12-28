@@ -1064,6 +1064,9 @@ async function restoreFromText(text) {
       }
     } catch (e) {}
   }
+  // 3.5.1: forget in-memory Listen-only state (profileId, sourceKey, playedTurns...) and stop playback,
+  // so it cannot overwrite the position that was just restored from the backup.
+  try { if (typeof window.LinguaListenReset === "function") window.LinguaListenReset(); else if (window.LinguaListenStop) window.LinguaListenStop(); } catch (e) {}
   if (window.LinguaP4ReloadFocus) await window.LinguaP4ReloadFocus();
   P = null;
   toast("بازیابی انجام شد.");

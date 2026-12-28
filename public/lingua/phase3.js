@@ -872,7 +872,17 @@ function playlist(levelId, source) {
   if (src === "aef") { const list = aefPlaylist(levelId); if (list.length) return list; }
   return lessonPlaylist(levelId);
 }
-const LP = { level: null, list: [], i: 0, playing: false, showFa: true, repeat: false, token: 0, source: "aef", sourceKey: null, profileId: null, playedDialogueId: null, playedTurns: new Set() };
+const LP = { level: null, list: [], i: 0, playing: false, showFa: true, repeat: false, token: 0, source: "aef", sourceKey: null, profileId: null, playedDialogueId: null, playedTurns: new Set(), playedTurnsDate: null };
+/* 3.5.1: turns counted toward podcast completion belong to ONE calendar day only. */
+function listenToday() {
+  try { if (K && typeof K.todayKey === "function") return K.todayKey(); } catch (e) { }
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function clearPlayedTurns() { LP.playedDialogueId = null; LP.playedTurns = new Set(); LP.playedTurnsDate = null; }
+function dropPlayedTurnsIfOtherDay() {
+  if (LP.playedTurns && LP.playedTurns.size && LP.playedTurnsDate !== listenToday()) clearPlayedTurns();
+}
 function listenPosKey() {
   const pid = (K.P && K.P.id) ? K.P.id : "guest";
   return "lingua_listen_pos_v1:" + pid;
@@ -895,6 +905,7 @@ function saveListenPos() {
       dialogueId: it && it.dialogueId ? it.dialogueId : null,
       playedDialogueId: LP.playedDialogueId || null,
       playedTurns: Array.from(LP.playedTurns || []),
+      playedTurnsDate: LP.playedTurnsDate || null,
       updatedAt: Date.now()
     }));
   } catch (e) {}
@@ -905,8 +916,7 @@ function restoreListenPosForProfile() {
   listenStop();
   LP.profileId = pid;
   LP.sourceKey = null;
-  LP.playedDialogueId = null;
-  LP.playedTurns = new Set();
+  clearPlayedTurns();
   const saved = loadListenPos();
   if (saved) {
     LP.source = saved.source === "lessons" ? "lessons" : "aef";
@@ -917,9 +927,11 @@ function restoreListenPosForProfile() {
     const idx = Number.isFinite(+saved.index) ? Math.max(0, Math.min(maxIdx, +saved.index | 0)) : 0;
     LP.i = idx;
     LP.sourceKey = LP.source + ":" + LP.level;
-    if (saved.playedDialogueId && Array.isArray(saved.playedTurns)) {
+    // 3.5.1: only restore partial turn progress saved on the same calendar day.
+    if (saved.playedDialogueId && Array.isArray(saved.playedTurns) && saved.playedTurnsDate === listenToday()) {
       LP.playedDialogueId = saved.playedDialogueId;
       LP.playedTurns = new Set(saved.playedTurns.filter(n => Number.isInteger(n)));
+      LP.playedTurnsDate = saved.playedTurnsDate;
     }
   } else {
     LP.source = "aef";
@@ -932,6 +944,7 @@ function restoreListenPosForProfile() {
 function screenListen() {
   P3(); applySpeed();
   restoreListenPosForProfile();
+  dropPlayedTurnsIfOtherDay();
   if (!LP.level) LP.level = K.currentPathLevel().id;
   const key = LP.source + ":" + LP.level;
   if (LP.sourceKey !== key || !LP.list.length) {
@@ -939,8 +952,7 @@ function screenListen() {
     LP.list = playlist(LP.level, LP.source);
     LP.i = 0;
     LP.sourceKey = key;
-    LP.playedDialogueId = null;
-    LP.playedTurns = new Set();
+    clearPlayedTurns();
     saveListenPos();
   }
   const it = LP.list[LP.i];
@@ -951,9 +963,9 @@ function screenListen() {
   K.render(K.topBar("فقط گوش دادن", "home") +
     '<div class="hero"><h1>🎧 فقط گوش دادن</h1><p>' + (LP.source === "aef" ? "پادکست مکالمه‌های تألیفی سطح‌بندی‌شده (Starter تا Level 5 و سطح مستقل پیشرفته C2)." : "مثل پادکست، گفتگوها و جمله‌های درس‌های سطح را پشت سر هم گوش کن.") + '</p></div>' +
     '<div class="card"><div class="row" id="listen-source" style="justify-content:center;margin-bottom:10px">' +
-    '<button class="btn ' + (LP.source === "aef" ? "pri" : "") + '" data-p3="listen-source" data-v="aef">📘 مکالمه‌های کتاب (AEF)</button>' +
+    '<button class="btn ' + (LP.source === "aef" ? "pri" : "") + '" data-p3="listen-source" data-v="aef">📘 مکالمه‌های سطح‌بندی‌شده</button>' +
     '<button class="btn ' + (LP.source === "lessons" ? "pri" : "") + '" data-p3="listen-source" data-v="lessons">📚 جمله‌های درس‌ها</button></div>' +
-    '<div class="switch"><span>' + (LP.source === "aef" ? "سطح / کتاب" : "سطح") + '</span><select id="listen-level" style="width:auto">' + K.LEVELS.map(L => { const b = LP.source === "aef" ? aefBookForLevel(L.id) : null; return '<option value="' + L.id + '" ' + (L.id === LP.level ? "selected" : "") + '>' + esc(b ? b.titleFa + " · " + L.code : L.code) + '</option>'; }).join("") + '</select></div>' +
+    '<div class="switch"><span>' + "سطح" + '</span><select id="listen-level" style="width:auto">' + K.LEVELS.map(L => { const b = LP.source === "aef" ? aefBookForLevel(L.id) : null; return '<option value="' + L.id + '" ' + (L.id === LP.level ? "selected" : "") + '>' + esc(b ? b.titleFa + " · " + L.code : L.code) + '</option>'; }).join("") + '</select></div>' +
     (book ? '<div class="small muted" id="listen-book">' + esc(book.titleEn) + ' · ' + faNum(new Set(LP.list.map(x => x.dialogueId)).size) + ' مکالمه · ' + faNum(LP.list.length) + ' جمله</div>' : "") + '</div>' +
     '<div class="card player" style="text-align:center">' +
     (it && it.aef ? '<div class="small" id="listen-src" dir="auto"><b>' + esc(it.book) + '</b> · <span dir="ltr">' + esc(it.unit) + '</span><br><span class="en" dir="ltr">' + esc(it.titleEn) + '</span> · ' + esc(it.titleFa) + '<br>🗣️ ' + esc(it.sp) + (it.spFa ? " (" + esc(it.spFa) + ")" : "") + (it.accent ? ' · <span dir="ltr">' + esc(it.accent.toUpperCase()) + '</span>' : "") + ' · نوبت ' + faNum(it.turnNo) + ' از ' + faNum(it.turnCount) + ' · ' + faNum(LP.i + 1) + ' از ' + faNum(LP.list.length) + '</div>'
@@ -987,13 +999,20 @@ function listenPlayCurrent() {
     if (errCode) { LP.playing = false; if (K.view.name === "listen") screenListen(); return; }
     // Item 4: Track played turns for the current AEF dialogue; full completion logs daily activity (max once/day)
     if (it.aef && it.dialogueId) {
-      if (LP.playedDialogueId !== it.dialogueId) {
+      const today = listenToday();
+      // 3.5.1: turns heard on an earlier day never count toward today's completion.
+      if (LP.playedTurnsDate !== today || LP.playedDialogueId !== it.dialogueId) {
         LP.playedDialogueId = it.dialogueId;
         LP.playedTurns = new Set();
+        LP.playedTurnsDate = today;
       }
       LP.playedTurns.add(it.turnNo);
-      if (LP.playedTurns.size >= it.turnCount && window.LinguaAefAPI && typeof window.LinguaAefAPI.recordDailyActivity === "function") {
-        window.LinguaAefAPI.recordDailyActivity(it.dialogueId);
+      if (LP.playedTurns.size >= it.turnCount) {
+        if (window.LinguaAefAPI && typeof window.LinguaAefAPI.recordDailyActivity === "function") {
+          window.LinguaAefAPI.recordDailyActivity(it.dialogueId);
+        }
+        // 3.5.1: clear right after the completion check so a single later sentence cannot re-trigger it.
+        clearPlayedTurns();
       }
     }
     if (!LP.repeat) {
@@ -1015,6 +1034,19 @@ function listenPlayCurrent() {
 }
 function listenStop() { const was = LP.playing; LP.playing = false; LP.token++; if (was) K.Audio.stop(); }
 window.LinguaListenStop = function () { listenStop(); LP.rendered = false; };
+/* 3.5.1: called right after a backup restore. Drops ALL in-memory Listen-only state so it can never
+   overwrite the restored lingua_listen_pos_v1:* position; the next visit reloads it from storage. */
+window.LinguaListenReset = function () {
+  listenStop();
+  LP.profileId = null;
+  LP.sourceKey = null;
+  LP.source = "aef";
+  LP.level = null;
+  LP.list = [];
+  LP.i = 0;
+  clearPlayedTurns();
+  LP.rendered = false;
+};
 
 /* ================= HOME & SETTINGS ================= */
 window.LinguaPhase3HomeHtml = function () {
@@ -1148,7 +1180,7 @@ window.LinguaPhase3Click = async function (e) {
   if (a === "listen-next") { const was = LP.playing; listenStop(); LP.i = Math.min(LP.i + 1, Math.max(0, LP.list.length - 1)); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
   if (a === "listen-prev") { const was = LP.playing; listenStop(); LP.i = Math.max(LP.i - 1, 0); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
   if (a === "listen-jump") { const was = LP.playing; listenStop(); LP.i = Math.max(0, Math.min(Math.max(0, LP.list.length - 1), +b.getAttribute("data-j") | 0)); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
-  if (a === "listen-restart") { const was = LP.playing; listenStop(); LP.i = 0; LP.playedDialogueId = null; LP.playedTurns = new Set(); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
+  if (a === "listen-restart") { const was = LP.playing; listenStop(); LP.i = 0; clearPlayedTurns(); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
   if (a === "listen-fa") { LP.showFa = !LP.showFa; screenListen(); return true; }
   if (a === "listen-source") { const v = b.getAttribute("data-v") === "lessons" ? "lessons" : "aef"; if (v !== LP.source) { listenStop(); LP.source = v; LP.sourceKey = null; } screenListen(); return true; }
   if (a === "listen-repeat") { LP.repeat = !LP.repeat; screenListen(); return true; }
