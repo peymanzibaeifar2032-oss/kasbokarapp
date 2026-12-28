@@ -471,7 +471,7 @@ function topBar(title, back) {
   return '<div class="top"><div class="brand">' + (back ? '<button class="btn ghost" data-go="' + back + '">›</button>' : '<div class="logo">L</div>') + '<span>' + esc(title) + '</span></div>' + (P ? '<button class="chip" data-go="profiles">' + esc(META.profiles[P.id].name) + ' ⇄</button>' : "") + '</div>' + (P && window.LinguaAudioBarHtml ? window.LinguaAudioBarHtml() : "");
 }
 function navBar(active) {
-  const items = [["home", "🏠", "خانه"], ["path", "🗺️", "مسیر"], ["review", "🔁", "مرور"], ["vocab", "📚", "واژگان"], ["settings", "⚙️", "تنظیمات"]];
+  const items = [["home", "🏠", "خانه"], ["path", "🗺️", "مسیر"], ["practice", "🎯", "تمرین"], ["review", "🔁", "مرور"], ["settings", "⚙️", "تنظیمات"]];
   return '<nav class="nav"><div class="in">' + items.map(it => '<button data-go="' + it[0] + '" class="' + (active === it[0] ? "on" : "") + '"><span class="ic">' + it[1] + '</span><span>' + esc(t(it[2])) + '</span></button>').join("") + '</div></nav>';
 }
 function render(html, opts) { $app.innerHTML = html; if (!(opts && opts.preserveScroll)) window.scrollTo(0, 0); if (window.LinguaP4AfterRender) window.LinguaP4AfterRender(); }
@@ -498,6 +498,7 @@ async function route() {
     case "profiles": return screenProfiles();
     case "home": return screenHome();
     case "path": return screenPath();
+    case "practice": return window.LinguaHomePath ? window.LinguaHomePath.renderPractice() : screenHome();
     case "level": return screenLevel(view.level);
     case "lesson": return screenLesson();
     case "quiz": return screenQuiz();
@@ -576,6 +577,7 @@ function screenPlacementIntro() {
 }
 
 function screenHome() {
+  if (window.LinguaHomePath) return window.LinguaHomePath.renderHome();
   const L = currentPathLevel();
   const conf = confirmedLevel();
   const cp = levelCourseProgress(L);
@@ -637,6 +639,7 @@ function screenProgress() {
 }
 
 function screenPath() {
+  if (window.LinguaHomePath) return window.LinguaHomePath.renderPath();
   const html = LEVELS.map(L => {
     const un = levelUnlocked(L);
     const cp = levelCourseProgress(L);
@@ -851,6 +854,7 @@ async function finishLesson() {
     (allDone && !quizPassed(stage) ? '<button class="btn pri block" data-quiz="' + stage.id + '">رفتن به آزمون مرحله</button>' : "") +
     '<button class="btn block" style="margin-top:8px" data-level="' + lid + '">بازگشت به سطح</button></div>' + navBar("path"));
   if (window.LinguaP4) window.LinguaP4.event("lesson", { first, score, lessonId: l.id });
+  if (window.LinguaHomePath) window.LinguaHomePath.onActivity("lesson", l.id);
   if (first) celebrate("آفرین!", "یک درس را تمام کردی.", false);
 }
 
@@ -1026,6 +1030,7 @@ function startReview() {
 function reviewCard() {
   if (S.i >= S.queue.length) {
     S.active = false;
+    if (S.done > 0 && window.LinguaHomePath) window.LinguaHomePath.onActivity("review");
     render(topBar("مرور", "review") + '<div class="card" style="text-align:center"><div class="big-emoji">🔁</div><h2>مرور تمام شد</h2><p>' + faNum(S.done) + ' کارت مرور شد.</p><button class="btn pri block" data-go="review">بازگشت</button></div>' + navBar("review"));
     return;
   }
@@ -1136,6 +1141,7 @@ async function makeBackup() {
   } else data.settings.online = online;
   const aef = {};
   const listenPos = {};
+  const dailyPlan = {};
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -1145,11 +1151,15 @@ async function makeBackup() {
       } else if (k && k.startsWith("lingua_listen_pos_v1:")) {
         const raw = localStorage.getItem(k);
         if (raw) { try { listenPos[k] = JSON.parse(raw); } catch (e) {} }
+      } else if (k && k.startsWith("lingua_daily_plan_v1:")) {
+        const raw = localStorage.getItem(k);
+        if (raw) { try { dailyPlan[k] = JSON.parse(raw); } catch (e) {} }
       }
     }
   } catch (e) {}
   data.aef = aef;
   data.listenPos = listenPos;
+  data.dailyPlan = dailyPlan;
   downloadText("lingua-ai-backup-" + todayKey() + ".json", "application/json", JSON.stringify(data));
 }
 async function restoreFromText(text) {
@@ -1181,6 +1191,15 @@ async function restoreFromText(text) {
       for (const k in data.listenPos) {
         if (Object.prototype.hasOwnProperty.call(data.listenPos, k) && k.startsWith("lingua_listen_pos_v1:") && data.listenPos[k] && typeof data.listenPos[k] === "object") {
           localStorage.setItem(k, JSON.stringify(data.listenPos[k]));
+        }
+      }
+    } catch (e) {}
+  }
+  if (data.dailyPlan && typeof data.dailyPlan === "object") {
+    try {
+      for (const k in data.dailyPlan) {
+        if (Object.prototype.hasOwnProperty.call(data.dailyPlan, k) && k.startsWith("lingua_daily_plan_v1:") && data.dailyPlan[k] && typeof data.dailyPlan[k] === "object") {
+          localStorage.setItem(k, JSON.stringify(data.dailyPlan[k]));
         }
       }
     } catch (e) {}
@@ -1381,7 +1400,8 @@ window.LinguaCore = {
   save, go, route, render, topBar, navBar, toast, esc, faNum, pct, en, audioBtns, sayBtn, shuffle, levelById, levelIndex,
   currentPathLevel, confirmedLevel, Audio, LEVELS, VOCAB, VBY, C, normEn, todayKey, kvGet, kvSet, downloadText, celebrate, applyTheme,
   streak, masteryBySkill, masteryOverall, levelCourseProgress, srsDue, srsLearnedCount, nextLesson, recordAttempt, examPassed, levelUnlocked,
-  cardWord, clozeOf, srsReview, startReview, FSRS, normAny, sentencesOf: sentences
+  cardWord, clozeOf, srsReview, startReview, FSRS, normAny, sentencesOf: sentences,
+  stagePassed, placementBannerHtml, placementModalHtml, startLesson, startQuiz, startExam
 };
 
 /* boot */

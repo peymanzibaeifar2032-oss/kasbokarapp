@@ -6,23 +6,33 @@ import json
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from _browser_helper import launch_browser, attach_error_collectors, lingua_handler
+from _browser_helper import launch_browser, attach_error_collectors
 
-def _lingua_web_dir():
-    """Find the LINGUA AI web folder: $LINGUA_WEB_DIR, ../web (source tree), or public/lingua (this repo)."""
-    import os
-    env = os.environ.get("LINGUA_WEB_DIR", "").strip()
-    if env:
-        return Path(env).resolve()
-    here = Path(__file__).resolve().parent
-    for cand in (here.parent / "web", here.parent.parent / "public" / "lingua", here.parent / "public" / "lingua"):
-        if (cand / "index.html").exists():
-            return cand
-    return here.parent / "web"
+import os as _os
+_env_web = _os.environ.get("LINGUA_WEB_DIR", "").strip()
+if _env_web:
+    WEB_DIR = Path(_env_web).resolve()
+else:
+    _here = Path(__file__).resolve().parent
+    WEB_DIR = next((c.resolve() for c in (_here.parent / "web", _here.parent.parent / "public" / "lingua") if (c / "index.html").is_file()), _here.parent / "web")
 
-WEB_DIR = _lingua_web_dir()
-
-QuietHandler = lingua_handler(WEB_DIR)
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        if path == "/lingua":
+            path = "/"
+        elif path.startswith("/lingua/"):
+            path = path[len("/lingua"):]
+        return super().translate_path(path)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(WEB_DIR), **kwargs)
+    def do_GET(self):
+        if self.path == '/favicon.ico':
+            self.send_response(204)
+            self.end_headers()
+            return
+        return super().do_GET()
+    def log_message(self, format, *args):
+        pass
 
 def start_server():
     httpd = socketserver.TCPServer(("127.0.0.1", 0), QuietHandler)
@@ -60,6 +70,8 @@ def main():
             page.wait_for_timeout(300)
 
         # ---- ITEM 0: Listen-only mode across ALL 7 levels has ZERO missing Persian translations ----
+        page.locator("nav.nav [data-go='practice']").click()
+        page.wait_for_timeout(200)
         page.locator("[data-go='listen']").click()
         page.wait_for_timeout(250)
         listen_missing = page.evaluate("""() => {
@@ -89,7 +101,9 @@ def main():
         page.evaluate("localStorage.setItem('lingua_existing_sentinel', 'keep_me_intact')")
 
         # ---- ITEM 7: 7 Books (C1 & C2 separate), 42 Dialogues ----
-        check(page.locator("#aef-home-card").is_visible(), "Home AEF entry card visible")
+        page.locator("nav.nav [data-go='practice']").click()
+        page.wait_for_timeout(200)
+        check(page.locator("#aef-home-card").is_visible(), "Practice hub AEF entry card visible")
         page.locator("#aef-home-card [data-go='aef']").click()
         page.wait_for_timeout(250)
         check(page.locator(".aef-btab").count() == 8, f"7 book tabs + All tab = 8 (got {page.locator('.aef-btab').count()})")
