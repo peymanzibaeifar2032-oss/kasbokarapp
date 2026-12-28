@@ -64,6 +64,7 @@ const Audio = {
   },
   onDone: null,
   lastError: null,
+  speakToken: 0,
   hasEnglishVoice() {
     if (this.nativeAvailable()) {
       // Only say "no English voice" when the engine is ready AND reports no English at all.
@@ -99,14 +100,31 @@ const Audio = {
     return null;
   },
   clampPitch(x) { x = +x; if (!isFinite(x) || x <= 0) x = 1.0; return Math.max(0.5, Math.min(2.0, Math.round(x * 1000) / 1000)); },
-  /* Pick an English voice of the requested gender, preferring the requested accent. */
+  /* 3.5.3: true when the browser reports no network connection. */
+  isOffline() {
+    try { return typeof navigator !== "undefined" && navigator.onLine === false; } catch (e) { return false; }
+  },
+  /* Pick an English voice of the requested gender.
+     3.5.3 rules:
+     - only voices in the role's requested accent (us -> en-US, uk -> en-GB); a matching-gender voice that
+       exists ONLY in another accent is never used, so the role keeps its accent and pitch makes the
+       male/female distinction (0.75 male / 1.05 female + same-gender pitchOffset);
+     - on-device voices (localService === true) are preferred over network voices;
+     - when the device is offline, a network voice (localService !== true) is never chosen -> null,
+       and Audio.speak falls back to pitch. */
   findGenderVoice(voices, gender, accent) {
     if (gender !== "male" && gender !== "female") return null;
     const want = accent === "uk" ? "en-gb" : "en-us";
     const lang = v => String((v && v.lang) || "").replace("_", "-").toLowerCase();
-    const same = (voices || []).filter(v => this.voiceGender(v) === gender);
+    const offline = this.isOffline();
+    const same = (voices || []).filter(v => v && this.voiceGender(v) === gender
+      && (lang(v) === want || lang(v).startsWith(want + "-"))
+      && (!offline || v.localService === true));
     if (!same.length) return null;
-    return same.find(v => lang(v) === want) || same.find(v => lang(v).startsWith(want)) || same[0];
+    return same.find(v => v.localService === true && lang(v) === want)
+      || same.find(v => v.localService === true)
+      || same.find(v => lang(v) === want)
+      || same[0];
   },
   /* Effective pitch: explicit pitch wins; otherwise 1.0 when a matching-gender voice exists,
      else fallback 0.75 (male) / 1.05 (female); plus same-gender pitchOffset. */
@@ -175,28 +193,54 @@ const Audio = {
       // Only a populated list without any English voice means English is really missing.
       if (allVoices.length > 0 && !voices.length) { this.lastError = "no_english_voice"; this.reportError("no_english_voice"); this.finish("no_english_voice"); return; }
       synth.cancel();
-      const u = new SpeechSynthesisUtterance(String(text));
       const want = accent === "uk" ? "en-GB" : "en-US";
       const wantLow = want.toLowerCase();
-      let genderMatched = false;
+      const langOf = v => String((v && v.lang) || "").replace("_", "-").toLowerCase();
+      const offline = this.isOffline();
+      // Accent voice for this role. 3.5.3: prefer an on-device voice of that accent; when offline,
+      // never pick a network voice (leave the browser default for u.lang instead).
+      let accentVoice = null;
       if (voices.length > 0) {
-        u.voice = voices.find(v => String(v.lang || "").replace("_", "-").toLowerCase() === wantLow)
-          || voices.find(v => String(v.lang || "").replace("_", "-").toLowerCase().startsWith(wantLow))
-          || voices[0];
-        if (gender) {
-          const gv = this.findGenderVoice(voices, gender, accent);
-          if (gv) { u.voice = gv; genderMatched = true; }
-        }
-        u.lang = (u.voice && u.voice.lang) || want;
-      } else {
-        u.lang = want;
+        const usable = voices.filter(v => !offline || (v && v.localService === true));
+        const inAccent = usable.filter(v => langOf(v) === wantLow || langOf(v).startsWith(wantLow + "-"));
+        accentVoice = inAccent.find(v => v.localService === true) || inAccent[0]
+          || (offline ? null : (usable[0] || null));
       }
-      u.rate = slow ? 0.65 : (this.rate || 1.0);
-      // 3.5.2: every utterance sets its own pitch; normal speech (no role gender/pitch) is always 1.0.
-      u.pitch = this.resolvePitch({ gender, pitch: opts.pitch, pitchOffset }, genderMatched);
-      u.onend = () => this.finish();
-      u.onerror = () => { this.lastError = "playback"; this.reportError("playback"); this.finish("playback"); };
-      synth.speak(u);
+      let genderVoice = null;
+      if (gender && voices.length > 0) genderVoice = this.findGenderVoice(voices, gender, accent);
+      const chosen = genderVoice || accentVoice;
+      const genderMatched = !!genderVoice;
+      const normalPitch = this.resolvePitch({ gender, pitch: opts.pitch, pitchOffset }, genderMatched);
+      // 3.5.3: retry uses the browser default voice, so a requested gender gets the pitch fallback.
+      const retryPitch = this.resolvePitch({ gender, pitch: opts.pitch, pitchOffset }, false);
+      const token = ++this.speakToken;
+      const build = (voice, pitch) => {
+        const u = new SpeechSynthesisUtterance(String(text));
+        if (voice) { u.voice = voice; u.lang = voice.lang || want; }
+        else u.lang = want;
+        u.rate = slow ? 0.65 : (this.rate || 1.0);
+        // 3.5.2: every utterance sets its own pitch; normal speech (no role gender/pitch) is always 1.0.
+        u.pitch = pitch;
+        return u;
+      };
+      let retried = false;
+      const start = (voice, pitch) => {
+        const u = build(voice, pitch);
+        u.onend = () => { if (token === this.speakToken) this.finish(); };
+        u.onerror = (ev) => {
+          if (token !== this.speakToken) return;
+          const code = String((ev && ev.error) || "").toLowerCase();
+          // Intentional cancellation (stop / a newer utterance) is not a playback failure.
+          if (code === "canceled" || code === "cancelled" || code === "interrupted") { this.finish(); return; }
+          if (voice && !retried) {
+            retried = true;
+            try { start(null, retryPitch); return; } catch (e) { /* fall through to the error */ }
+          }
+          this.lastError = "playback"; this.reportError("playback"); this.finish("playback");
+        };
+        synth.speak(u);
+      };
+      start(chosen, normalPitch);
       return;
     }
     this.lastError = "no_tts";
@@ -206,6 +250,7 @@ const Audio = {
   finish(errCode) { const f = this.onDone; this.onDone = null; if (f) setTimeout(() => f(errCode || null), 50); },
   stop() {
     this.onDone = null;
+    this.speakToken++;
     if (this.nativeAvailable() && window.LinguaNative.stopSpeak) window.LinguaNative.stopSpeak();
     else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   },
