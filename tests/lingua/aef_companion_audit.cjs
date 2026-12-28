@@ -109,6 +109,17 @@ for (const L of C.levels || []) {
 }
 assert(listenMissing === 0, "Listen-only missing Persian translations: " + listenMissing);
 
+// 3.5.2: every role in all dialogues must declare gender "male" or "female".
+let roleCount = 0;
+for (const d of D.dialogues) {
+  assert(Array.isArray(d.roles) && d.roles.length === 2, d.id + ": expected 2 roles");
+  for (const r of d.roles || []) {
+    roleCount++;
+    assert(r.gender === "male" || r.gender === "female", d.id + " role " + r.id + " (" + r.name + "): gender must be male or female, got " + JSON.stringify(r.gender));
+  }
+}
+assert(roleCount === D.dialogues.length * 2, "Expected " + (D.dialogues.length * 2) + " roles, got " + roleCount);
+
 const secretPattern = /(AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9]{20,}|gsk_[A-Za-z0-9]{20,}|xai-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,})/;
 assert(!secretPattern.test(dataCode) && !secretPattern.test(uiCode), "Potential secret pattern found in AEF files");
 
