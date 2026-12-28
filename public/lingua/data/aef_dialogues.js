@@ -1,4 +1,4 @@
-/* LINGUA AI — American English File Companion Conversations (v2.0.0 — 7 Books, 42 Original Copyright-Clean Dialogues) */
+/* LINGUA AI — American English File Companion Conversations (v3.5.0 — 7 Levels: Starter..Level 5 + Independent C2, 42 Original Copyright-Clean Dialogues) */
 window.LINGUA_AEF_DIALOGUES = {
   "version": "2.0.0",
   "books": [
@@ -59,11 +59,11 @@ window.LINGUA_AEF_DIALOGUES = {
     {
       "id": "level6",
       "cefr": "C2",
-      "code": "Level 6",
-      "titleEn": "Level 6 · C2",
-      "titleFa": "کتاب ۶ (سطح C2)",
-      "descFa": "اوج تسلط C2: دیپلماسی و نقد ادبی/هنری، استدلال فلسفی و حقوقی، ظرافت‌های بلاغی، و مکالمه‌های ۲۰ نوبتی در سطح بومیِ حرفه‌ای.",
-      "descEn": "Mastery C2 proficiency: diplomatic conflict resolution, artistic & literary critique, legal/ethical nuance, and native-level 20-turn discourse."
+      "code": "پیشرفته C2",
+      "titleEn": "Advanced C2 (Independent)",
+      "titleFa": "پیشرفته C2 (مستقل از کتاب)",
+      "descFa": "سطح مستقل پیشرفتهٔ C2 (خارج از مجموعهٔ American English File): دیپلماسی و نقد ادبی/هنری، استدلال فلسفی و حقوقی، ظرافت‌های بلاغی، و مکالمه‌های ۲۰ نوبتی در سطح بومیِ حرفه‌ای.",
+      "descEn": "Independent C2 Mastery level (outside the American English File series): diplomatic conflict resolution, artistic & literary critique, legal/ethical nuance, and native-level 20-turn discourse."
     }
   ],
   "dialogues": [
@@ -137,6 +137,11 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "It is right over there, next to the coffee bar.",
           "fa": "درست آنجاست، کنار بارِ قهوه."
+        },
+        {
+          "role": "B",
+          "en": "Great, thank you! What time is check-out?",
+          "fa": "عالی، ممنون! ساعت تحویل اتاق کی هست؟"
         }
       ],
       "phrases": [
@@ -249,6 +254,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "مسئول پذیرش گفت: You are in room 304.",
           "explainEn": "The clerk assigned Sara to room 304."
+        },
+        {
+          "qEn": "What does Sara ask about at the end of the check-in?",
+          "qFa": "سارا در پایان پذیرش دربارهٔ چه چیزی می‌پرسد؟",
+          "skill": "comprehension",
+          "options": [
+            "The check-out time",
+            "The gym password",
+            "The pool temperature",
+            "The taxi fare"
+          ],
+          "answer": 0,
+          "explainEn": "At the end, Sara asks 'What time is check-out?'",
+          "explainFa": "سارا در پایان می‌پرسد ساعت تحویل اتاق (check-out) چه زمانی است."
         }
       ]
     },
@@ -322,6 +341,11 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "That is seven dollars and fifty cents.",
           "fa": "هفت دلار و پنجاه سنت می‌شود."
+        },
+        {
+          "role": "B",
+          "en": "Here is ten dollars. Keep the change, please.",
+          "fa": "بفرمایید ده دلار. لطفاً بقیه‌اش را نگه دارید."
         }
       ],
       "phrases": [
@@ -434,6 +458,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "امیر یک مافین بلوبری (blueberry muffin) سفارش داد.",
           "explainEn": "He ordered one blueberry muffin."
+        },
+        {
+          "qEn": "How much money does Amir hand to the barista?",
+          "qFa": "امیر چقدر پول به باریستا می‌دهد؟",
+          "skill": "comprehension",
+          "options": [
+            "Five dollars",
+            "Ten dollars",
+            "Fifteen dollars",
+            "Twenty dollars"
+          ],
+          "answer": 1,
+          "explainEn": "Amir hands over ten dollars and says 'Keep the change, please.'",
+          "explainFa": "امیر ده دلار می‌دهد و می‌گوید بقیه‌اش را نگه دارد."
         }
       ]
     },
@@ -502,6 +540,16 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "No, only Monday, Wednesday, and Friday.",
           "fa": "نه، فقط دوشنبه، چهارشنبه و جمعه."
+        },
+        {
+          "role": "A",
+          "en": "Nice! Do you study in the library after class?",
+          "fa": "خوبه! بعد از کلاس توی کتابخانه درس می‌خوانی؟"
+        },
+        {
+          "role": "B",
+          "en": "Yes, for one hour before I go home.",
+          "fa": "بله، یک ساعت قبل از اینکه بروم خانه."
         }
       ],
       "phrases": [
@@ -614,6 +662,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 2,
           "explainFa": "لئو گفت کلاس رأس ساعت نه (nine o'clock sharp) شروع می‌شود.",
           "explainEn": "It starts at nine o'clock sharp."
+        },
+        {
+          "qEn": "How long does Leo study in the library after class?",
+          "qFa": "لئو بعد از کلاس چقدر در کتابخانه درس می‌خواند؟",
+          "skill": "comprehension",
+          "options": [
+            "Thirty minutes",
+            "One hour",
+            "Two hours",
+            "Three hours"
+          ],
+          "answer": 1,
+          "explainEn": "Leo says he studies in the library for one hour before going home.",
+          "explainFa": "لئو می‌گوید قبل از رفتن به خانه یک ساعت در کتابخانه درس می‌خواند."
         }
       ]
     },
@@ -687,6 +749,11 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "Of course. Just tap your card right here.",
           "fa": "حتماً. فقط کارتتان را درست اینجا بزنید."
+        },
+        {
+          "role": "B",
+          "en": "Done! Thank you so much for your help.",
+          "fa": "انجام شد! خیلی ممنون از کمکتان."
         }
       ],
       "phrases": [
@@ -799,6 +866,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "فروشنده گفت یک سایز لارج به رنگ سرمه‌ای (navy blue) دارند.",
           "explainEn": "The clerk brought a large in navy blue."
+        },
+        {
+          "qEn": "What does Taraneh say after tapping her card?",
+          "qFa": "ترانه بعد از کشیدن کارتش چه می‌گوید؟",
+          "skill": "comprehension",
+          "options": [
+            "She asks for a refund",
+            "She thanks the clerk",
+            "She asks for a small size",
+            "She changes to cash"
+          ],
+          "answer": 1,
+          "explainEn": "After paying, Taraneh says 'Done! Thank you so much for your help.'",
+          "explainFa": "ترانه پس از پرداخت می‌گوید «انجام شد!» و از فروشنده تشکر می‌کند."
         }
       ]
     },
@@ -872,6 +953,11 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "Thanks a lot! Have a great day.",
           "fa": "خیلی ممنون! روز خوبی داشته باشید."
+        },
+        {
+          "role": "B",
+          "en": "You are welcome! Enjoy your trip.",
+          "fa": "خواهش می‌کنم! سفر خوبی داشته باشی."
         }
       ],
       "phrases": [
@@ -984,6 +1070,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "عابر گفت بعد از پیچیدن به چپ یک تابلوی سبز بزرگ (a big green sign) می‌بیند.",
           "explainEn": "The walker mentions a big green sign."
+        },
+        {
+          "qEn": "How does the local walker respond to Peyman's thanks?",
+          "qFa": "رهگذر محلی در پاسخ به تشکر پیمان چه می‌گوید؟",
+          "skill": "comprehension",
+          "options": [
+            "You are welcome! Enjoy your trip.",
+            "The station is closed today.",
+            "Please take a taxi instead.",
+            "I do not live in this city."
+          ],
+          "answer": 0,
+          "explainEn": "The local walker warmly replies 'You are welcome! Enjoy your trip.'",
+          "explainFa": "رهگذر با خوش‌رویی می‌گوید «خواهش می‌کنم! سفر خوبی داشته باشی.»"
         }
       ]
     },
@@ -1057,6 +1157,11 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "All set, Dorsa! See you Saturday at ten thirty.",
           "fa": "همه‌چیز ثبت شد، درسا! شنبه ساعت ده و نیم می‌بینیمتان."
+        },
+        {
+          "role": "B",
+          "en": "Thank you! See you on Saturday.",
+          "fa": "ممنون! شنبه می‌بینمتان."
         }
       ],
       "phrases": [
@@ -1169,6 +1274,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "پذیرش در جملهٔ اول گفت: Hello, Studio Nine Hair Salon.",
           "explainEn": "The receptionist answered as Studio Nine Hair Salon."
+        },
+        {
+          "qEn": "What day will Dorsa visit the salon?",
+          "qFa": "درسا چه روزی به سالن می‌رود؟",
+          "skill": "comprehension",
+          "options": [
+            "Friday",
+            "Saturday",
+            "Sunday",
+            "Monday"
+          ],
+          "answer": 1,
+          "explainEn": "Both Dorsa and the receptionist confirm the appointment for Saturday.",
+          "explainFa": "هم درسا و هم مسئول پذیرش قرار را برای روز شنبه تأیید می‌کنند."
         }
       ]
     },
@@ -1242,6 +1361,21 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "Perfect. Thanks for your help!",
           "fa": "عالی. بابت کمکتان ممنونم!"
+        },
+        {
+          "role": "B",
+          "en": "My pleasure! Do you need help with your luggage or a city map?",
+          "fa": "خواهش می‌کنم! برای چمدان‌ها یا نقشهٔ شهر کمکی نیاز دارید؟"
+        },
+        {
+          "role": "A",
+          "en": "A city map would be very helpful, thank you.",
+          "fa": "یک نقشهٔ شهر خیلی کمک می‌کند، ممنون."
+        },
+        {
+          "role": "B",
+          "en": "Here you go. Enjoy your stay in New York!",
+          "fa": "بفرمایید. اقامت خوبی در نیویورک داشته باشید!"
         }
       ],
       "phrases": [
@@ -1354,6 +1488,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 2,
           "explainFa": "پذیرش گفت صبحانه از هفت تا ده (from seven to ten) سرو می‌شود.",
           "explainEn": "Breakfast is served from seven to ten."
+        },
+        {
+          "qEn": "What extra item does Farhad accept from the front desk?",
+          "qFa": "فرهاد چه وسیلهٔ اضافه‌ای از پذیرش قبول می‌کند؟",
+          "skill": "comprehension",
+          "options": [
+            "A city map",
+            "An extra pillow",
+            "A subway pass",
+            "A phone charger"
+          ],
+          "answer": 0,
+          "explainEn": "Farhad says 'A city map would be very helpful, thank you.'",
+          "explainFa": "فرهاد می‌گوید یک نقشهٔ شهر خیلی کمک می‌کند."
         }
       ]
     },
@@ -1422,6 +1570,26 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Pretty busy, yes, but I really enjoy the new project.",
           "fa": "نسبتاً شلوغ، بله، ولی از پروژهٔ جدید واقعاً لذت می‌برم."
+        },
+        {
+          "role": "A",
+          "en": "That is great to hear! What kind of project is it?",
+          "fa": "شنیدنش عالیه! چه جور پروژه‌ای هست؟"
+        },
+        {
+          "role": "B",
+          "en": "We are designing a new logo for a local bakery.",
+          "fa": "داریم یک لوگوی جدید برای یک نانوایی محلی طراحی می‌کنیم."
+        },
+        {
+          "role": "A",
+          "en": "Sounds fun! Let me grab our drinks and we can catch up.",
+          "fa": "جالب به نظر می‌رسد! بروم نوشیدنی‌ها را بگیرم و با هم گپ بزنیم."
+        },
+        {
+          "role": "B",
+          "en": "Sounds good—I will save us a table by the window.",
+          "fa": "خوبه—یک میز کنار پنجره برایمان نگه می‌دارم."
         }
       ],
       "phrases": [
@@ -1534,6 +1702,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "مینا یک کاپوچینو (a cappuccino) سفارش داد.",
           "explainEn": "Mina asked for a cappuccino."
+        },
+        {
+          "qEn": "What is Mina's studio designing for the new project?",
+          "qFa": "استودیوی مینا برای پروژهٔ جدید چه چیزی طراحی می‌کند؟",
+          "skill": "comprehension",
+          "options": [
+            "A website for a hotel",
+            "A logo for a bakery",
+            "A menu for a café",
+            "A poster for a movie"
+          ],
+          "answer": 1,
+          "explainEn": "Mina explains they are designing a new logo for a local bakery.",
+          "explainFa": "مینا توضیح می‌دهد که دارند یک لوگوی جدید برای یک نانوایی محلی طراحی می‌کنند."
         }
       ]
     },
@@ -1607,6 +1789,21 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "Awesome, I will buy it.",
           "fa": "فوق‌العاده، می‌خرمش."
+        },
+        {
+          "role": "B",
+          "en": "Great choice! Would you like to pay by cash or card?",
+          "fa": "انتخاب عالی! با پول نقد پرداخت می‌کنید یا کارت؟"
+        },
+        {
+          "role": "A",
+          "en": "By card, please. Do you have a paper bag?",
+          "fa": "با کارت، لطفاً. کیسهٔ کاغذی دارید؟"
+        },
+        {
+          "role": "B",
+          "en": "Yes, here is your jacket and receipt. Have a wonderful weekend!",
+          "fa": "بله، بفرمایید ژاکت و رسیدتان. آخر هفتهٔ فوق‌العاده‌ای داشته باشید!"
         }
       ],
       "phrases": [
@@ -1719,6 +1916,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "او گفت: Can I try this denim jacket on?",
           "explainEn": "He is trying on a denim jacket."
+        },
+        {
+          "qEn": "How does Ramin pay for the denim jacket?",
+          "qFa": "رامین هزینهٔ ژاکت جین را چطور پرداخت می‌کند؟",
+          "skill": "comprehension",
+          "options": [
+            "With cash",
+            "By card",
+            "With a gift voucher",
+            "By bank transfer"
+          ],
+          "answer": 1,
+          "explainEn": "Ramin answers 'By card, please' and asks for a paper bag.",
+          "explainFa": "رامین می‌گوید «با کارت، لطفاً» و یک کیسهٔ کاغذی هم می‌خواهد."
         }
       ]
     },
@@ -1792,6 +2003,21 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "Thank you so much. You saved me a lot of time!",
           "fa": "خیلی ممنون. کلی در وقتم صرفه‌جویی کردید!"
+        },
+        {
+          "role": "B",
+          "en": "You are very welcome! Are you visiting the photography exhibit?",
+          "fa": "خواهش می‌کنم! برای نمایشگاه عکاسی می‌روید؟"
+        },
+        {
+          "role": "A",
+          "en": "Yes! I heard it closes at six o'clock today.",
+          "fa": "بله! شنیدم امروز ساعت شش بسته می‌شود."
+        },
+        {
+          "role": "B",
+          "en": "Then you have plenty of time—it is only a three-minute walk.",
+          "fa": "پس کلی وقت دارید—فقط سه دقیقه پیاده‌روی است."
         }
       ],
       "phrases": [
@@ -1904,6 +2130,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "گالری در خیابان اوک (Oak Avenue) است.",
           "explainEn": "It is located on Oak Avenue."
+        },
+        {
+          "qEn": "How long is the walk from the café to the gallery?",
+          "qFa": "پیاده‌روی از کافه تا گالری چقدر طول می‌کشد؟",
+          "skill": "comprehension",
+          "options": [
+            "Three minutes",
+            "Ten minutes",
+            "Fifteen minutes",
+            "Twenty minutes"
+          ],
+          "answer": 0,
+          "explainEn": "The café worker reassures Niloofar that it is only a three-minute walk.",
+          "explainFa": "کارکنان کافه به نیلوفر اطمینان می‌دهد که فقط سه دقیقه پیاده‌روی است."
         }
       ]
     },
@@ -1977,6 +2217,21 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "Coming right up! Enjoy your evening.",
           "fa": "الان می‌آورم! شب خوبی داشته باشید."
+        },
+        {
+          "role": "B",
+          "en": "Excuse me, could we also have some warm bread on the side?",
+          "fa": "ببخشید، می‌شود کنار غذا کمی نان گرم هم بیاورید؟"
+        },
+        {
+          "role": "A",
+          "en": "Of course! Our fresh sourdough bread is complimentary.",
+          "fa": "حتماً! نان خمیرترش تازهٔ ما رایگان است."
+        },
+        {
+          "role": "B",
+          "en": "That is wonderful. Thank you so much!",
+          "fa": "فوق‌العاده است. خیلی ممنون!"
         }
       ],
       "phrases": [
@@ -2089,6 +2344,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "او سالمون کبابی با سبزیجات تنوری سفارش داد.",
           "explainEn": "She ordered grilled salmon with roasted vegetables."
+        },
+        {
+          "qEn": "What does 'complimentary' mean for the sourdough bread?",
+          "qFa": "واژهٔ complimentary برای نان خمیرترش چه معنایی دارد؟",
+          "skill": "comprehension",
+          "options": [
+            "Sold out",
+            "Free of charge",
+            "Extra spicy",
+            "Served cold"
+          ],
+          "answer": 1,
+          "explainEn": "'Complimentary' in a restaurant means free of charge.",
+          "explainFa": "کلمهٔ complimentary در رستوران یعنی رایگان و بدون هزینهٔ اضافه."
         }
       ]
     },
@@ -2157,6 +2426,26 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Good tip! I will definitely bring an umbrella too.",
           "fa": "نکتهٔ خوبی بود! حتماً چتر هم می‌آورم."
+        },
+        {
+          "role": "A",
+          "en": "How many days are you going to stay there?",
+          "fa": "قراره چند روز آنجا بمانی؟"
+        },
+        {
+          "role": "B",
+          "en": "Four days. We fly back on Monday evening.",
+          "fa": "چهار روز. دوشنبه‌شب با پرواز برمی‌گردیم."
+        },
+        {
+          "role": "A",
+          "en": "Take lots of photos and tell me all about the coffee shops!",
+          "fa": "کلی عکس بگیر و همه چیز را دربارهٔ کافه‌ها برایم تعریف کن!"
+        },
+        {
+          "role": "B",
+          "en": "I promise! I will bring you back a bag of local coffee.",
+          "fa": "قول می‌دهم! یک بسته قهوهٔ محلی هم برایت می‌آورم."
         }
       ],
       "phrases": [
@@ -2269,6 +2558,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "بازدید از بازار محلی و سوار شدن به کشتی (public market and ferry ride).",
           "explainEn": "Visiting the public market and taking a ferry ride."
+        },
+        {
+          "qEn": "When is Sina flying back from Seattle?",
+          "qFa": "سینا کی از سیاتل با پرواز برمی‌گردد؟",
+          "skill": "comprehension",
+          "options": [
+            "Saturday night",
+            "Sunday morning",
+            "Monday evening",
+            "Tuesday afternoon"
+          ],
+          "answer": 2,
+          "explainEn": "Sina says they stay four days and fly back on Monday evening.",
+          "explainFa": "سینا می‌گوید چهار روز می‌مانند و دوشنبه‌شب برمی‌گردند."
         }
       ]
     },
@@ -2342,6 +2645,21 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "Consider it done. Someone will be at your door in ten minutes.",
           "fa": "انجام‌شده بدانید. ده دقیقهٔ دیگر کسی پشت درِ اتاقتان خواهد بود."
+        },
+        {
+          "role": "B",
+          "en": "Thank you, Maya. Should I stay in the room while they check it?",
+          "fa": "ممنون مایا. لازم است موقع بررسی داخل اتاق بمانم؟"
+        },
+        {
+          "role": "A",
+          "en": "Only if you prefer—otherwise we can call your mobile once it is fixed.",
+          "fa": "فقط اگر خودتان ترجیح می‌دهید—وگرنه پس از تعمیر با موبایلتان تماس می‌گیریم."
+        },
+        {
+          "role": "B",
+          "en": "I will wait here for ten minutes. Thanks again for handling this so fast.",
+          "fa": "ده دقیقه همین‌جا منتظر می‌مانم. باز هم بابت رسیدگی سریع ممنون."
         }
       ],
       "phrases": [
@@ -2454,6 +2772,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "مایا گفت ده دقیقهٔ دیگر (in ten minutes).",
           "explainEn": "Someone will be at his door in ten minutes."
+        },
+        {
+          "qEn": "What does Maya offer if Kaveh does not want to wait in the room?",
+          "qFa": "مایا پیشنهاد می‌دهد اگر کاوه نخواهد در اتاق منتظر بماند چه کار کنند؟",
+          "skill": "comprehension",
+          "options": [
+            "Call his mobile when fixed",
+            "Leave a note at the lobby",
+            "Send an email next day",
+            "Cancel the repair visit"
+          ],
+          "answer": 0,
+          "explainEn": "Maya says they can call his mobile once the air conditioning is fixed.",
+          "explainFa": "مایا می‌گوید پس از تعمیر می‌توانند با موبایل او تماس بگیرند."
         }
       ]
     },
@@ -2527,6 +2859,21 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "That is very generous of you. Thank you!",
           "fa": "خیلی لطف می‌کنید. ممنون!"
+        },
+        {
+          "role": "B",
+          "en": "Here is your rice and a steaming hot plate of pasta. Is everything better now?",
+          "fa": "بفرمایید برنج شما و یک بشقاب پاستای داغ. الان همه چیز بهتر است؟"
+        },
+        {
+          "role": "A",
+          "en": "Much better, thank you! Both dishes look delicious now.",
+          "fa": "خیلی بهتره، ممنون! الان هر دو غذا خوشمزه به نظر می‌رسند."
+        },
+        {
+          "role": "B",
+          "en": "I am so glad to hear that. Let me know if you need anything else.",
+          "fa": "خیلی خوشحالم این را می‌شنوم. اگر چیز دیگری نیاز داشتید خبرم کنید."
         }
       ],
       "phrases": [
@@ -2639,6 +2986,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "به‌جای برنج سیب‌زمینی سرخ‌کرده (French fries) آورده بودند.",
           "explainEn": "She received French fries instead of rice."
+        },
+        {
+          "qEn": "How does Shirin react after the waiter brings the corrected dishes?",
+          "qFa": "شیرین پس از اینکه گارسون غذاهای اصلاح‌شده را می‌آورد چه واکنشی نشان می‌دهد؟",
+          "skill": "comprehension",
+          "options": [
+            "She asks for the manager",
+            "She says both look delicious",
+            "She sends the rice back",
+            "She leaves the restaurant"
+          ],
+          "answer": 1,
+          "explainEn": "Shirin warmly responds 'Much better, thank you! Both dishes look delicious now.'",
+          "explainFa": "شیرین با رضایت می‌گوید خیلی بهتر شده و هر دو غذا خوشمزه به نظر می‌رسند."
         }
       ]
     },
@@ -2707,6 +3068,26 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Of course. And if they do not feel right, I can give you a full refund.",
           "fa": "حتماً. و اگر راحت نبودند، می‌توانم کل مبلغ را برگردانم."
+        },
+        {
+          "role": "A",
+          "en": "These black ones feel super comfortable! There is plenty of room in the toes.",
+          "fa": "این مشکی‌ها فوق‌العاده راحتند! جلوی پنجه هم کاملاً جا دارد."
+        },
+        {
+          "role": "B",
+          "en": "Awesome! Since it is the same price, I just need to scan the new barcode.",
+          "fa": "عالیه! چون قیمتش یکسان است، فقط کافی است بارکد جدید را اسکن کنم."
+        },
+        {
+          "role": "A",
+          "en": "Does the thirty-day return policy still apply to the new pair?",
+          "fa": "آیا سیاست بازگشت سی‌روزه هنوز شامل جفت جدید هم می‌شود؟"
+        },
+        {
+          "role": "B",
+          "en": "Yes, thirty days from today—just keep this updated receipt.",
+          "fa": "بله، سی روز از امروز—فقط همین رسید به‌روزشده را نگه دارید."
         }
       ],
       "phrases": [
@@ -2819,6 +3200,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "گفت رسید درست داخل جعبه (inside the box) است.",
           "explainEn": "He kept the receipt inside the box."
+        },
+        {
+          "qEn": "How long does the return policy cover Babak's exchanged pair?",
+          "qFa": "سیاست بازگشت کالا تا چند روز شامل جفت تعویض‌شدهٔ بابک می‌شود؟",
+          "skill": "comprehension",
+          "options": [
+            "Seven days",
+            "Fourteen days",
+            "Thirty days",
+            "Sixty days"
+          ],
+          "answer": 2,
+          "explainEn": "The cashier confirms the return policy is thirty days from today with the updated receipt.",
+          "explainFa": "صندوقدار تأیید می‌کند با رسید جدید، مهلت بازگشت سی روز از امروز است."
         }
       ]
     },
@@ -2892,6 +3287,21 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "Take two teaspoons every six hours, and make sure to drink plenty of water.",
           "fa": "هر شش ساعت دو قاشق چای‌خوری بخورید و حتماً آب فراوان بنوشید."
+        },
+        {
+          "role": "B",
+          "en": "Should I take the syrup before or after meals?",
+          "fa": "شربت را باید قبل از غذا بخورم یا بعد از غذا؟"
+        },
+        {
+          "role": "A",
+          "en": "Either is fine, though taking it after a light meal is gentler on your stomach.",
+          "fa": "هر دو خوب است، اما بعد از یک وعدهٔ سبک برای معده ملایم‌تر است."
+        },
+        {
+          "role": "B",
+          "en": "Got it. If I do not feel better in three days, I will see a doctor.",
+          "fa": "متوجه شدم. اگر تا سه روز دیگر بهتر نشدم، پیش پزشک می‌روم."
         }
       ],
       "phrases": [
@@ -3004,6 +3414,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "او فقط دمنوش با عسل (herbal tea with honey) نوشیده بود.",
           "explainEn": "She had only been drinking herbal tea with honey."
+        },
+        {
+          "qEn": "When does Laleh plan to see a doctor if her symptoms continue?",
+          "qFa": "لاله در صورت ادامهٔ علائم چه زمانی قصد دارد به پزشک مراجعه کند؟",
+          "skill": "comprehension",
+          "options": [
+            "Tonight",
+            "In three days",
+            "In two weeks",
+            "Next month"
+          ],
+          "answer": 1,
+          "explainEn": "Laleh says she will see a doctor if she does not feel better in three days.",
+          "explainFa": "لاله می‌گوید اگر تا سه روز دیگر بهتر نشود، پیش پزشک می‌رود."
         }
       ]
     },
@@ -3077,6 +3501,21 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "A",
           "en": "Perfect. Thanks so much for your help!",
           "fa": "عالی. بابت کمکتان خیلی ممنونم!"
+        },
+        {
+          "role": "B",
+          "en": "You are welcome! Just validate your ticket at the yellow machine before boarding.",
+          "fa": "خواهش می‌کنم! فقط قبل از سوار شدن بلیتتان را در دستگاه زردرنگ ثبت کنید."
+        },
+        {
+          "role": "A",
+          "en": "Oh, good thing you mentioned that—is the machine right by platform four?",
+          "fa": "اوه، خوب شد گفتید—دستگاه دقیقاً کنار سکوی چهار است؟"
+        },
+        {
+          "role": "B",
+          "en": "Yes, right next to the escalator. Have a safe flight!",
+          "fa": "بله، دقیقاً کنار پله‌برقی. پرواز بی‌خطری داشته باشید!"
         }
       ],
       "phrases": [
@@ -3189,6 +3628,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 2,
           "explainFa": "متصدی گفت رفت‌وبرگشت ۱۸ دلار (eighteen dollars) است.",
           "explainEn": "A round-trip ticket costs eighteen dollars."
+        },
+        {
+          "qEn": "Where is the yellow ticket validation machine located?",
+          "qFa": "دستگاه زردرنگ ثبت بلیت کجا قرار دارد؟",
+          "skill": "comprehension",
+          "options": [
+            "Next to the escalator",
+            "Inside Terminal B",
+            "Outside the bus stop",
+            "Behind the café"
+          ],
+          "answer": 0,
+          "explainEn": "The attendant explains the yellow validation machine is right next to the escalator by platform four.",
+          "explainFa": "متصدی ایستگاه می‌گوید دستگاه زردرنگ دقیقاً کنار پله‌برقی در سکوی چهار است."
         }
       ]
     },
@@ -3257,6 +3710,26 @@ window.LINGUA_AEF_DIALOGUES = {
           "role": "B",
           "en": "Count me in! I will pick you up at eight fifteen.",
           "fa": "روی من حساب کن! ساعت هشت و ربع دنبالت می‌آیم."
+        },
+        {
+          "role": "A",
+          "en": "Should I bring anything for the hike besides water?",
+          "fa": "به جز آب چیز دیگری هم برای پیاده‌روی بیاورم؟"
+        },
+        {
+          "role": "B",
+          "en": "Maybe a light jacket and some trail mix—it gets breezy at the top.",
+          "fa": "شاید یک ژاکت سبک و کمی آجیل—بالای مسیر باد می‌آید."
+        },
+        {
+          "role": "A",
+          "en": "Good call! I will pack extra water and some fruit too.",
+          "fa": "فکر خوبیه! آب اضافه و کمی میوه هم برمی‌دارم."
+        },
+        {
+          "role": "B",
+          "en": "Perfect. Text me if you wake up early, otherwise see you at eight fifteen!",
+          "fa": "عالیه. اگر زود بیدار شدی پیام بده، وگرنه هشت و ربع می‌بینمت!"
         }
       ],
       "phrases": [
@@ -3369,6 +3842,20 @@ window.LINGUA_AEF_DIALOGUES = {
           "answer": 1,
           "explainFa": "نیما گفت ساعت ۸:۱۵ (at eight fifteen) دنبالش می‌آید.",
           "explainEn": "Nima will pick Jordan up at eight fifteen."
+        },
+        {
+          "qEn": "Why does Nima suggest bringing a light jacket?",
+          "qFa": "چرا نیما پیشنهاد می‌دهد یک ژاکت سبک بیاورد؟",
+          "skill": "comprehension",
+          "options": [
+            "It snows on the trail",
+            "It gets breezy at the top",
+            "The car AC is broken",
+            "The restaurant is cold"
+          ],
+          "answer": 1,
+          "explainEn": "Nima mentions that 'it gets breezy at the top' of the trail.",
+          "explainFa": "نیما اشاره می‌کند که بالای مسیر پیاده‌روی باد می‌آید."
         }
       ]
     },

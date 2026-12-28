@@ -777,7 +777,7 @@ const OnlineAI = {
   },
   async health() {
     if (!onlineCfg || !onlineCfg.url) { onlineHealth.ok = false; onlineHealth.text = "سرور آنلاین تنظیم نشده"; return onlineHealth; }
-    if (isNative() && N().networkOnline && !N().networkOnline()) { onlineHealth.ok = false; onlineHealth.text = "دستگاه به اینترنت وصل نیست"; return onlineHealth; }
+    if ((isNative() && N().networkOnline && !N().networkOnline()) || (typeof navigator !== "undefined" && navigator.onLine === false)) { onlineHealth.ok = false; onlineHealth.text = "دستگاه به اینترنت وصل نیست"; return onlineHealth; }
     const r = await this.request("GET", "/health");
     if (r.ok && r.data && r.data.ok) { onlineHealth.ok = true; onlineHealth.text = "متصل · سرویس‌ها: " + ((r.data.providers || []).join("، ") || "هیچ سرویسی تنظیم نشده"); }
     else { onlineHealth.ok = false; onlineHealth.text = r.status === 401 ? "کد دسترسی درست نیست" : (r.error === "timeout" ? "سرور پاسخ نداد" : (r.status ? "سرور خطا داد (" + r.status + ")" : "اتصال به سرور برقرار نشد")); }
@@ -835,8 +835,8 @@ function lessonPlaylist(levelId) {
   const seen = new Set();
   return items.filter(x => { const k = x.en.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
 }
-/* 3.4.1: «فقط گوش دادن» defaults to the American English File companion conversations,
-   ordered by book (Starter..Level 6) and unit/dialogue, so podcast listening follows the book. */
+/* 3.5.0: «فقط گوش دادن» defaults to the leveled companion conversations (Starter..Level 5 + independent C2),
+   preserving per-role accent (us/uk), per-profile playback position, and daily podcast activity logging. */
 const AEF_BOOK_BY_LEVEL = { "pre-a1": "starter", "a1": "level1", "a2": "level2", "b1": "level3", "b2": "level4", "c1": "level5", "c2": "level6" };
 function aefBookForLevel(levelId) {
   const D = window.LINGUA_AEF_DIALOGUES;
@@ -853,8 +853,10 @@ function aefPlaylist(levelId) {
     const turns = d.turns || [];
     turns.forEach((t, ti) => {
       const role = (d.roles || []).find(r => r.id === t.role) || {};
+      const accent = role.accent || (t.role === "A" ? "us" : "uk");
       items.push({
         en: t.en, fa: t.fa || "", aef: true,
+        accent: accent,
         book: book.code, unit: d.unit, dialogueId: d.id, dialogueNo: di + 1,
         titleEn: d.titleEn, titleFa: d.titleFa,
         sp: role.name || t.role || "", spFa: role.nameFa || "",
@@ -870,26 +872,91 @@ function playlist(levelId, source) {
   if (src === "aef") { const list = aefPlaylist(levelId); if (list.length) return list; }
   return lessonPlaylist(levelId);
 }
-const LP = { level: null, list: [], i: 0, playing: false, showFa: true, repeat: false, token: 0, source: "aef", sourceKey: null };
+const LP = { level: null, list: [], i: 0, playing: false, showFa: true, repeat: false, token: 0, source: "aef", sourceKey: null, profileId: null, playedDialogueId: null, playedTurns: new Set() };
+function listenPosKey() {
+  const pid = (K.P && K.P.id) ? K.P.id : "guest";
+  return "lingua_listen_pos_v1:" + pid;
+}
+function loadListenPos() {
+  try {
+    const raw = localStorage.getItem(listenPosKey());
+    const parsed = raw ? JSON.parse(raw) : null;
+    return (parsed && typeof parsed === "object") ? parsed : null;
+  } catch (e) { return null; }
+}
+function saveListenPos() {
+  if (!K.P || !K.P.id) return;
+  try {
+    const it = LP.list[LP.i];
+    localStorage.setItem(listenPosKey(), JSON.stringify({
+      source: LP.source || "aef",
+      level: LP.level || K.currentPathLevel().id,
+      index: Math.max(0, LP.i | 0),
+      dialogueId: it && it.dialogueId ? it.dialogueId : null,
+      playedDialogueId: LP.playedDialogueId || null,
+      playedTurns: Array.from(LP.playedTurns || []),
+      updatedAt: Date.now()
+    }));
+  } catch (e) {}
+}
+function restoreListenPosForProfile() {
+  const pid = (K.P && K.P.id) ? K.P.id : "guest";
+  if (LP.profileId === pid) return;
+  listenStop();
+  LP.profileId = pid;
+  LP.sourceKey = null;
+  LP.playedDialogueId = null;
+  LP.playedTurns = new Set();
+  const saved = loadListenPos();
+  if (saved) {
+    LP.source = saved.source === "lessons" ? "lessons" : "aef";
+    const validLevel = saved.level && K.LEVELS.some(L => L.id === saved.level);
+    LP.level = validLevel ? saved.level : K.currentPathLevel().id;
+    LP.list = playlist(LP.level, LP.source);
+    const maxIdx = Math.max(0, LP.list.length - 1);
+    const idx = Number.isFinite(+saved.index) ? Math.max(0, Math.min(maxIdx, +saved.index | 0)) : 0;
+    LP.i = idx;
+    LP.sourceKey = LP.source + ":" + LP.level;
+    if (saved.playedDialogueId && Array.isArray(saved.playedTurns)) {
+      LP.playedDialogueId = saved.playedDialogueId;
+      LP.playedTurns = new Set(saved.playedTurns.filter(n => Number.isInteger(n)));
+    }
+  } else {
+    LP.source = "aef";
+    LP.level = K.currentPathLevel().id;
+    LP.list = playlist(LP.level, LP.source);
+    LP.i = 0;
+    LP.sourceKey = LP.source + ":" + LP.level;
+  }
+}
 function screenListen() {
   P3(); applySpeed();
+  restoreListenPosForProfile();
   if (!LP.level) LP.level = K.currentPathLevel().id;
   const key = LP.source + ":" + LP.level;
-  if (LP.sourceKey !== key || !LP.list.length) { listenStop(); LP.list = playlist(LP.level, LP.source); LP.i = 0; LP.sourceKey = key; }
+  if (LP.sourceKey !== key || !LP.list.length) {
+    listenStop();
+    LP.list = playlist(LP.level, LP.source);
+    LP.i = 0;
+    LP.sourceKey = key;
+    LP.playedDialogueId = null;
+    LP.playedTurns = new Set();
+    saveListenPos();
+  }
   const it = LP.list[LP.i];
   const samePage = LP.rendered && K.view.name === "listen";
   const y = window.scrollY;
   LP.rendered = true;
   const book = LP.source === "aef" ? aefBookForLevel(LP.level) : null;
   K.render(K.topBar("فقط گوش دادن", "home") +
-    '<div class="hero"><h1>🎧 فقط گوش دادن</h1><p>' + (LP.source === "aef" ? "پادکست مکالمه‌های همراه کتاب American English File، به‌ترتیب کتاب و درس." : "مثل پادکست، گفتگوها و جمله‌های درس‌های سطح را پشت سر هم گوش کن.") + '</p></div>' +
+    '<div class="hero"><h1>🎧 فقط گوش دادن</h1><p>' + (LP.source === "aef" ? "پادکست مکالمه‌های تألیفی سطح‌بندی‌شده (Starter تا Level 5 و سطح مستقل پیشرفته C2)." : "مثل پادکست، گفتگوها و جمله‌های درس‌های سطح را پشت سر هم گوش کن.") + '</p></div>' +
     '<div class="card"><div class="row" id="listen-source" style="justify-content:center;margin-bottom:10px">' +
     '<button class="btn ' + (LP.source === "aef" ? "pri" : "") + '" data-p3="listen-source" data-v="aef">📘 مکالمه‌های کتاب (AEF)</button>' +
     '<button class="btn ' + (LP.source === "lessons" ? "pri" : "") + '" data-p3="listen-source" data-v="lessons">📚 جمله‌های درس‌ها</button></div>' +
-    '<div class="switch"><span>' + (LP.source === "aef" ? "کتاب" : "سطح") + '</span><select id="listen-level" style="width:auto">' + K.LEVELS.map(L => { const b = LP.source === "aef" ? aefBookForLevel(L.id) : null; return '<option value="' + L.id + '" ' + (L.id === LP.level ? "selected" : "") + '>' + esc(b ? b.titleFa + " · " + L.code : L.code) + '</option>'; }).join("") + '</select></div>' +
+    '<div class="switch"><span>' + (LP.source === "aef" ? "سطح / کتاب" : "سطح") + '</span><select id="listen-level" style="width:auto">' + K.LEVELS.map(L => { const b = LP.source === "aef" ? aefBookForLevel(L.id) : null; return '<option value="' + L.id + '" ' + (L.id === LP.level ? "selected" : "") + '>' + esc(b ? b.titleFa + " · " + L.code : L.code) + '</option>'; }).join("") + '</select></div>' +
     (book ? '<div class="small muted" id="listen-book">' + esc(book.titleEn) + ' · ' + faNum(new Set(LP.list.map(x => x.dialogueId)).size) + ' مکالمه · ' + faNum(LP.list.length) + ' جمله</div>' : "") + '</div>' +
     '<div class="card player" style="text-align:center">' +
-    (it && it.aef ? '<div class="small" id="listen-src" dir="auto"><b>' + esc(it.book) + '</b> · <span dir="ltr">' + esc(it.unit) + '</span><br><span class="en" dir="ltr">' + esc(it.titleEn) + '</span> · ' + esc(it.titleFa) + '<br>🗣️ ' + esc(it.sp) + (it.spFa ? " (" + esc(it.spFa) + ")" : "") + ' · نوبت ' + faNum(it.turnNo) + ' از ' + faNum(it.turnCount) + ' · ' + faNum(LP.i + 1) + ' از ' + faNum(LP.list.length) + '</div>'
+    (it && it.aef ? '<div class="small" id="listen-src" dir="auto"><b>' + esc(it.book) + '</b> · <span dir="ltr">' + esc(it.unit) + '</span><br><span class="en" dir="ltr">' + esc(it.titleEn) + '</span> · ' + esc(it.titleFa) + '<br>🗣️ ' + esc(it.sp) + (it.spFa ? " (" + esc(it.spFa) + ")" : "") + (it.accent ? ' · <span dir="ltr">' + esc(it.accent.toUpperCase()) + '</span>' : "") + ' · نوبت ' + faNum(it.turnNo) + ' از ' + faNum(it.turnCount) + ' · ' + faNum(LP.i + 1) + ' از ' + faNum(LP.list.length) + '</div>'
       : it ? '<div class="small muted" id="listen-src">' + esc(it.src || "") + (it.sp ? " · " + esc(it.sp) : "") + ' · ' + faNum(LP.i + 1) + ' از ' + faNum(LP.list.length) + '</div>' : "") +
     (it ? '<div class="player-en en" dir="ltr" id="listen-en">' + esc(it.en) + '</div>' +
       '<div class="player-fa muted" id="listen-fa">' + (LP.showFa ? esc(it.fa || "ترجمهٔ جدا برای این جمله ثبت نشده") : "•••") + '</div>'
@@ -900,6 +967,7 @@ function screenListen() {
     '<button class="btn pri" data-p3="listen-toggle" id="listen-toggle">' + (LP.playing ? "⏸️ توقف" : "▶️ پخش") + '</button>' +
     '<button class="btn" data-p3="listen-next" aria-label="بعدی">⏭️</button></div>' +
     '<div class="row" style="justify-content:center;margin-top:8px">' +
+    '<button class="btn ghost" data-p3="listen-restart" id="listen-restart">🔄 از اول</button>' +
     '<button class="btn ghost" data-p3="listen-fa">' + (LP.showFa ? "پنهان کردن ترجمه" : "نمایش ترجمهٔ فارسی") + '</button>' +
     '<button class="btn ghost" data-p3="listen-repeat">' + (LP.repeat ? "🔂 تکرار این جمله: روشن" : "🔁 تکرار این جمله: خاموش") + '</button>' +
     (it ? '<button class="btn ghost" data-practice="' + esc(it.en) + '">🎙️ تمرین تلفظ</button>' : "") + '</div></div>' +
@@ -912,14 +980,38 @@ function listenPlayCurrent() {
   const it = LP.list[LP.i]; if (!it) { LP.playing = false; return; }
   const tok = ++LP.token;
   const p = P3(); p.listen.played++; K.save();
+  saveListenPos();
   applySpeed();
   K.Audio.speak(it.en, false, (errCode) => {
     if (tok !== LP.token || !LP.playing) return;
     if (errCode) { LP.playing = false; if (K.view.name === "listen") screenListen(); return; }
-    if (!LP.repeat) { if (LP.i < LP.list.length - 1) LP.i++; else { LP.playing = false; if (K.view.name === "listen") screenListen(); return; } }
+    // Item 4: Track played turns for the current AEF dialogue; full completion logs daily activity (max once/day)
+    if (it.aef && it.dialogueId) {
+      if (LP.playedDialogueId !== it.dialogueId) {
+        LP.playedDialogueId = it.dialogueId;
+        LP.playedTurns = new Set();
+      }
+      LP.playedTurns.add(it.turnNo);
+      if (LP.playedTurns.size >= it.turnCount && window.LinguaAefAPI && typeof window.LinguaAefAPI.recordDailyActivity === "function") {
+        window.LinguaAefAPI.recordDailyActivity(it.dialogueId);
+      }
+    }
+    if (!LP.repeat) {
+      if (LP.i < LP.list.length - 1) {
+        LP.i++;
+        saveListenPos();
+      } else {
+        saveListenPos();
+        LP.playing = false;
+        if (K.view.name === "listen") screenListen();
+        return;
+      }
+    } else {
+      saveListenPos();
+    }
     if (K.view.name === "listen") screenListen();
     setTimeout(() => { if (tok === LP.token && LP.playing) listenPlayCurrent(); }, 800);
-  });
+  }, it.accent || undefined);
 }
 function listenStop() { const was = LP.playing; LP.playing = false; LP.token++; if (was) K.Audio.stop(); }
 window.LinguaListenStop = function () { listenStop(); LP.rendered = false; };
@@ -1053,9 +1145,10 @@ window.LinguaPhase3Click = async function (e) {
   if (a === "ask-mic") { await Voice.ensureMic("settings"); K.route(); return true; }
   if (a === "app-settings") { if (isNative() && N().openAppSettings) N().openAppSettings(); return true; }
   if (a === "listen-toggle") { if (LP.playing) listenStop(); else { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
-  if (a === "listen-next") { const was = LP.playing; listenStop(); LP.i = Math.min(LP.i + 1, LP.list.length - 1); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
-  if (a === "listen-prev") { const was = LP.playing; listenStop(); LP.i = Math.max(LP.i - 1, 0); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
-  if (a === "listen-jump") { const was = LP.playing; listenStop(); LP.i = +b.getAttribute("data-j"); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
+  if (a === "listen-next") { const was = LP.playing; listenStop(); LP.i = Math.min(LP.i + 1, Math.max(0, LP.list.length - 1)); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
+  if (a === "listen-prev") { const was = LP.playing; listenStop(); LP.i = Math.max(LP.i - 1, 0); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
+  if (a === "listen-jump") { const was = LP.playing; listenStop(); LP.i = Math.max(0, Math.min(Math.max(0, LP.list.length - 1), +b.getAttribute("data-j") | 0)); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
+  if (a === "listen-restart") { const was = LP.playing; listenStop(); LP.i = 0; LP.playedDialogueId = null; LP.playedTurns = new Set(); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
   if (a === "listen-fa") { LP.showFa = !LP.showFa; screenListen(); return true; }
   if (a === "listen-source") { const v = b.getAttribute("data-v") === "lessons" ? "lessons" : "aef"; if (v !== LP.source) { listenStop(); LP.source = v; LP.sourceKey = null; } screenListen(); return true; }
   if (a === "listen-repeat") { LP.repeat = !LP.repeat; screenListen(); return true; }
