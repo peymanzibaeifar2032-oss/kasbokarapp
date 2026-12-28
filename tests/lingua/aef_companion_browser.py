@@ -298,6 +298,19 @@ def main():
 
         # ---- ITEM 5: Backup & Restore includes lingua_aef_progress_v1:* AND supports older backups ----
         backup_res = page.evaluate("""async () => {
+          // 3.5.3: poll until restoreFromText() has finished: success toast shown and profiles view rendered.
+          const waitRestoreDone = async (timeoutMs = 10000) => {
+            const t0 = Date.now();
+            while (Date.now() - t0 < timeoutMs) {
+              const t = document.getElementById('toast');
+              const toastOk = !!t && t.classList.contains('show') && (t.textContent || '').includes('بازیابی انجام شد');
+              const viewOk = !!(window.LinguaCore && window.LinguaCore.view && window.LinguaCore.view.name === 'profiles');
+              if (toastOk && viewOk) return true;
+              await new Promise(r => setTimeout(r, 50));
+            }
+            return false;
+          };
+          const clearToast = () => { const t = document.getElementById('toast'); if (t) { t.classList.remove('show'); t.textContent = ''; } };
           let captured = null;
           const origDL = window.LinguaCore.downloadText;
           // Intercept Blob download via URL.createObjectURL + a.click -> easier: read from settings button via Blob hook
@@ -317,12 +330,15 @@ def main():
 
           // Wipe localStorage AEF key and restore from backup
           localStorage.removeItem('lingua_aef_progress_v1:adult');
+          clearToast();
           const fileInput = document.getElementById('restore-file');
           const dt = new DataTransfer();
           dt.items.add(new File([captured], 'backup.json', { type: 'application/json' }));
           fileInput.files = dt.files;
           fileInput.dispatchEvent(new Event('change', { bubbles: true }));
-          await new Promise(r => setTimeout(r, 250));
+          // 3.5.3: wait for the real restore completion (toast "بازیابی انجام شد." + profiles view)
+          // instead of a fixed 250 ms delay.
+          await waitRestoreDone();
           const restored = JSON.parse(localStorage.getItem('lingua_aef_progress_v1:adult') || '{}');
 
           // Also test older backup WITHOUT data.aef (backward compatibility)
@@ -332,12 +348,13 @@ def main():
           document.querySelector("[data-profile='adult']").click();
           await new Promise(r => setTimeout(r, 200));
           await window.LinguaCore.go('settings');
+          clearToast();
           const fi2 = document.getElementById('restore-file');
           const dt2 = new DataTransfer();
           dt2.items.add(new File([JSON.stringify(oldBackup)], 'old-backup.json', { type: 'application/json' }));
           fi2.files = dt2.files;
           fi2.dispatchEvent(new Event('change', { bubbles: true }));
-          await new Promise(r => setTimeout(r, 250));
+          await waitRestoreDone();
           const oldRestoredOk = window.LinguaCore.view.name === 'profiles';
 
           return { hasAef, noCode, restoredCompleted: !!(restored['aef-6-01'] && restored['aef-6-01'].completed), oldRestoredOk };
