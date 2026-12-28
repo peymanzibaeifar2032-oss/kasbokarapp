@@ -1180,7 +1180,7 @@ window.LinguaPhase3Click = async function (e) {
   if (a === "online-clear") { onlineCfg = { url: "", code: "", quota: (onlineCfg && onlineCfg.quota) || 300, disabled: true }; onlineHealth.ok = false; onlineHealth.text = ""; await saveSettingsAll(onlineCfg); p.tutor.mode = "offline"; await K.save(); K.route(); return true; }
   if (a === "ask-mic") { await Voice.ensureMic("settings"); K.route(); return true; }
   if (a === "app-settings") { if (isNative() && N().openAppSettings) N().openAppSettings(); return true; }
-  if (a === "listen-toggle") { if (LP.playing) listenStop(); else { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
+  if (a === "listen-toggle") { if (LP.playing) listenStop(); else { LP.playing = true; if (window.LinguaHomePath) window.LinguaHomePath.onActivity("listen"); listenPlayCurrent(); } screenListen(); return true; }
   if (a === "listen-next") { const was = LP.playing; listenStop(); LP.i = Math.min(LP.i + 1, Math.max(0, LP.list.length - 1)); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
   if (a === "listen-prev") { const was = LP.playing; listenStop(); LP.i = Math.max(LP.i - 1, 0); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
   if (a === "listen-jump") { const was = LP.playing; listenStop(); LP.i = Math.max(0, Math.min(Math.max(0, LP.list.length - 1), +b.getAttribute("data-j") | 0)); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }

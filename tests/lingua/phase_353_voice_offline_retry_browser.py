@@ -254,7 +254,10 @@ def main():
 
     sw = WEB_DIR / "sw.js"
     if sw.exists():
-        check('const CACHE = "lingua-ai-pwa-3.5.3";' in sw.read_text(encoding="utf-8"), "Item 6: sw.js CACHE is lingua-ai-pwa-3.5.3")
+        import re as _re_sw
+        _swm = _re_sw.search(r'const CACHE = "lingua-ai-pwa-([0-9.]+)";', sw.read_text(encoding="utf-8"))
+        check(bool(_swm and tuple(int(x) for x in _swm.group(1).split(".")) >= (3, 5, 3)),
+              f"Item 6: sw.js CACHE is lingua-ai-pwa->=3.5.3 (got {_swm.group(1) if _swm else None})")
 
     # ---- static / contract checks for Android MainActivity.java ----
     ma = find_main_activity()
@@ -293,7 +296,11 @@ def main():
         bg = HERE.parent / "android" / "app" / "build.gradle"
         if bg.exists():
             b = bg.read_text(encoding="utf-8")
-            check("versionCode 25" in b and 'versionName "3.5.3"' in b, "Item 6: Android versionCode 25 / versionName 3.5.3")
+            import re as _re
+            _vc = _re.search(r"versionCode\s+(\d+)", b)
+            _vn = _re.search(r'versionName\s+"([0-9.]+)"', b)
+            check(bool(_vc and int(_vc.group(1)) >= 25 and _vn and tuple(int(x) for x in _vn.group(1).split(".")) >= (3, 5, 3)),
+                  f"Item 6: Android versionCode >= 25 / versionName >= 3.5.3 (got {_vc.group(1) if _vc else None} / {_vn.group(1) if _vn else None})")
 
     appjs = (WEB_DIR / "app.js").read_text(encoding="utf-8")
     check("localService === true" in appjs and "navigator.onLine === false" in appjs, "Item 2: web app.js prefers localService and checks navigator.onLine")

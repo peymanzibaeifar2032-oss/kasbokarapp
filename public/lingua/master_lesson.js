@@ -587,6 +587,7 @@ async function finishExam(){
     if (ex.correct >= need) {
       const prev = p.lessons[L.id] || {};
       p.lessons[L.id] = { done: true, at: prev.at || Date.now(), score: Math.max(Math.round(ex.correct / L.exam.length * 100), prev.score || 0) };
+    if (window.LinguaHomePath) window.LinguaHomePath.onActivity("lesson", L.id);
     }
   }
   if (unverifiedOf(ex).length) pendingOf(L.id, true).exam = { answers: ex.answers.map(function(a){ return Object.assign({}, a); }), correct: ex.correct, wrongNotes: ex.wrongNotes, at: ex.at };

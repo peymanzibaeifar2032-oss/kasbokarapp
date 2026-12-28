@@ -533,6 +533,7 @@
   function screenAefDialogue(v) {
     const id = (v && v.id) || S.id || (DIALOGUES[0] && DIALOGUES[0].id);
     initDialogueState(id);
+    if (v && v.tab && (v.tab === "listen" || v.tab === "roleplay" || v.tab === "practice")) S.tab = v.tab;
     renderDialogue({ preserveScroll: false });
   }
 
@@ -673,6 +674,7 @@
     if (act === "rp-finish") {
       stopPlayback();
       patchItemProgress(d.id, { roleplayDone: true, completed: true });
+        if (window.LinguaHomePath) window.LinguaHomePath.onActivity("speak", d.id);
       recordAefActivityOnce(d.id);
       K.toast(tr("عالی! نقش‌آفرینی این مکالمه ثبت شد.", "Awesome! Roleplay completed."));
       renderDialogue({ preserveScroll: true });
