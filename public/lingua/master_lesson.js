@@ -101,6 +101,10 @@ async function addSrs(lessonId, item){
 }
 /* sends every checked answer to the Mistake Bank (worldclass.js) */
 function wcLog(ok, q, src, lessonId, extra){
+  if (!ok && q && window.LinguaSmart) {
+    const right = q.right || q.show || q.answerText || (q.options && q.options[q.answer]) || "";
+    if (right) window.LinguaSmart.ingestMistake({ en: right, fa: q.explain || q.meaningFa || promptText(q) || "", source: "lesson", sourceId: lessonId || "", sourceLabel: (lessons()[lessonId] && lessons()[lessonId].titleFa) || "درس" });
+  }
   if (!window.LinguaWC || !q) return;
   const L = lessons()[lessonId] || Object.values(finals()).find(function(f){ return f.id === lessonId; });
   const lv = L ? levelOf(L) : (reviews()[lessonId] || {}).level || "";
@@ -115,7 +119,8 @@ function navParts(){
   const order = partOrder(lessons()[M.id]), at = order.indexOf(M.part);
   const prev = at > 0 ? '<button class="btn" data-master="part" data-i="' + order[at-1] + '">بخش قبلی</button>' : "";
   const next = at < order.length-1 ? '<button class="btn pri" data-master="part" data-i="' + order[at+1] + '">بخش بعدی</button>' : "";
-  return '<div class="row" style="margin-top:12px">' + prev + next + '<button class="btn ghost" data-level="' + esc(levelOf(lessons()[M.id])) + '">بازگشت به سطح</button></div>';
+  const rpBtn = (!M.final && window.LinguaSmart) ? '<div style="margin-top:10px">' + window.LinguaSmart.roleplayCardHtml({ contextType: "lesson", id: M.id }) + '</div>' : "";
+  return '<div class="row" style="margin-top:12px">' + prev + next + '<button class="btn ghost" data-level="' + esc(levelOf(lessons()[M.id])) + '">بازگشت به سطح</button></div>' + rpBtn;
 }
 function goalHtml(L){
   return '<div class="card" data-master-part="goal"><h2>هدف درس</h2><p><b>بعد از این درس می‌توانم...</b></p><ul>' + L.canDo.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
@@ -321,7 +326,7 @@ function examHtml(L){
     return '<div class="card" data-master-part="exam"><h2>نتیجهٔ ' + esc(title) + '</h2><p data-exam-score="' + ex.correct + '">پاسخ درست: ' + fa(ex.correct) + " از " + fa(total) + (M.final ? " · " + fa(Math.round(ex.correct / total * 100)) + "٪" : "") + "</p>" + unverifiedHtml(ex) +
       '<div class="feedback ' + (pass?"good":"wrong") + '">' + (pass ? "قبول شدی. حد نصاب ۸۰٪ است." : unverifiedOf(ex).length && ex.correct + unverifiedOf(ex).length >= need ? "نتیجه هنوز قطعی نیست. پاسخ‌های بررسی‌نشده را آنلاین بررسی کن یا آزمون را دوباره بده." : "قبول نشدی. برای قبولی حداقل " + fa(need) + " پاسخ درست لازم است.") + "</div>" + (M.final ? finalNoteHtml(pass) : "") +
       (ex.wrongNotes.length ? "<h3>اشتباه‌هایی که به مرور اضافه شد</h3>" + ex.wrongNotes.map(function(n){ return '<p class="small">' + esc(n) + "</p>"; }).join("") : "") +
-      '<button class="btn" data-master="exam-retry">آزمون دوباره</button></div>';
+      '<button class="btn" data-master="exam-retry">آزمون دوباره</button></div>' + (!M.final && window.LinguaSmart ? window.LinguaSmart.roleplayCardHtml({ contextType: "lesson", id: L.id }) : "");
   }
   const q = L.exam[ex.i];
   const st = ex.state || (ex.state = {});

@@ -470,7 +470,8 @@ function sayBtn(text, slow, label, cls) { return '<button type="button" class="b
 function en(text) { return '<span class="en" dir="ltr">' + esc(text) + '</span>'; }
 function enLine(text) { return '<div>' + en(text) + audioBtns(text) + '</div>'; }
 function topBar(title, back) {
-  return '<div class="top"><div class="brand">' + (back ? '<button class="btn ghost" data-go="' + back + '">›</button>' : '<div class="logo">L</div>') + '<span>' + esc(title) + '</span></div>' + (P ? '<button class="chip" data-go="profiles">' + esc(META.profiles[P.id].name) + ' ⇄</button>' : "") + '</div>' + (P && window.LinguaAudioBarHtml && !(view && view.name === "home") ? window.LinguaAudioBarHtml() : "");
+  const soundBtn = (P && window.LinguaSmart && window.LinguaSmart.soundButtonHtml && !(view && (view.name === "home" || view.name === "profiles"))) ? window.LinguaSmart.soundButtonHtml() : "";
+  return '<div class="top"><div class="brand">' + (back ? '<button class="btn ghost" data-go="' + back + '">›</button>' : '<div class="logo">L</div>') + '<span>' + esc(title) + '</span></div><div class="top-actions">' + soundBtn + (P ? '<button class="chip" data-go="profiles">' + esc(META.profiles[P.id].name) + ' ⇄</button>' : "") + '</div></div>';
 }
 function navBar(active) {
   const items = [["home", "🏠", "خانه"], ["path", "🗺️", "مسیر"], ["practice", "🎯", "تمرین"], ["review", "🔁", "مرور"], ["settings", "⚙️", "تنظیمات"]];
@@ -518,6 +519,7 @@ async function route() {
       if (window.LinguaDeepRoutes && window.LinguaDeepRoutes[view.name]) return window.LinguaDeepRoutes[view.name](view);
       if (window.LinguaWritingRoutes && window.LinguaWritingRoutes[view.name]) return window.LinguaWritingRoutes[view.name](view);
       if (window.LinguaMotivationRoutes && window.LinguaMotivationRoutes[view.name]) return window.LinguaMotivationRoutes[view.name](view);
+      if (window.LinguaSmartRoutes && window.LinguaSmartRoutes[view.name]) return window.LinguaSmartRoutes[view.name](view);
       if (window.LinguaPhase3Routes && window.LinguaPhase3Routes[view.name]) return window.LinguaPhase3Routes[view.name](view);
       return screenProfiles();
   }
@@ -902,7 +904,8 @@ async function finishLesson() {
   render(topBar("پایان درس", "level:" + lid) + '<div class="card" style="text-align:center"><div class="big-emoji">⭐</div><h2>درس تمام شد</h2>' +
     '<p>پاسخ درست: ' + faNum(S.correct) + " از " + faNum(S.answered) + '</p>' +
     (allDone && !quizPassed(stage) ? '<button class="btn pri block" data-quiz="' + stage.id + '">رفتن به آزمون مرحله</button>' : "") +
-    '<button class="btn block" style="margin-top:8px" data-level="' + lid + '">بازگشت به سطح</button></div>' + navBar("path"));
+    '<button class="btn block" style="margin-top:8px" data-level="' + lid + '">بازگشت به سطح</button></div>' + (window.LinguaSmart ? window.LinguaSmart.roleplayCardHtml({ contextType: "lesson", id: l.id }) : "") + navBar("path"));
+  if (window.LinguaSmart) window.LinguaSmart.logMinutes(5);
   if (window.LinguaP4) window.LinguaP4.event("lesson", { first, score, lessonId: l.id });
   if (window.LinguaHomePath) window.LinguaHomePath.onActivity("lesson", l.id);
   if (first) celebrate("آفرین!", "یک درس را تمام کردی.", false);
@@ -1052,6 +1055,7 @@ async function finishPlacement(idx) {
 
 /* ---------------- review (SRS) ---------------- */
 function screenReview() {
+  if (window.LinguaSmart && window.LinguaSmart.renderSmartReview) return window.LinguaSmart.renderSmartReview();
   if (S && S.type === "review" && S.active) return reviewCard();
   const due = srsDue();
   const total = Object.keys(P.srs).length;
@@ -1073,6 +1077,7 @@ function clozeOf(id) {
   return { before: src.en.slice(0, at), found: m[2], after: src.en.slice(at + m[2].length), answer: m[2], full: src.en, fa: src.fa || "" };
 }
 function startReview() {
+  if (window.LinguaSmart && window.LinguaSmart.startSmartReview) return window.LinguaSmart.startSmartReview();
   const due = srsDue().sort((a, b) => P.srs[a].due - P.srs[b].due).slice(0, 20);
   S = { type: "review", active: true, queue: due, i: 0, revealed: false, done: 0 };
   reviewCard();
@@ -1165,7 +1170,7 @@ function screenSettings() {
     '<div class="row"><button class="btn pri" data-act="backup">💾 گرفتن پشتیبان</button><button class="btn" data-act="restore">📂 بازیابی از فایل</button></div>' +
     '<div class="row" style="margin-top:8px"><button class="btn" data-act="export">📄 خروجی گزارش یادگیری این پروفایل</button></div>' +
     '<input type="file" id="restore-file" accept=".json,application/json,text/plain" style="display:none"></div>' +
-    '<div class="card"><h3>درباره</h3><p class="small muted">LINGUA AI نسخهٔ ' + esc(window.LinguaNative && window.LinguaNative.version ? window.LinguaNative.version() : "web") + ' — هستهٔ آموزشی. همهٔ درس‌ها آفلاین هستند و اطلاعات فقط روی همین دستگاه ذخیره می‌شود.</p></div>' +
+    '<div class="card"><h3>درباره</h3><p class="small muted">LINGUA AI نسخهٔ ' + esc(window.LinguaNative && window.LinguaNative.version ? window.LinguaNative.version() : "3.8.0") + ' — هستهٔ آموزشی. همهٔ درس‌ها آفلاین هستند و اطلاعات فقط روی همین دستگاه ذخیره می‌شود.</p></div>' +
     navBar("settings"));
 }
 function downloadText(name, mime, text) {
@@ -1196,6 +1201,7 @@ async function makeBackup() {
   const listenPos = {};
   const dailyPlan = {};
   const motivation = {};
+  const smart = {};
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -1211,6 +1217,9 @@ async function makeBackup() {
       } else if (k && (k === "lingua_motivation_v1" || k.startsWith("lingua_motivation_v1:"))) {
         const raw = localStorage.getItem(k);
         if (raw) { try { motivation[k] = JSON.parse(raw); } catch (e) {} }
+      } else if (k && k.startsWith("lingua_smart_v1:")) {
+        const raw = localStorage.getItem(k);
+        if (raw) { try { smart[k] = JSON.parse(raw); } catch (e) {} }
       }
     }
   } catch (e) {}
@@ -1218,6 +1227,7 @@ async function makeBackup() {
   data.listenPos = listenPos;
   data.dailyPlan = dailyPlan;
   data.motivation = motivation;
+  data.smart = smart;
   downloadText("lingua-ai-backup-" + todayKey() + ".json", "application/json", JSON.stringify(data));
 }
 async function restoreFromText(text) {
@@ -1267,6 +1277,15 @@ async function restoreFromText(text) {
       for (const k in data.motivation) {
         if (Object.prototype.hasOwnProperty.call(data.motivation, k) && (k === "lingua_motivation_v1" || k.startsWith("lingua_motivation_v1:")) && data.motivation[k] && typeof data.motivation[k] === "object") {
           localStorage.setItem(k, JSON.stringify(data.motivation[k]));
+        }
+      }
+    } catch (e) {}
+  }
+  if (data.smart && typeof data.smart === "object") {
+    try {
+      for (const k in data.smart) {
+        if (Object.prototype.hasOwnProperty.call(data.smart, k) && k.startsWith("lingua_smart_v1:") && data.smart[k] && typeof data.smart[k] === "object") {
+          localStorage.setItem(k, JSON.stringify(data.smart[k]));
         }
       }
     } catch (e) {}
@@ -1421,6 +1440,10 @@ function doCheck() {
   const q = currentQuestion(); if (!q) return;
   const ok = checkQuestion(q);
   if (ok === null) return;
+  if (!ok && S.type !== "placement" && window.LinguaSmart) {
+    const rightTxt = correctAnswerText(q);
+    if (rightTxt) window.LinguaSmart.ingestMistake({ en: rightTxt, fa: q.explain || q.prompt || "", source: S.type, sourceId: S.type === "lesson" ? S.f.lesson.id : "", sourceLabel: S.type === "lesson" ? S.f.lesson.titleFa : "آزمون" });
+  }
   if (S.type !== "placement" && window.LinguaWC) {
     const src = S.type === "lesson" ? "lesson" : S.type === "quiz" ? "quiz" : "exam";
     const lv = S.type === "lesson" ? S.f.level.id : S.L.id;
@@ -1454,6 +1477,7 @@ window.linguaBack = function () {
   const cel = document.querySelector(".celebrate"); if (cel) { cel.remove(); return "stay"; }
   const badge = document.querySelector(".badge-pop"); if (badge) { badge.remove(); return "stay"; }
   if (view.name === "profiles") return "exit";
+  if (window.LinguaSmartBack && window.LinguaSmartBack()) return "stay";
   if (window.LinguaMotivationBack && window.LinguaMotivationBack()) return "stay";
   if (window.LinguaAefBack && window.LinguaAefBack()) return "stay";
   if (window.LinguaPhase3Back && window.LinguaPhase3Back()) return "stay";

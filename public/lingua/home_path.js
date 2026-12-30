@@ -119,7 +119,7 @@
   function computeStepTargets() {
     const L = K.currentPathLevel();
     const nx = K.nextLesson();
-    const due = K.srsDue().length;
+    const due = (window.LinguaSmart && window.LinguaSmart.getDueCards) ? window.LinguaSmart.getDueCards().length : K.srsDue().length;
     const listenDlg = pickDialogueForUser(L.id, false);
     const speakDlg = pickDialogueForUser(L.id, true);
 
@@ -485,9 +485,10 @@
     K.render(
       K.topBar("LINGUA AI") +
       greeting +
-      (window.LinguaMotivation && window.LinguaMotivation.streakStripHtml ? window.LinguaMotivation.streakStripHtml(true) : "") +
       heroHtml +
+      (window.LinguaMotivation && window.LinguaMotivation.streakStripHtml ? window.LinguaMotivation.streakStripHtml(true) : "") +
       dailyCardHtml +
+      (window.LinguaSmart && window.LinguaSmart.homeWeeklyCardHtml ? window.LinguaSmart.homeWeeklyCardHtml() : "") +
       placementBanner +
       capHtml +
       pathPreviewHtml +
@@ -612,6 +613,7 @@
 
     const sectionTools = '<div class="card"><h3>🛠️ پیشرفت و ابزارها</h3><div class="grid2 tiles">' +
       '<button class="tile" data-go="placement"><span class="tic">🎯</span><b>آزمون تعیین سطح</b><span class="small muted">تشخیص سطح شروع</span></button>' +
+      '<button class="tile" data-go="weekly-report"><span class="tic">🗓️</span><b>گزارش هفتگی</b><span class="small muted">دقایق، خطاها و پیشنهاد</span></button>' +
       '<button class="tile" data-go="dashboard"><span class="tic">📊</span><b>داشبورد پیشرفت</b><span class="small muted">نمودارها و مهارت‌ها</span></button>' +
       '<button class="tile" data-go="progress"><span class="tic">📈</span><b>پیشرفت من</b><span class="small muted">آزمون‌ها و نقاط ضعف</span></button>' +
       '<button class="tile" data-go="missions"><span class="tic">🚀</span><b>مأموریت‌ها</b><span class="small muted">تمرین موقعیت واقعی</span></button>' +

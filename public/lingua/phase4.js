@@ -1267,11 +1267,7 @@ function translateTree(root) {
 window.LinguaP4AfterRender = function () {
   applyTeenTheme();
   const app = document.getElementById("app");
-  // focus bar on profile screens (not on profiles chooser)
-  if (K.P && !app.querySelector("#focusbar") && K.view.name !== "profiles" && K.view.name !== "home") {
-    const top = app.querySelector(".top");
-    if (top) top.insertAdjacentHTML("afterend", focusBarHtml());
-  }
+  // v3.8.0: Focus Pad is consolidated inside the compact «صدا» button on Practice screens (and stays in Settings).
   if (isEn()) { translateTree(app); document.querySelectorAll(".celebrate").forEach(translateTree); }
   updateTimerDisplays();
 };

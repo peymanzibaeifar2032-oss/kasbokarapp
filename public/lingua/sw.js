@@ -1,4 +1,4 @@
-const CACHE = "lingua-ai-pwa-3.7.1";
+const CACHE = "lingua-ai-pwa-3.8.0";
 const SHELL = [
   "/lingua/",
   "/lingua/index.html",
@@ -18,6 +18,7 @@ const SHELL = [
   "/lingua/worldclass.js",
   "/lingua/home_path.js",
   "/lingua/motivation.js",
+  "/lingua/smart_upgrade.js",
   "/lingua/data/glossary.js",
   "/lingua/data/missions.js",
   "/lingua/data/master_lessons_pre_a1_u1.js",
