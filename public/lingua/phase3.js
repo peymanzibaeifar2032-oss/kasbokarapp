@@ -203,6 +203,16 @@ window.LinguaAudioBarHtml = function () {
     '<span class="seg"><button type="button" data-p3="accent" data-v="us" class="' + (acc === "us" ? "on" : "") + '">🇺🇸 آمریکایی</button><button type="button" data-p3="accent" data-v="uk" class="' + (acc === "uk" ? "on" : "") + '">🇬🇧 بریتانیایی</button></span>' +
     '<span class="seg wc-speeds" dir="ltr" aria-label="سرعت پخش">' + SPEEDS.map(v => '<button type="button" data-p3="speed" data-v="' + v + '" class="' + (sp === v ? "on" : "") + '">' + (v === 1 ? "1.0" : v) + 'x</button>').join("") + '</span></div>';
 };
+/* 3.7.1: accent + playback speed controls live in Settings (and stay on Practice screens via the top bar). */
+window.LinguaAudioSettingsHtml = function () {
+  const bar = window.LinguaAudioBarHtml();
+  if (!bar) return "";
+  const focus = window.LinguaFocusBarHtml ? window.LinguaFocusBarHtml() : "";
+  return '<div class="card" id="audio-focus-settings"><h3>لهجه، سرعت پخش و پد تمرکز</h3>' +
+    '<div class="small muted" style="margin-bottom:6px">لهجه و سرعت پخش</div>' + bar +
+    (focus ? '<div class="small muted" style="margin:8px 0 6px">پد تمرکز (موسیقی آرام و زمان‌سنج)</div>' + focus : "") +
+    '</div>';
+};
 function applySpeed() { const p = P3(); K.Audio.setRate((p && +p.settings.rate) || 1); }
 
 /* ================= stress highlight ================= */

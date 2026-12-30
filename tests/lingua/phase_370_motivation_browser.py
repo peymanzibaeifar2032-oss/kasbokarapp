@@ -383,10 +383,10 @@ def main():
             # ---- 2. End-of-Day Celebration + Sound/Vibration Toggles ----
             page.evaluate("window.__vibCalls = []")
             for sid in ("review", "lesson", "listen", "speak"):
-                btn = page.locator(f"[data-hp-done='{sid}']")
-                if btn.count() > 0:
-                    btn.click()
-                    page.wait_for_timeout(120)
+                # 3.7.1: no manual ✓ button; steps complete only through real practice completion
+                page.evaluate(f"window.LinguaHomePath.onActivity('{sid}')")
+                page.evaluate("window.LinguaCore.go('home')")
+                page.wait_for_timeout(120)
 
             check(page.locator("#mot-celebrate").is_visible(), "Completing all 4 Daily Plan steps triggers end-of-day celebration")
             vib_count_1 = page.evaluate("window.__vibCalls.length")

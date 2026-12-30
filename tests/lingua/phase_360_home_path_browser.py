@@ -163,7 +163,9 @@ def main():
             # Return Home and mark lesson done -> progress updates & CTA advances to next pending step
             page.evaluate("window.LinguaCore.go('home')")
             page.wait_for_timeout(200)
-            page.locator("[data-hp-done='lesson']").click()
+            # 3.7.1: the manual ✓ button is gone; the lesson step completes only through real completion
+            page.evaluate("window.LinguaHomePath.onActivity('lesson')")
+            page.evaluate("window.LinguaCore.go('home')")
             page.wait_for_timeout(200)
             check(page.locator("[data-hp-row='lesson'].is-done").count() == 1, "Marking lesson done updates row to is-done")
             plan_txt_after = page.locator("#hp-daily-plan").inner_text()

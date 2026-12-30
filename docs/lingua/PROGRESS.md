@@ -1,3 +1,14 @@
+## LINGUA AI 3.7.1 — review fixes (30 Dec 2026)
+
+- **Daily plan:** removed the manual ✓ button. A step is done only through real practice completion (existing `onActivity` hooks). Each unfinished step has a calm «امروز رد می‌کنم» (English: Skip today). Skipped is stored separately from done, survives reload, is not offered by «ادامه بده», never triggers the end-of-day celebration, and records no activity, so it does not count toward the streak. Doing the real practice later turns a skipped step into done.
+- **Backup:** `lingua_motivation_v1:<profile>` (story, before/after, celebration settings) is exported and restored; the bare key `lingua_motivation_v1` is also covered. A legacy backup without motivation data leaves existing motivation data untouched. Monthly voice recordings (IndexedDB) stay out of backups, and the Backup section in Settings now shows a clear notice: «ضبط‌های ماهانهٔ صدا فقط روی همین گوشی ذخیره می‌شوند و داخل فایل پشتیبان نیستند.» (English equivalent when the UI is English).
+- **Home:** the accent/speed bar and the focus pad bar are no longer shown on Home; they remain on Practice screens and are also in a new Settings card «لهجه، سرعت پخش و پد تمرکز». Home order is title bar, greeting, streak strip, «ادامه بده» hero, then the daily plan. Step titles and subtitles wrap instead of being cut with ellipsis, in Persian RTL and English LTR at 390px.
+- **Placement prompt:** asked only once per profile and only before the learner has started (no placement, no lessons, activity, SRS or started daily-plan step). Once shown it is remembered (`placementPromptSeen`). It never opens while the end-of-day celebration is open, and the celebration never opens while the placement prompt is open.
+- Version 3.7.1, versionCode 28, cache `lingua-ai-pwa-3.7.1`. Existing progress, backups, lesson IDs and level IDs unchanged. AI Tutor access code unchanged and excluded from backups.
+- **Tests:** new `phase_371_review_fixes_browser.py`; `phase_360` and `phase_370` now complete steps through real completion instead of the removed ✓ button. All 11 suites pass on source web and public/lingua.
+- **Artifacts:** `shots/v371/home-390-dark.png`, `shots/v371/home-390-light.png`; APK `releases/LINGUA-AI-3.7.1-full.apk`.
+- **Not tested on real devices:** Android install/update, speaker, vibration, microphone; iPhone Safari home-screen install and offline use.
+
 # بازسازی عمیق درس‌ها (3.1.0 → Deep V2)
 
 آخرین به‌روزرسانی: ۶ دی ۱۴۰۵ / 27 Dec 2026 — **۱۱۴ از ۱۱۴ (همهٔ ۷ سطح کامل شد)**

@@ -522,3 +522,21 @@ img, svg{max-width:100%}
 .mot-ba-extra>summary{cursor:pointer;font-weight:700;padding:4px 0}
 .mot-ba-extra[open]>summary{margin-bottom:10px}
 .mot-ba-extra .mot-ba-card{margin:0;padding:0;border:0;box-shadow:none;background:transparent}
+
+
+/* ==================== v3.7.1: review fixes ==================== */
+.hp-step{flex-direction:column;align-items:stretch;gap:0}
+.hp-step-main{width:100%}
+.hp-step-title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.5}
+.hp-step-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.55}
+.hp-step-body{min-width:0}
+.hp-step-foot{display:flex;justify-content:flex-end;padding:0 10px 6px}
+.hp-step-skip{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;padding:6px 10px;min-height:36px;border-radius:10px;text-decoration:underline;text-underline-offset:3px}
+.hp-step-skip:hover,.hp-step-skip:active{color:var(--text);background:var(--card)}
+.hp-step.is-skipped{opacity:.78}
+.hp-step.is-skipped .hp-step-act{color:var(--muted)}
+[dir=ltr] .hp-step-main{text-align:left}
+[dir=ltr] .hp-step-foot{justify-content:flex-end}
+.backup-voice-note{margin:8px 0 10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.10);font-size:13.5px;font-weight:600;line-height:1.7}
+#audio-focus-settings .focusbar{margin:0}
+#audio-focus-settings .audiobar{margin:0}
