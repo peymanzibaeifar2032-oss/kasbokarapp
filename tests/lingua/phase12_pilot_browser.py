@@ -339,7 +339,7 @@ with sync_playwright() as pw:
         shot(lid + "-exam-unverified")
         code("test"); tutor(True, "درست است.")
         page.click('[data-master="exam-recheck"]')
-        page.wait_for_function("window.LinguaMasterDebug.state().exam.correct === 10")
+        page.wait_for_function("window.LinguaMasterDebug.state().exam.correct === 10 && !document.querySelector('[data-exam-unverified]')")
         check(lid + ": they can be checked online later and then count", page.locator("[data-exam-unverified]").count() == 0)
     tutor(True, "درست است.")
     check("an online exam accepts valid different translations", exam(A1, "This is my own different sentence", True)["c"] == 10)

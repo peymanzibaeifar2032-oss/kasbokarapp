@@ -150,7 +150,6 @@ def find_main_activity():
     env = os.environ.get("LINGUA_ANDROID_SRC", "").strip()
     cands = ([Path(env)] if env else []) + [
         HERE.parent / "android" / "app" / "src" / "main" / "java" / "com" / "peymanzibaeifar" / "linguaai" / "MainActivity.java",
-        Path("/workspace/lingua-ai/android/app/src/main/java/com/peymanzibaeifar/linguaai/MainActivity.java"),
     ]
     for c in cands:
         if c.is_file():

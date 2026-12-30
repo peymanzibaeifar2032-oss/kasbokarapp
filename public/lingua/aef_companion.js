@@ -116,6 +116,7 @@
     slowMode: false,   // explicit slow toggle (0.75x) vs userSavedRate()
     prevRate: null,    // user's previous Audio.rate to restore after playback
     showFa: true,
+    hideScript: false,
     playing: false,
     playIdx: -1,
     playToken: 0,
@@ -228,6 +229,7 @@
       S.tab = "listen";
       S.speed = userSavedRate();
       S.slowMode = false;
+      S.hideScript = false;
       S.rpRole = "B";
       S.rpStep = 0;
       S.rpRevealed = false;
@@ -373,7 +375,18 @@
       '</div>';
     }).join("");
 
-    return controls + '<div class="aef-turns">' + bubbles + '</div>';
+    const baHtml = (window.LinguaMotivation && window.LinguaMotivation.beforeAfterHtml)
+      ? window.LinguaMotivation.beforeAfterHtml(d.id, S.hideScript)
+      : "";
+    const scriptBody = S.hideScript
+      ? '<div class="card mot-blind-box" id="aef-blind-box">' +
+          '<div class="mot-blind-ico">🙈</div>' +
+          '<b>' + tr("حالت گوش دادن بدون متن فعال است", "Blind Listening Mode Active") + '</b>' +
+          '<p class="small muted" style="margin:6px 0 10px">' + tr("اول مکالمه را پخش کن و فقط با گوش بسنج چقدر می‌فهمی، سپس در بخش «قبل از تمرین» ثبت کن.", "Play the dialogue without reading first, then save your Before self-assessment above.") + '</p>' +
+          '<button type="button" class="btn" data-aef-act="toggle-blind">👁️ ' + tr("نمایش متن مکالمه", "Show Dialogue Script") + '</button>' +
+        '</div>'
+      : '<div class="aef-turns">' + bubbles + '</div>';
+    return controls + baHtml + scriptBody;
   }
 
   function renderRoleplayTab(d) {
@@ -564,7 +577,7 @@
     loadProgress,
     stopPlayback,
     recordDailyActivity: recordAefActivityDaily,
-    getState: () => ({ id: S.id, playing: S.playing, playIdx: S.playIdx, speed: S.speed, slowMode: S.slowMode, activeRate: activeRate() })
+    getState: () => ({ id: S.id, tab: S.tab, playing: S.playing, playIdx: S.playIdx, speed: S.speed, slowMode: S.slowMode, hideScript: S.hideScript, activeRate: activeRate() })
   };
 
   /* ---------------- Event Delegation ---------------- */
@@ -643,6 +656,7 @@
     if (act === "stop") { stopPlayback(); renderDialogue({ preserveScroll: true }); return; }
     if (act === "toggle-speed") { S.slowMode = !S.slowMode; renderDialogue({ preserveScroll: true }); return; }
     if (act === "toggle-fa") { S.showFa = !S.showFa; renderDialogue({ preserveScroll: true }); return; }
+    if (act === "toggle-blind") { S.hideScript = !S.hideScript; renderDialogue({ preserveScroll: true }); return; }
     if (act === "rp-reveal") { S.rpRevealed = true; renderDialogue({ preserveScroll: true }); return; }
     if (act === "rp-hide") { S.rpRevealed = false; renderDialogue({ preserveScroll: true }); return; }
     if (act === "rp-prev") {
