@@ -1,6 +1,8 @@
 /* LINGUA AI — offline learning core (phase 2) */
 (function () {
 "use strict";
+const APP_VERSION = "3.9.0";
+window.LINGUA_VERSION = APP_VERSION;
 const C = window.LINGUA_CONTENT;
 const LEVELS = C.levels;
 const ORDER = LEVELS.map(l => l.id);
@@ -474,7 +476,7 @@ function topBar(title, back) {
   return '<div class="top"><div class="brand">' + (back ? '<button class="btn ghost" data-go="' + back + '">›</button>' : '<div class="logo">L</div>') + '<span>' + esc(title) + '</span></div><div class="top-actions">' + soundBtn + (P ? '<button class="chip" data-go="profiles">' + esc(META.profiles[P.id].name) + ' ⇄</button>' : "") + '</div></div>';
 }
 function navBar(active) {
-  const items = [["home", "🏠", "خانه"], ["path", "🗺️", "مسیر"], ["practice", "🎯", "تمرین"], ["review", "🔁", "مرور"], ["settings", "⚙️", "تنظیمات"]];
+  const items = [["home", "🏠", "خانه"], ["speaking", "🎤", "مکالمه"], ["path", "🗺️", "مسیر"], ["practice", "🎯", "تمرین"], ["review", "🔁", "مرور"], ["settings", "⚙️", "تنظیمات"]];
   return '<nav class="nav"><div class="in">' + items.map(it => '<button data-go="' + it[0] + '" class="' + (active === it[0] ? "on" : "") + '"><span class="ic">' + it[1] + '</span><span>' + esc(t(it[2])) + '</span></button>').join("") + '</div></nav>';
 }
 function render(html, opts) { $app.innerHTML = html; if (!(opts && opts.preserveScroll)) window.scrollTo(0, 0); if (window.LinguaP4AfterRender) window.LinguaP4AfterRender(); }
@@ -500,6 +502,7 @@ async function route() {
   switch (view.name) {
     case "profiles": return screenProfiles();
     case "home": return screenHome();
+    case "speaking": if (window.LinguaSpeaking && window.LinguaSpeaking.open) { window.LinguaSpeaking.open(); return; } return screenHome();
     case "path": return screenPath();
     case "practice": return window.LinguaHomePath ? window.LinguaHomePath.renderPractice() : screenHome();
     case "level": return screenLevel(view.level);
@@ -894,7 +897,24 @@ async function lessonNext() {
 }
 async function finishLesson() {
   const l = S.f.lesson;
-  const first = !(P.lessons[l.id] && P.lessons[l.id].done);
+  const alreadyDone = !!(P.lessons[l.id] && P.lessons[l.id].done);
+  const pronState = (P.lessonPron && P.lessonPron[l.id]) || null;
+  if (!alreadyDone && !S.pronGateDone && !(pronState && (pronState.passed || pronState.skipped)) && window.LinguaSpeaking && window.LinguaSpeaking.openLessonPronGate) {
+    const items = [];
+    (l.vocab || []).slice(0, 2).forEach(v => { const item = typeof v === "string" ? VOCAB[v] : v; if (item && item.en) items.push({ en: item.ex || item.en, fa: item.exFa || item.fa || "" }); });
+    if (!items.length && l.dialogue && l.dialogue.lines && l.dialogue.lines.length) items.push({ en: l.dialogue.lines[0].en, fa: l.dialogue.lines[0].fa || "" });
+    if (items.length) {
+      window.LinguaSpeaking.openLessonPronGate(l.id, l.titleFa || l.id, items, async (res) => {
+        if (!P.lessonPron) P.lessonPron = {};
+        P.lessonPron[l.id] = { passed: !!res.passed, skipped: !!res.skipped, score: res.score || 0, at: Date.now() };
+        S.pronGateDone = true;
+        await save();
+        finishLesson();
+      });
+      return;
+    }
+  }
+  const first = !alreadyDone;
   const score = S.answered ? S.correct / S.answered * 100 : 100;
   P.lessons[l.id] = { done: true, at: Date.now(), score: Math.max(score, (P.lessons[l.id] && P.lessons[l.id].score) || 0) };
   await save();
@@ -1169,7 +1189,7 @@ function screenSettings() {
     '<div class="row"><button class="btn pri" data-act="backup">💾 گرفتن پشتیبان</button><button class="btn" data-act="restore">📂 بازیابی از فایل</button></div>' +
     '<div class="row" style="margin-top:8px"><button class="btn" data-act="export">📄 خروجی گزارش یادگیری این پروفایل</button></div>' +
     '<input type="file" id="restore-file" accept=".json,application/json,text/plain" style="display:none"></div>' +
-    '<div class="card"><h3>درباره</h3><p class="small muted">LINGUA AI نسخهٔ ' + esc(window.LinguaNative && window.LinguaNative.version ? window.LinguaNative.version() : "3.8.1") + ' — هستهٔ آموزشی. همهٔ درس‌ها آفلاین هستند و اطلاعات فقط روی همین دستگاه ذخیره می‌شود.</p></div>' +
+    '<div class="card"><h3>درباره</h3><p class="small muted">LINGUA AI نسخهٔ ' + esc(window.LinguaNative && window.LinguaNative.version ? window.LinguaNative.version() : APP_VERSION) + ' — هستهٔ آموزشی. همهٔ درس‌ها آفلاین هستند و اطلاعات فقط روی همین دستگاه ذخیره می‌شود.</p></div>' +
     navBar("settings"));
 }
 function downloadText(name, mime, text) {
@@ -1478,6 +1498,7 @@ async function sessionNext() {
 window.linguaBack = function () {
   const cel = document.querySelector(".celebrate"); if (cel) { cel.remove(); return "stay"; }
   const badge = document.querySelector(".badge-pop"); if (badge) { badge.remove(); return "stay"; }
+  if (window.LinguaSpeaking && window.LinguaSpeaking.handleBack && window.LinguaSpeaking.handleBack()) return "stay";
   if (view.name === "profiles") return "exit";
   if (window.LinguaSmartBack && window.LinguaSmartBack()) return "stay";
   if (window.LinguaMotivationBack && window.LinguaMotivationBack()) return "stay";
@@ -1490,6 +1511,7 @@ window.linguaBack = function () {
 };
 
 window.LinguaCore = {
+  VERSION: APP_VERSION,
   get P() { return P; }, get META() { return META; }, get S() { return S; }, get view() { return view; },
   save, go, route, render, topBar, navBar, toast, esc, faNum, pct, en, audioBtns, sayBtn, shuffle, levelById, levelIndex,
   currentPathLevel, confirmedLevel, Audio, LEVELS, VOCAB, VBY, C, normEn, todayKey, kvGet, kvSet, downloadText, celebrate, applyTheme,

@@ -48,7 +48,8 @@ function audio4(text){
     '<button type="button" data-say="' + a + '" data-slow="0" data-accent="us" title="آمریکایی عادی">🇺🇸🔊</button>' +
     '<button type="button" data-say="' + a + '" data-slow="1" data-accent="us" title="آمریکایی آهسته">🇺🇸🐢</button>' +
     '<button type="button" data-say="' + a + '" data-slow="0" data-accent="uk" title="بریتانیایی عادی">🇬🇧🔊</button>' +
-    '<button type="button" data-say="' + a + '" data-slow="1" data-accent="uk" title="بریتانیایی آهسته">🇬🇧🐢</button></span>';
+    '<button type="button" data-say="' + a + '" data-slow="1" data-accent="uk" title="بریتانیایی آهسته">🇬🇧🐢</button>' +
+    '<button type="button" data-sp-practice="' + a + '" title="تمرین تلفظ با صدا" aria-label="تمرین تلفظ با صدا">🎤</button></span>';
 }
 function isLatin(t){ return /[A-Za-z]/.test(t) && !/[\u0600-\u06FF]/.test(t); }
 function opt(t){ return isLatin(t) ? '<span dir="ltr" style="unicode-bidi:isolate">' + esc(t) + "</span>" : esc(t); }
@@ -157,7 +158,7 @@ function vocabHtml(L){
   if (L.vocab && L.vocab.length) {
     html += "<h3>کاربرد واژه‌ها و هم‌نشینی</h3><p class='small'>هم‌نشینی یعنی کلمه‌هایی که انگلیسی‌زبان‌ها معمولاً کنار هم می‌آورند. ترکیب را کامل یاد بگیر، نه فقط یک کلمه.</p>";
     L.vocab.forEach(function(v){
-      html += '<details class="card" data-vocab="' + esc(v.word) + '"><summary><b>' + opt(v.word) + "</b> — " + esc(v.fa) + "</summary><p>" + esc(v.usageFa) + "</p>" + enBlock(v.usageEn, "vocab") + v.collocations.map(pairRow).join("") + "</details>";
+      html += '<details class="card" data-vocab="' + esc(v.word) + '"><summary><b>' + opt(v.word) + "</b> — " + esc(v.fa) + '</summary><div class="row" style="margin:6px 0"><button type="button" class="btn small" data-sp-practice="' + esc(v.word) + '" data-sp-fa="' + esc(v.fa) + '">🎤 تمرین تلفظ واژه</button></div><p>' + esc(v.usageFa) + "</p>" + enBlock(v.usageEn, "vocab") + v.collocations.map(pairRow).join("") + "</details>";
     });
   }
   if (L.nearSynonyms && L.nearSynonyms.length) {
@@ -242,6 +243,7 @@ function dialogueHtml(L){
   const show = M.showFa !== false;
   const full = d.lines.map(function(l){ return l.en; }).join(" ");
   let html = '<div class="card" data-master-part="dialogue" data-wc-listen="lesson:' + esc(L.id) + '"><h2>' + esc(d.titleFa) + '</h2><div class="row">' +
+    '<button type="button" class="btn pri" data-sp-dlg-master="' + esc(L.id) + '">🎭 نقش‌آفرینی صوتی این مکالمه</button>' +
     '<button class="btn" data-say="' + esc(full) + '" data-slow="0" data-accent="us">▶️ پخش عادی</button>' +
     '<button class="btn" data-say="' + esc(full) + '" data-slow="1" data-accent="us">🐢 پخش آهسته</button>' +
     '<button class="btn ghost wc-old-toggle" data-master="toggle-fa">' + (show ? "پنهان کردن ترجمه" : "نمایش ترجمه") + "</button></div>";
@@ -326,7 +328,7 @@ function examHtml(L){
     return '<div class="card" data-master-part="exam"><h2>نتیجهٔ ' + esc(title) + '</h2><p data-exam-score="' + ex.correct + '">پاسخ درست: ' + fa(ex.correct) + " از " + fa(total) + (M.final ? " · " + fa(Math.round(ex.correct / total * 100)) + "٪" : "") + "</p>" + unverifiedHtml(ex) +
       '<div class="feedback ' + (pass?"good":"wrong") + '">' + (pass ? "قبول شدی. حد نصاب ۸۰٪ است." : unverifiedOf(ex).length && ex.correct + unverifiedOf(ex).length >= need ? "نتیجه هنوز قطعی نیست. پاسخ‌های بررسی‌نشده را آنلاین بررسی کن یا آزمون را دوباره بده." : "قبول نشدی. برای قبولی حداقل " + fa(need) + " پاسخ درست لازم است.") + "</div>" + (M.final ? finalNoteHtml(pass) : "") +
       (ex.wrongNotes.length ? "<h3>اشتباه‌هایی که به مرور اضافه شد</h3>" + ex.wrongNotes.map(function(n){ return '<p class="small">' + esc(n) + "</p>"; }).join("") : "") +
-      '<button class="btn" data-master="exam-retry">آزمون دوباره</button></div>' + (!M.final && window.LinguaSmart ? window.LinguaSmart.roleplayCardHtml({ contextType: "lesson", id: L.id }) : "");
+      '<button class="btn" data-master="exam-retry">آزمون دوباره</button></div>' + (function(){ if (M.final) return ""; const p = bag(), prevL = (p.lessons && p.lessons[L.id]) || {}, pr = (p.masterPron && p.masterPron[L.id]) || null; if (ex.correct < passMark(L) || prevL.done || (pr && (pr.passed || pr.skipped))) return ""; return '<div class="card" id="master-pron-gate" style="margin-top:10px;border:1px solid var(--warn)"><h3>🎤 شرط تکمیل درس: آزمون کوتاه تلفظ</h3><p class="small">تا بخش تلفظ این درس را قبول نشوی، درس کامل‌شده حساب نمی‌شود.</p><div class="row"><button type="button" class="btn pri" data-master="pron-check">🎤 انجام آزمون تلفظ درس</button><button type="button" class="btn" data-master="pron-skip">میکروفون کار نمی‌کند — رد شدن از بخش صدا</button></div></div>'; })() + (!M.final && window.LinguaSmart ? window.LinguaSmart.roleplayCardHtml({ contextType: "lesson", id: L.id }) : "");
   }
   const q = L.exam[ex.i];
   const st = ex.state || (ex.state = {});
@@ -403,14 +405,14 @@ function renderMaster(){
   K.render(K.topBar(L.titleFa, "level:" + levelOf(L)) + '<div class="small muted">' + esc(L.titleEn) + " · درس عمیق " + esc(levelLabel(L)) + "</div>" + tabs(M.part) + body + navParts() + K.navBar("path"));
 }
 /* opens a lesson at a given part/exercise (used by the 5-minute launchpad to continue where the learner stopped) */
-function openMasterAt(id, part, ex){
+async function openMasterAt(id, part, ex){ if (!lessons()[id] && window.LinguaDataLoader) await window.LinguaDataLoader.ensureLevelForId(id); if (!lessons()[id]) return;
   openMaster(id);
   const L = lessons()[id];
   M.part = Math.max(0, Math.min(PARTS.length - 1, part || 0));
   M.ex = Math.max(0, Math.min(L.exercises.length - 1, ex || 0));
   renderMaster();
 }
-function openMaster(id){
+async function openMaster(id){ if (!lessons()[id] && window.LinguaDataLoader) await window.LinguaDataLoader.ensureLevelForId(id); if (!lessons()[id]) return;
   M = { id:id, part:0, ex:0, exState:{}, comp:{}, rcomp:{}, speak:{}, speakFb:{}, write:{}, writeFb:{}, showFa:true, exam:null };
   renderMaster();
 }
@@ -588,11 +590,14 @@ async function finishExam(){
   if (M.final) await saveFinal(L, ex);
   else {
     const p = bag(), prevM = p.masterLessons[L.id] || {}, need = passMark(L);
+    if (!p.masterPron) p.masterPron = {};
     p.masterLessons[L.id] = Object.assign({}, prevM, { examScore: ex.correct, examAt: Date.now(), passed: ex.correct >= need || !!prevM.passed });
     if (ex.correct >= need) {
       const prev = p.lessons[L.id] || {};
-      p.lessons[L.id] = { done: true, at: prev.at || Date.now(), score: Math.max(Math.round(ex.correct / L.exam.length * 100), prev.score || 0) };
-    if (window.LinguaHomePath) window.LinguaHomePath.onActivity("lesson", L.id);
+      const alreadyDone = !!prev.done;
+      const pronOk = !!(p.masterPron[L.id] && (p.masterPron[L.id].passed || p.masterPron[L.id].skipped));
+      p.lessons[L.id] = { done: alreadyDone || pronOk, at: prev.at || Date.now(), score: Math.max(Math.round(ex.correct / L.exam.length * 100), prev.score || 0) };
+      if ((alreadyDone || pronOk) && window.LinguaHomePath) window.LinguaHomePath.onActivity("lesson", L.id);
     }
   }
   if (unverifiedOf(ex).length) pendingOf(L.id, true).exam = { answers: ex.answers.map(function(a){ return Object.assign({}, a); }), correct: ex.correct, wrongNotes: ex.wrongNotes, at: ex.at };
@@ -683,7 +688,7 @@ function srsHtml(){
   });
   return html + "</div>";
 }
-function injectChrome(){
+function injectChrome(){ if (K.view && K.view.name === "level" && K.view.level && window.LinguaDataLoader) window.LinguaDataLoader.ensureLevel(K.view.level);
   const app = document.getElementById("app");
   if (!app || !K.P) return;
   if (K.view && K.view.name === "level" && K.view.level) {
@@ -729,10 +734,13 @@ window.LinguaP4AfterRender = function(){
 };
 document.addEventListener("click", async function(e){
   const lessonBtn = e.target.closest("[data-lesson]");
-  if (lessonBtn && lessons()[lessonBtn.getAttribute("data-lesson")]) {
-    e.preventDefault(); e.stopPropagation();
-    openMaster(lessonBtn.getAttribute("data-lesson"));
-    return;
+  if (lessonBtn) {
+    const lid = lessonBtn.getAttribute("data-lesson");
+    if (lessons()[lid] || (window.LinguaDataLoader && window.LinguaDataLoader.isMasterId(lid))) {
+      e.preventDefault(); e.stopPropagation();
+      if (!lessons()[lid] && window.LinguaDataLoader) await window.LinguaDataLoader.ensureLevelForId(lid);
+      if (lessons()[lid]) { openMaster(lid); return; }
+    }
   }
   const levelExam = e.target.closest("[data-exam]");
   if (levelExam && finals()[levelExam.getAttribute("data-exam")]) { e.preventDefault(); e.stopPropagation(); openFinal(levelExam.getAttribute("data-exam")); return; }
@@ -740,7 +748,37 @@ document.addEventListener("click", async function(e){
   if (!btn) return;
   e.preventDefault(); e.stopPropagation();
   const act = btn.getAttribute("data-master");
-  if (act === "open-review") { M = { id: "review", unit: btn.getAttribute("data-unit"), comp: {} }; K.render(reviewHtml()); return; }
+  if (act === "open-review") { const u = btn.getAttribute("data-unit"); if (window.LinguaDataLoader) await window.LinguaDataLoader.ensureLevelForId(u); M = { id: "review", unit: u, comp: {} }; K.render(reviewHtml()); return; }
+  if (act === "pron-check") {
+    const L = cur(); if (!L || M.final) return;
+    const items = [];
+    if (L.dialogue && L.dialogue.lines && L.dialogue.lines.length) L.dialogue.lines.slice(0, 2).forEach(x => items.push({ en: x.en, fa: x.fa || "" }));
+    if (!items.length && L.examples && L.examples.length) L.examples.slice(0, 2).forEach(x => items.push({ en: x.en, fa: x.fa || "" }));
+    if (window.LinguaSpeaking && window.LinguaSpeaking.openLessonPronGate) {
+      window.LinguaSpeaking.openLessonPronGate(L.id, L.titleFa || L.id, items, async function (res) {
+        const p = bag(); if (!p.masterPron) p.masterPron = {};
+        p.masterPron[L.id] = { passed: !!res.passed, skipped: !!res.skipped, score: res.score || 0, at: Date.now() };
+        const prevL = p.lessons[L.id] || {};
+        p.lessons[L.id] = { done: true, at: Date.now(), score: prevL.score || 100 };
+        if (window.LinguaHomePath) window.LinguaHomePath.onActivity("lesson", L.id);
+        await K.save();
+        draw();
+      });
+    }
+    return;
+  }
+  if (act === "pron-skip") {
+    const L = cur(); if (!L || M.final) return;
+    const p = bag(); if (!p.masterPron) p.masterPron = {};
+    p.masterPron[L.id] = { passed: false, skipped: true, score: 0, at: Date.now() };
+    const prevL = p.lessons[L.id] || {};
+    p.lessons[L.id] = { done: true, at: Date.now(), score: prevL.score || 100 };
+    if (window.LinguaHomePath) window.LinguaHomePath.onActivity("lesson", L.id);
+    await K.save();
+    K.toast("بخش صدا رد شد و درس کامل‌شده ثبت شد.");
+    draw();
+    return;
+  }
   if (act === "open-final") { openFinal(btn.getAttribute("data-level-id")); return; }
   if (act === "open-pending") { openMasterAt(btn.getAttribute("data-id"), 7); return; }
   if (act === "save-code") {

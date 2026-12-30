@@ -134,33 +134,50 @@ const Voice = {
   async startListening(id, cb) {
     const st = this.speechStatus();
     if (!st.available) { cb({ error: "unavailable" }); return false; }
-    const ok = await this.ensureMic("speech");
-    if (!ok) { cb({ error: "no_permission" }); return false; }
     const accent = (K.P && K.P.settings.accent) || "us";
     this.listenId = id; this.listenCb = cb;
     if (isNative()) {
+      const ok = await this.ensureMic("speech");
+      if (!ok) { cb({ error: "no_permission" }); return false; }
       const r = N().startListening(accent, id);
       if (typeof r === "string" && r.startsWith("ERR:")) { cb({ error: r.slice(4) }); return false; }
       return true;
     }
     try {
+      if (this.recog) { try { this.recog.abort ? this.recog.abort() : this.recog.stop(); } catch (e) { } this.recog = null; }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const r = new SR();
       r.lang = accent === "uk" ? "en-GB" : "en-US";
-      r.maxAlternatives = 5; r.interimResults = true;
+      r.maxAlternatives = 5; r.interimResults = true; r.continuous = false;
+      let settled = false;
       r.onresult = ev => {
         const last = ev.results[ev.results.length - 1];
         const alts = []; const conf = [];
-        for (let i = 0; i < last.length; i++) { alts.push(last[i].transcript); conf.push(Math.round(last[i].confidence * 100) / 100); }
+        for (let i = 0; i < last.length; i++) { alts.push(last[i].transcript); conf.push(Math.round((last[i].confidence || 0) * 100) / 100); }
+        if (last.isFinal) { settled = true; if (this.recog === r) this.recog = null; }
         cb(last.isFinal ? { result: { text: alts[0] || "", alternatives: alts, confidence: conf } } : { partial: alts[0] || "" });
       };
-      r.onerror = ev => cb({ error: ev.error === "not-allowed" ? "no_permission" : String(ev.error || "client").replace(/-/g, "_") });
-      r.start();
+      r.onerror = ev => {
+        if (settled) return;
+        settled = true;
+        if (this.recog === r) this.recog = null;
+        const code = (ev && ev.error) ? String(ev.error) : "client";
+        const mapped = (code === "not-allowed" || code === "service-not-allowed") ? "no_permission" : (code === "no-speech" ? "speech_timeout" : code.replace(/-/g, "_"));
+        cb({ error: mapped });
+      };
+      r.onend = () => {
+        if (this.recog === r) this.recog = null;
+        if (!settled) { settled = true; cb({ error: "no_match" }); }
+      };
       this.recog = r;
+      r.start();
       return true;
     } catch (e) { cb({ error: "start_failed" }); return false; }
   },
-  stopListening() { if (isNative()) N().stopListening(); else if (this.recog) try { this.recog.stop(); } catch (e) { } }
+  stopListening() {
+    if (isNative()) { try { N().stopListening(); } catch (e) { } }
+    else if (this.recog) { const r = this.recog; this.recog = null; try { r.stop(); } catch (e) { } }
+  }
 };
 function handleNative(kind, id, state, text) {
   if (kind === "micPermission") {
@@ -271,7 +288,31 @@ function shadowHtml(target, id) {
 }
 window.LinguaShadowHtml = shadowHtml;
 
-function toks(s) { return String(s || "").toLowerCase().replace(/[’‘\u0060]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim().split(" ").filter(Boolean); }
+const CONTRACTIONS = {
+  "i'm": "i am", "you're": "you are", "we're": "we are", "they're": "they are",
+  "he's": "he is", "she's": "she is", "it's": "it is", "that's": "that is",
+  "there's": "there is", "what's": "what is", "who's": "who is", "let's": "let us",
+  "don't": "do not", "doesn't": "does not", "didn't": "did not",
+  "can't": "cannot", "won't": "will not", "wouldn't": "would not",
+  "couldn't": "could not", "shouldn't": "should not",
+  "isn't": "is not", "aren't": "are not", "wasn't": "was not", "weren't": "were not",
+  "haven't": "have not", "hasn't": "has not", "hadn't": "had not",
+  "i've": "i have", "you've": "you have", "we've": "we have", "they've": "they have",
+  "i'll": "i will", "you'll": "you will", "he'll": "he will", "she'll": "she will", "we'll": "we will", "they'll": "they will",
+  "i'd": "i would", "you'd": "you would", "we'd": "we would", "they'd": "they would"
+};
+function toks(s) {
+  const raw = String(s || "").toLowerCase().replace(/[’‘\u0060]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!raw) return [];
+  const out = [];
+  raw.split(" ").forEach(w => {
+    const clean = w.replace(/^'+|'+$/g, "");
+    if (!clean) return;
+    if (CONTRACTIONS[clean]) CONTRACTIONS[clean].split(" ").forEach(x => out.push(x));
+    else out.push(clean);
+  });
+  return out;
+}
 function alignWords(target, said) {
   const T = toks(target), H = toks(said);
   const n = T.length, m = H.length;
@@ -1217,5 +1258,5 @@ document.addEventListener("keydown", (e) => {
 });
 
 settingsAll().then(s => { onlineCfg = s; if (s.url) OnlineAI.health().then(() => { if (["settings", "tutor"].includes(K.view.name)) K.route(); }); else if (["settings", "tutor"].includes(K.view.name)) K.route(); });
-window.LinguaPhase3Debug = { applySpeed, SPEEDS, compareHtml, OnlineAI, quotaUsed, Voice, shadow, tutorState, LP, detectMistakes, alignWords, syllables, playlist, lessonPlaylist, aefPlaylist, onlineChat, get onlineCfg() { return onlineCfg; } };
+window.LinguaPhase3Debug = { toks, soundPitfalls,  applySpeed, SPEEDS, compareHtml, OnlineAI, quotaUsed, Voice, shadow, tutorState, LP, detectMistakes, alignWords, syllables, playlist, lessonPlaylist, aefPlaylist, onlineChat, get onlineCfg() { return onlineCfg; } };
 })();

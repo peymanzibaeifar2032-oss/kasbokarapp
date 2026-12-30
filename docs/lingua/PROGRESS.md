@@ -625,3 +625,28 @@
 - **4) Home Layout Order:** Reordered Home top so the «ادامه بده» hero card sits strictly above the 7-day calm week strip (`hero.bottom <= weekStrip.top` at 390px).
 - **5) Simple Weekly Report:** Added «گزارش هفتگی ساده» reachable from Home and Practice showing 7-day practice minutes, consolidated phrases, top recurring mistakes with direct Smart Review link, and 1 calm next-week recommendation. Included in backup export & restore while preserving all legacy backups (`3.5.x`–`3.7.1`).
 - **Verification:** All 11 automated browser suites passed 100% on both `web/` and `public/lingua/`, 5 mobile 390px screenshots verified, signed APK `LINGUA-AI-3.8.0-full.apk` built and verified (`e4cc18a028edc41e68ebcff7eaec771ce92852aa9beea1d2476a46361b3768c9`).
+
+## v3.9.0 — Unified Voice Conversation Hub («مکالمه با صدا») & Lazy Per-Level Loading (2026-12-30)
+- **Version & Cache:** `3.9.0`, `CACHE = "lingua-ai-pwa-3.9.0"`, Android `versionCode 31` / `versionName "3.9.0"`.
+- **Unified «🎤 مکالمه با صدا» Hub (`web/speaking.js`):**
+  - Prominent «🎤 مکالمه با صدا — گوش کن و خودت بگو» entry button on Home + dedicated «🎤 مکالمه» bottom navigation tab (6-tab 390px-safe nav).
+  - Android hardware Back button (`window.linguaBack` -> `LinguaSpeaking.handleBack()`) closes sub-screens and Speaking Studio cleanly without exiting the app.
+  - Unified 5-tab hub combining Repeat Sentences (`تکرار جمله`), Roleplay (`نقش‌آفرینی` — Guided with text -> Blind without text), Shadowing (`سایه‌گویی`), Pronunciation Lab (`آزمایشگاه تلفظ`), and Coach / Open Roleplay (`مربی`).
+- **Microphone & Honest Word-Match Scoring (`web/phase3.js`, `web/speaking.js`):**
+  - Fixed browser `Voice.startListening` (removed unclosed `getUserMedia`/`MediaRecorder` lock, added `onend` no-hang guard, clean double-start abort).
+  - Added contraction normalization (`I'm` <-> `I am`, `don't` <-> `do not`, etc.) in `toks()` / `alignWords()`.
+  - Color-coded right (green) / missed (red) / extra (amber) words + `🐢 پخش آهسته` (0.7x slow playback) + honest label «تطبیق کلمات گفته‌شده» (never «ارزیابی لهجه»).
+  - Weak sentences & weak sound patterns automatically saved to profile (`P.speaking`) + deduplicated Smart Review SRS queue (included in backup & restore).
+- **Every Lesson Word, Sentence & Dialogue + Pronunciation Pass Gate (`web/master_lesson.js`, `web/app.js`):**
+  - Added one-tap `🎤` voice-practice triggers to every vocabulary word, example sentence, collocation, reading paragraph, and dialogue line, plus `🎭 نقش‌آفرینی صوتی این مکالمه`.
+  - Newly completed lessons require passing a short pronunciation check, with a calm always-available fallback «میکروفون کار نمی‌کند — رد شدن از بخش صدا». Previously completed lessons are never un-completed.
+- **Stage 1 Fresh Dialogues (`web/data/speaking_dialogues_v390.js`):**
+  - Added **21** brand-new everyday dialogues (**3 per level** across `Pre-A1`..`C2`, **180** new turns, 0 duplicate titles/lines).
+  - Exact verified counts: **8,569 -> 8,749** sentences (+180), **125 -> 146** dialogues (+21).
+- **On-Demand Per-Level Lazy Loading (`web/data_loader.js`):**
+  - Removed 38 eager `master_lessons_*_u*.js` startup script tags (~4.45 MB saved at boot); each level loads on demand while `sw.js` precaches all chunks and Android bundles all assets locally for 100% offline use.
+- **Single Source of Truth, Automatic Version & Test Hygiene:**
+  - `tools/sync_all.sh` syncs `web/` -> `android/app/src/main/assets/web/`, `pwa-lingua/`, and `public/lingua/` with `diff -rq` verification.
+  - About page reads automatically from `window.LINGUA_VERSION`.
+  - Archived 50 legacy scratch test files into `tests/archive/`.
+  - All 12 browser test suites (including new `phase_390_speaking_hub_browser.py` 38/38) + `aef_companion_audit.cjs` passed 100% on both `web/` and `public/lingua/`.
