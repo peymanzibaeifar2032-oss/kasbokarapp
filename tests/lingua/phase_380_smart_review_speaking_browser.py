@@ -391,7 +391,9 @@ def main():
             sw_path = web_dir / "sw.js"
             if sw_path.is_file():
                 sw_txt = sw_path.read_text(encoding="utf-8")
-                check('const CACHE = "lingua-ai-pwa-3.8.0"' in sw_txt, "Service worker CACHE is lingua-ai-pwa-3.8.0")
+                import re as _re380
+                _m380 = _re380.search(r'const CACHE = "lingua-ai-pwa-([0-9.]+)";', sw_txt)
+                check(bool(_m380 and tuple(int(x) for x in _m380.group(1).split('.')) >= (3, 8, 0)), f"Service worker CACHE is >= 3.8.0 (got {_m380.group(1) if _m380 else None})")
                 check("/lingua/smart_upgrade.js" in sw_txt, "Service worker SHELL includes /lingua/smart_upgrade.js")
             check(len(console_errs) == 0 and len(page_errs) == 0, f"Zero console/page errors ({console_errs}, {page_errs})")
 

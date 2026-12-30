@@ -37,8 +37,8 @@ let lastActivity = Date.now(), lastTick = Date.now(), unsavedSec = 0;
 setInterval(() => {
   const now = Date.now();
   const dt = (now - lastTick) / 1000; lastTick = now;
-  if (!K.P || document.hidden || dt <= 0 || dt > 60) return;
-  if (now - lastActivity > 120000) return; // idle: not counted
+  if (!K.P || document.hidden || document.visibilityState !== "visible" || dt <= 0 || dt > 60) return;
+  if (now - lastActivity > 60000) return; // idle (>60s): not counted
   const s = P4(); const k = dayKey();
   s.study[k] = (s.study[k] || 0) + dt;
   unsavedSec += dt;

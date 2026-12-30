@@ -689,7 +689,19 @@
     if (act === "rp-finish") {
       stopPlayback();
       patchItemProgress(d.id, { roleplayDone: true, completed: true });
-      if (window.LinguaSmart) { window.LinguaSmart.ingestConversation(d); window.LinguaSmart.logMinutes(4); }
+      if (window.LinguaSmart) {
+        window.LinguaSmart.ingestConversation(d);
+        if (window.LinguaSmart.recordRoleplayHistory) {
+          window.LinguaSmart.recordRoleplayHistory({
+            contextId: d.id,
+            contextType: "dialogue",
+            title: d.titleFa || d.titleEn,
+            turns: Array.isArray(d.turns) ? d.turns.length : 0,
+            mode: "offline",
+            mistakesCount: 0
+          });
+        }
+      }
       if (window.LinguaHomePath) window.LinguaHomePath.onActivity("speak", d.id);
       recordAefActivityOnce(d.id);
       K.toast(tr("عالی! نقش‌آفرینی این مکالمه ثبت شد.", "Awesome! Roleplay completed."));
@@ -699,13 +711,16 @@
     if (act === "quiz-check") {
       S.quizChecked = true;
       let sc = 0;
-      if (window.LinguaSmart) { window.LinguaSmart.ingestConversation(d); window.LinguaSmart.logMinutes(3); }
+      if (window.LinguaSmart) { window.LinguaSmart.ingestConversation(d); }
       S.quizItems.forEach((q, qi) => {
         if (S.quizChoices[qi] === q.answer) sc++;
         else if (window.LinguaSmart && q && Array.isArray(q.options)) {
+          const rightEn = q.options[q.answer] || "";
+          const matchLine = ((d.phrases || []).concat(d.turns || [])).find((it) => it && it.en && String(it.en).trim().toLowerCase() === String(rightEn).trim().toLowerCase());
           window.LinguaSmart.ingestMistake({
-            en: q.options[q.answer] || "",
-            fa: q.explainFa || q.qFa || "",
+            en: rightEn,
+            meaningFa: (matchLine && matchLine.fa) ? matchLine.fa : "",
+            explainFa: q.explainFa || q.qFa || "",
             wrong: q.options[S.quizChoices[qi]] || "",
             source: "dialogue",
             sourceId: d.id,
