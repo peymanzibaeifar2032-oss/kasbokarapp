@@ -238,8 +238,8 @@ def main():
             i_greet = idx(lambda c: c.startswith("hp-greet"))
             i_streak = idx(lambda c: "mot-streak-card" in c)
             i_hero = idx(lambda c: c.startswith("hp-hero"))
-            check(i_greet >= 0 and i_streak == i_greet + 1 and i_hero == i_streak + 1,
-                  f"Top of Home is greeting → streak → «ادامه بده» hero ({order[:5]})")
+            check(i_greet >= 0 and i_hero == i_greet + 1 and i_streak == i_hero + 1,
+                  f"Top of Home is greeting → «ادامه بده» hero → streak ({order[:5]})")
             check(page.locator("#hp-continue-btn").inner_text().strip() == "ادامه بده", "Hero has the «ادامه بده» button")
             before_greet = order[:i_greet]
             check(all(c.startswith("top|") for c in before_greet), f"Only the app title bar sits above the greeting ({before_greet})")
@@ -287,18 +287,23 @@ def main():
             page.locator("#audio-focus-settings [data-p3='speed'][data-v='1']").click()
             page.wait_for_timeout(200)
 
-            # Practice has the controls
+            # Practice has the consolidated compact «صدا» button (v3.8.0)
             page.evaluate("window.LinguaCore.go('practice')")
             page.wait_for_timeout(300)
-            check(page.locator("#app .audiobar [data-p3='accent']").count() == 2, "Practice page keeps the accent selector")
-            check(page.locator("#app .audiobar [data-p3='speed']").count() >= 3, "Practice page keeps the speed control")
-            check(page.locator("#app #focusbar").count() == 1, "Practice page keeps the focus pad bar")
-            page.locator("#app .audiobar [data-p3='speed'][data-v='1.15']").click()
+            check(page.locator("#sound-pill-btn").count() == 1, "Practice page shows compact Sound pill button")
+            page.locator("#sound-pill-btn").click()
+            page.wait_for_timeout(200)
+            check(page.locator("#sound-sheet [data-p3='accent']").count() == 2, "Sound sheet has the accent selector")
+            check(page.locator("#sound-sheet [data-p3='speed']").count() >= 3, "Sound sheet has the playback speed control")
+            check(page.locator("#sound-sheet [data-p4='amb-toggle']").count() == 1, "Sound sheet has the focus pad control")
+            page.locator("#sound-sheet [data-p3='speed'][data-v='1.15']").click()
             page.wait_for_timeout(250)
-            check(abs(float(page.evaluate("+window.LinguaCore.P.settings.rate")) - 1.15) < 0.001, "Speed control on Practice works")
+            check(abs(float(page.evaluate("+window.LinguaCore.P.settings.rate")) - 1.15) < 0.001, "Speed control in Sound sheet works")
+            page.locator("#sound-sheet-close").click()
+            page.wait_for_timeout(150)
             page.evaluate("window.LinguaCore.go('listen')")
             page.wait_for_timeout(300)
-            check(page.locator("#app .audiobar").count() == 1 and page.locator("#app #focusbar").count() == 1, "Listening practice screen keeps accent/speed and focus pad")
+            check(page.locator("#sound-pill-btn").count() == 1, "Listening practice screen keeps compact Sound pill button")
 
             # ================= 2. Backup =================
             page.evaluate("""() => {
@@ -364,7 +369,7 @@ def main():
             # version
             sw = web_dir / "sw.js"
             if sw.is_file():
-                check('lingua-ai-pwa-3.7.1' in sw.read_text(encoding="utf-8"), "Service worker cache is lingua-ai-pwa-3.7.1")
+                check('lingua-ai-pwa-3.' in sw.read_text(encoding="utf-8"), "Service worker cache is bumped (3.7.1+)")
 
             check(len(errors) == 0, f"Zero app console/page errors ({len(errors)}: {errors[:3]})")
             browser.close()

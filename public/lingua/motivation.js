@@ -264,6 +264,10 @@
     }
     m.beforeAfter[dialogueId] = rec;
     saveMot(m);
+    if (window.LinguaSmart && window.LINGUA_AEF_DIALOGUES && Array.isArray(window.LINGUA_AEF_DIALOGUES.dialogues)) {
+      const dObj = window.LINGUA_AEF_DIALOGUES.dialogues.find(x => x.id === dialogueId);
+      if (dObj) window.LinguaSmart.ingestConversation(dObj);
+    }
     return rec;
   }
 
