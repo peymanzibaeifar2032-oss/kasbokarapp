@@ -1248,7 +1248,8 @@
             '<button type="button" class="btn" data-go="home">' + tr("بازگشت به خانه", "Back to Home") + '</button>' +
           '</div>' +
         '</div>' +
-        K.navBar("practice")
+        K.navBar("practice"),
+        { preserveScroll: true, focusFeedback: "#smart-rp-feedback" }
       );
       return;
     }
@@ -1270,8 +1271,9 @@
         '</div>' +
         '<div class="chat" id="smart-rp-chat" style="margin:10px 0">' + chatHtml + '</div>' +
         (RP.error ? '<div class="feedback bad small">' + esc(RP.error) + '</div>' : '') +
-        '<textarea id="smart-rp-input" dir="ltr" rows="2" placeholder="' + tr("پاسخ انگلیسی خودت را بنویس یا با میکروفون بگو…", "Write or speak your reply in English…") + '"' + (RP.busy ? " disabled" : "") + '></textarea>' +
+        '<textarea id="smart-rp-input" dir="ltr" data-en-answer="1" rows="2" placeholder="' + tr("پاسخ انگلیسی خودت را بنویس یا با میکروفون بگو…", "Write or speak your reply in English…") + '"' + (RP.busy ? " disabled" : "") + '></textarea>' +
         '<div class="row" style="margin-top:8px">' +
+          '<button type="button" class="btn voice-dictate-btn" id="smart-rp-mic" data-voice-dictate-for="smart-rp-input"' + (RP.busy ? " disabled" : "") + '>' + tr("🎤 جواب را بگو", "🎤 Speak answer") + '</button>' +
           '<button type="button" class="btn pri" id="smart-rp-send" data-sr-rp="send"' + (RP.busy ? " disabled" : "") + '>' + (RP.busy ? tr("در حال پاسخ…", "Replying…") : tr("ارسال نوبت", "Send turn")) + '</button>' +
           (canFinish
             ? '<button type="button" class="btn" id="smart-rp-finish" data-sr-rp="finish"' + (RP.busy ? " disabled" : "") + '>✓ ' + tr("پایان و دریافت بازخورد", "Finish & Get Feedback") + '</button>'
@@ -1280,8 +1282,13 @@
         '</div>' +
         '<p class="small muted" style="margin-top:8px">' + tr("پس از ۵ تا ۸ نوبت، ۲ تا ۳ خطای مهم با توضیح فارسی و جملهٔ درست نشان داده و وارد مرور هوشمند می‌شوند.", "After 5–8 turns, 2–3 key mistakes with Persian notes and corrected English are shown and added to Smart Review.") + '</p>' +
       '</div>' +
-      K.navBar("practice")
+      K.navBar("practice"),
+      { preserveScroll: RP.msgs.length > 1, focusFeedback: !!RP.error }
     );
+    if (RP.msgs.length > 1 && window.LinguaScroll) {
+      const lastMsg = document.querySelector("#smart-rp-chat .msg:last-child") || document.getElementById("smart-rp-input");
+      if (lastMsg) window.LinguaScroll.ensureVisibleAboveNav(lastMsg);
+    }
   }
 
   async function sendRoleplayTurn() {

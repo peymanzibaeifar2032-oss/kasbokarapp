@@ -109,7 +109,7 @@
       (st.idiomChoice ? '<div class="feedback ' + (st.idiomChoice === "idiom" ? "good" : "bad") + '"><span class="tag" data-basis="idiom" style="background:#7c3aed;color:#fff">💬 مبنای پاسخ: اصطلاح روزمره</span><div>این مثال کاربرد اصطلاحی است. معنی مکالمه: ' + esc(idiom ? idiom.idiomFa : "") + '. معنی کلمه‌به‌کلمه: ' + esc(idiom ? idiom.literalFa : "") + '.</div></div>' : "") + '</div>' +
 
       '<div class="card" data-ex="production"><h4>ساخت جملهٔ شخصی</h4><p>یک جملهٔ خودت با الگوی این درس بنویس: <b>' + esc(g.topic || "") + '</b></p>' +
-      '<textarea id="deep-prod" dir="ltr" rows="2">' + esc(st.prod) + '</textarea>' +
+      '<textarea id="deep-prod" dir="ltr" data-en-answer="1" rows="2" placeholder="جملهٔ انگلیسی خودت را بنویس یا با میکروفون بگو…">' + esc(st.prod) + '</textarea>' +
       '<button class="btn" data-deep="check-prod" data-lesson="' + esc(lessonId) + '">بررسی جملهٔ شخصی</button>' +
       (st.checked.prod ? '<div class="feedback info" id="deep-prod-fb">' + st.checked.prod + '</div>' : "") + '</div>' +
       '</div>';

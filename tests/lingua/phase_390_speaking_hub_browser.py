@@ -143,8 +143,9 @@ def main():
         page.locator("nav.nav [data-go='settings']").click()
         page.wait_for_timeout(250)
         about_txt = page.locator("#app").inner_text()
-        check("3.9.0" in about_txt and page.evaluate("window.LINGUA_VERSION") == "3.9.0",
-              "About page shows automatic version 3.9.0 from window.LINGUA_VERSION")
+        cur_ver = page.evaluate("window.LINGUA_VERSION")
+        check(cur_ver and cur_ver in about_txt and cur_ver >= "3.9.0",
+              f"About page shows automatic version {cur_ver} from window.LINGUA_VERSION")
 
         # Open Speaking Hub via bottom nav tab
         page.locator("nav.nav [data-go='speaking']").click()

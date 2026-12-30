@@ -1,7 +1,7 @@
 /* LINGUA AI — offline learning core (phase 2) */
 (function () {
 "use strict";
-const APP_VERSION = "3.9.0";
+const APP_VERSION = "3.9.1";
 window.LINGUA_VERSION = APP_VERSION;
 const C = window.LINGUA_CONTENT;
 const LEVELS = C.levels;
@@ -479,7 +479,466 @@ function navBar(active) {
   const items = [["home", "🏠", "خانه"], ["speaking", "🎤", "مکالمه"], ["path", "🗺️", "مسیر"], ["practice", "🎯", "تمرین"], ["review", "🔁", "مرور"], ["settings", "⚙️", "تنظیمات"]];
   return '<nav class="nav"><div class="in">' + items.map(it => '<button data-go="' + it[0] + '" class="' + (active === it[0] ? "on" : "") + '"><span class="ic">' + it[1] + '</span><span>' + esc(t(it[2])) + '</span></button>').join("") + '</div></nav>';
 }
-function render(html, opts) { $app.innerHTML = html; if (!(opts && opts.preserveScroll)) window.scrollTo(0, 0); if (window.LinguaP4AfterRender) window.LinguaP4AfterRender(); }
+/* ---------------- shared smart scroll helper (v3.9.1) ---------------- */
+const LinguaScroll = (function () {
+  let manualUntil = 0;
+  let progScrollUntil = 0;
+  const scopeKeys = Object.create(null);
+  const stats = { centerCalls: 0, ensureCalls: 0, skippedSameKey: 0, skippedManual: 0, lastScope: "", lastKey: "" };
+
+  function markManual() { manualUntil = Date.now() + 6500; }
+  function markProgrammatic(ms) { progScrollUntil = Math.max(progScrollUntil, Date.now() + (ms || 700)); }
+  function isManualScrolling() { return Date.now() < manualUntil; }
+  function clearManualCooldown() { manualUntil = 0; }
+  function resetScope(scope) {
+    if (scope) delete scopeKeys[scope];
+    else Object.keys(scopeKeys).forEach(k => delete scopeKeys[k]);
+  }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("wheel", markManual, { passive: true });
+    window.addEventListener("touchstart", markManual, { passive: true });
+    window.addEventListener("touchmove", markManual, { passive: true });
+    window.addEventListener("scroll", () => {
+      if (Date.now() > progScrollUntil) markManual();
+    }, { passive: true });
+  }
+
+  function getVisibleBand() {
+    const nav = document.querySelector(".nav");
+    const navRect = nav ? nav.getBoundingClientRect() : null;
+    const navTop = (navRect && navRect.height > 0 && navRect.top < window.innerHeight)
+      ? Math.max(120, Math.round(navRect.top))
+      : window.innerHeight;
+    let topInset = 12;
+    const topEl = document.querySelector(".top");
+    if (topEl) {
+      const st = window.getComputedStyle ? window.getComputedStyle(topEl) : null;
+      if (st && (st.position === "fixed" || st.position === "sticky")) {
+        topInset = Math.max(12, Math.round(topEl.getBoundingClientRect().bottom) + 6);
+      }
+    }
+    return { top: topInset, bottom: Math.max(topInset + 80, navTop - 8), navTop };
+  }
+
+  function maxScrollY() {
+    return Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight || 0) - window.innerHeight);
+  }
+
+  function centerActive(el, opts) {
+    opts = opts || {};
+    if (!el || typeof el.getBoundingClientRect !== "function") return false;
+    const scope = String(opts.scope || "default");
+    const hasKey = opts.key !== undefined && opts.key !== null;
+    const keyStr = hasKey ? String(opts.key) : "";
+    if (hasKey && !opts.force) {
+      if (scopeKeys[scope] === keyStr) { stats.skippedSameKey++; return false; }
+      scopeKeys[scope] = keyStr;
+    }
+    if (!opts.force && isManualScrolling()) { stats.skippedManual++; return false; }
+
+    const band = getVisibleBand();
+    const r = el.getBoundingClientRect();
+    const curY = window.scrollY || 0;
+    const elTopDoc = r.top + curY;
+    const elBottomDoc = r.bottom + curY;
+    const bandHeight = band.bottom - band.top;
+    const bandCenter = band.top + bandHeight / 2;
+
+    let targetY = Math.round(elTopDoc + r.height / 2 - bandCenter);
+    if (r.height <= bandHeight) {
+      const minYForBottom = Math.ceil(elBottomDoc - band.bottom);
+      const maxYForTop = Math.floor(elTopDoc - band.top);
+      if (targetY < minYForBottom) targetY = minYForBottom;
+      if (targetY > maxYForTop) targetY = maxYForTop;
+    } else {
+      targetY = Math.round(elTopDoc - band.top);
+    }
+    targetY = Math.max(0, Math.min(maxScrollY(), targetY));
+
+    stats.centerCalls++;
+    stats.lastScope = scope;
+    stats.lastKey = keyStr;
+    markProgrammatic(opts.behavior === "auto" ? 300 : 750);
+    try {
+      window.scrollTo({ top: targetY, behavior: opts.behavior || "auto" });
+    } catch (e) {
+      window.scrollTo(0, targetY);
+    }
+    return true;
+  }
+
+  function ensureVisibleAboveNav(el, opts) {
+    opts = opts || {};
+    if (!el || typeof el.getBoundingClientRect !== "function") return false;
+    if (!opts.force && isManualScrolling()) return false;
+    const band = getVisibleBand();
+    const r = el.getBoundingClientRect();
+    if (r.height === 0 && r.width === 0) return false;
+    if (r.top >= band.top && r.bottom <= band.bottom) return false;
+    const curY = window.scrollY || 0;
+    let targetY = curY;
+    if (r.bottom > band.bottom) {
+      targetY = curY + Math.ceil(r.bottom - band.bottom) + 12;
+    } else if (r.top < band.top) {
+      targetY = curY - Math.ceil(band.top - r.top) - 12;
+    }
+    targetY = Math.max(0, Math.min(maxScrollY(), Math.round(targetY)));
+    if (Math.abs(targetY - curY) < 2) return false;
+    stats.ensureCalls++;
+    markProgrammatic(opts.behavior === "smooth" ? 700 : 300);
+    try {
+      window.scrollTo({ top: targetY, behavior: opts.behavior || "auto" });
+    } catch (e) {
+      window.scrollTo(0, targetY);
+    }
+    return true;
+  }
+
+  return {
+    centerActive,
+    ensureVisibleAboveNav,
+    markProgrammatic,
+    markManual,
+    isManualScrolling,
+    clearManualCooldown,
+    resetScope,
+    getVisibleBand,
+    stats: () => Object.assign({}, stats, { manualActive: isManualScrolling() })
+  };
+})();
+window.LinguaScroll = LinguaScroll;
+
+/* ---------------- unified voice dictation for all English answer inputs (v3.9.1) ---------------- */
+const LinguaVoiceInput = (function () {
+  let active = null; // { inputId, btn, recog, native }
+
+  const EN_ANSWER_IDS = new Set([
+    "smart-rp-input", "tutor-input", "online-input", "writing-text",
+    "wt", "ans", "cloze-ans", "master-ans", "master-exam-ans",
+    "deep-cloze", "deep-fix", "deep-dict", "deep-prod", "dlg-type",
+    "wc-ans", "wc-say"
+  ]);
+  const EN_ANSWER_PREFIXES = ["speak-", "write-", "rev-"];
+  const EXCLUDED_TYPES = new Set(["password", "url", "number", "range", "file", "checkbox", "radio", "hidden", "email", "date", "time", "color"]);
+  const EXCLUDED_IDS = new Set(["vq", "aef-search", "idiom-q", "pname", "master-access-code", "online-url", "online-code", "online-quota", "timer-custom", "lesson-tutor-q"]);
+
+  function isEnUi() { return !!(P && P.settings && P.settings.lang === "en"); }
+  function uiTr(fa, enText) { return isEnUi() ? enText : fa; }
+  function idleLabel() { return uiTr("🎤 جواب را بگو", "🎤 Speak answer"); }
+  function listeningLabel() { return uiTr("⏹️ در حال شنیدن… توقف", "⏹️ Listening… Stop"); }
+
+  function errorMessage(code) {
+    const c = String(code || "").toLowerCase().replace(/_/g, "-");
+    if (c === "unavailable" || c === "not-supported") {
+      return uiTr(
+        "مرورگر یا این دستگاه از تبدیل گفتار به متن پشتیبانی نمی‌کند؛ می‌توانید جواب را تایپ کنید.",
+        "This browser or device does not support speech-to-text; you can type your answer instead."
+      );
+    }
+    if (c === "not-allowed" || c === "service-not-allowed" || c === "no-permission") {
+      return uiTr(
+        "دسترسی میکروفون رد شد. لطفاً اجازهٔ میکروفون را فعال کنید یا جواب را تایپ کنید.",
+        "Microphone permission was denied. Please enable microphone access or type your answer."
+      );
+    }
+    if (c === "no-speech" || c === "speech-timeout" || c === "no-match") {
+      return uiTr(
+        "صدایی تشخیص داده نشد. نزدیک‌تر به میکروفون صحبت کنید یا جواب را تایپ کنید.",
+        "No speech was detected. Please try again closer to the mic or type your answer."
+      );
+    }
+    if (c === "audio-capture" || c === "audio") {
+      return uiTr(
+        "میکروفون در دسترس نیست یا خطای ضبط صدا رخ داد؛ می‌توانید جواب را تایپ کنید.",
+        "Microphone is unavailable or an audio error occurred; you can type your answer."
+      );
+    }
+    if (c === "network" || c === "network-timeout") {
+      return uiTr(
+        "برای تبدیل گفتار به متن اتصال اینترنت لازم است؛ می‌توانید جواب را تایپ کنید.",
+        "An internet connection is required for speech recognition; you can type your answer."
+      );
+    }
+    return uiTr(
+      "تشخیص گفتار انجام نشد؛ لطفاً دوباره امتحان کنید یا جواب را تایپ کنید.",
+      "Speech recognition failed; please try again or type your answer."
+    );
+  }
+
+  function isEnglishAnswerInput(el) {
+    if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA")) return false;
+    const type = (el.getAttribute("type") || "text").toLowerCase();
+    if (el.tagName === "INPUT" && EXCLUDED_TYPES.has(type)) return false;
+    if (el.classList.contains("search")) return false;
+    const id = el.id || "";
+    if (EXCLUDED_IDS.has(id)) return false;
+    if (el.getAttribute("data-en-answer") === "1") return true;
+    if (EN_ANSWER_IDS.has(id)) return true;
+    if (EN_ANSWER_PREFIXES.some(p => id.indexOf(p) === 0)) return true;
+    return false;
+  }
+
+  function ensurePersianPlaceholder(el) {
+    const ph = (el.getAttribute("placeholder") || "").trim();
+    const isPersian = /[؀-ۿ]/.test(ph);
+    if (!isEnUi()) {
+      if (!ph || !isPersian) {
+        const def = el.tagName === "TEXTAREA"
+          ? "پاسخ انگلیسی را بنویس یا با میکروفون بگو…"
+          : "جواب انگلیسی را بنویس یا با میکروفون بگو…";
+        el.setAttribute("placeholder", def);
+      }
+    } else if (!ph || isPersian) {
+      el.setAttribute("placeholder", "Write or speak your answer in English…");
+    }
+  }
+
+  function setStatus(inputId, msg, isErr) {
+    const stEl = document.querySelector('[data-voice-status-for="' + inputId + '"]');
+    if (!stEl) { if (msg) toast(msg); return; }
+    if (!msg) {
+      stEl.style.display = "none";
+      stEl.textContent = "";
+      stEl.className = "voice-dictate-status small";
+      return;
+    }
+    stEl.style.display = "block";
+    stEl.textContent = msg;
+    stEl.className = "voice-dictate-status small " + (isErr ? "bad" : "info");
+    if (window.LinguaScroll) window.LinguaScroll.ensureVisibleAboveNav(stEl);
+  }
+
+  function resetBtn(btn) {
+    if (!btn) return;
+    btn.classList.remove("listening");
+    btn.setAttribute("aria-pressed", "false");
+    btn.textContent = idleLabel();
+  }
+
+  function stop() {
+    if (!active) return;
+    const cur = active;
+    active = null;
+    resetBtn(cur.btn);
+    if (cur.native && window.LinguaPhase3Debug && window.LinguaPhase3Debug.Voice) {
+      try { window.LinguaPhase3Debug.Voice.stopListening(); } catch (e) { }
+    } else if (cur.recog) {
+      try { cur.recog.onend = null; cur.recog.onerror = null; cur.recog.stop(); } catch (e) { }
+    }
+  }
+
+  function writeTranscript(inputId, text) {
+    const el = document.getElementById(inputId);
+    if (!el || !text) return;
+    const clean = String(text).trim();
+    if (!clean) return;
+    const cur = el.value.trim();
+    el.value = cur ? (cur + " " + clean) : clean;
+    try {
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    } catch (e) { }
+    try { el.focus(); } catch (e) { }
+  }
+
+  function toggle(inputId, btnEl) {
+    const el = document.getElementById(inputId);
+    if (!el || el.disabled) return;
+    const btn = btnEl || document.querySelector('[data-voice-dictate-for="' + inputId + '"]');
+    if (active && active.inputId === inputId) {
+      stop();
+      setStatus(inputId, "", false);
+      return;
+    }
+    if (active) stop();
+    setStatus(inputId, "", false);
+
+    const accent = (P && P.settings && P.settings.accent) || "us";
+
+    // Prefer Android native bridge when running inside APK
+    if (window.LinguaNative && window.LinguaNative.startListening && window.LinguaPhase3Debug && window.LinguaPhase3Debug.Voice) {
+      const V = window.LinguaPhase3Debug.Voice;
+      const st = V.speechStatus();
+      if (!st.available) { setStatus(inputId, errorMessage("unavailable"), true); return; }
+      if (btn) { btn.classList.add("listening"); btn.setAttribute("aria-pressed", "true"); btn.textContent = listeningLabel(); }
+      active = { inputId, btn, native: true, recog: null };
+      V.startListening("dict-" + inputId, (ev) => {
+        if (!active || active.inputId !== inputId) return;
+        if (ev && ev.partial) {
+          setStatus(inputId, uiTr("در حال شنیدن: ", "Listening: ") + ev.partial, false);
+        } else if (ev && ev.result && ev.result.text) {
+          stop();
+          writeTranscript(inputId, ev.result.text);
+          setStatus(inputId, uiTr("متن در کادر قرار گرفت؛ قبل از ارسال می‌توانی ویرایش کنی.", "Text added to input; you can edit before sending."), false);
+        } else if (ev && ev.error) {
+          stop();
+          setStatus(inputId, errorMessage(ev.error), true);
+        }
+      });
+      return;
+    }
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      setStatus(inputId, errorMessage("unavailable"), true);
+      return;
+    }
+
+    try {
+      const r = new SR();
+      r.lang = accent === "uk" ? "en-GB" : "en-US";
+      r.interimResults = true;
+      r.continuous = false;
+      r.maxAlternatives = 1;
+      let settled = false;
+
+      if (btn) { btn.classList.add("listening"); btn.setAttribute("aria-pressed", "true"); btn.textContent = listeningLabel(); }
+      active = { inputId, btn, native: false, recog: r };
+
+      r.onresult = (ev) => {
+        if (!active || active.recog !== r) return;
+        const last = ev && ev.results && ev.results[ev.results.length - 1];
+        if (!last || !last[0]) return;
+        const transcript = String(last[0].transcript || "").trim();
+        if (last.isFinal) {
+          settled = true;
+          stop();
+          if (transcript) {
+            writeTranscript(inputId, transcript);
+            setStatus(inputId, uiTr("متن در کادر قرار گرفت؛ قبل از ارسال می‌توانی ویرایش کنی.", "Text added to input; you can edit before sending."), false);
+          } else {
+            setStatus(inputId, errorMessage("no-speech"), true);
+          }
+        } else if (transcript) {
+          setStatus(inputId, uiTr("در حال شنیدن: ", "Listening: ") + transcript, false);
+        }
+      };
+      r.onerror = (ev) => {
+        if (settled) return;
+        settled = true;
+        stop();
+        const code = (ev && ev.error) ? String(ev.error) : "client";
+        setStatus(inputId, errorMessage(code), true);
+      };
+      r.onend = () => {
+        if (!settled) {
+          settled = true;
+          if (active && active.recog === r) {
+            stop();
+            setStatus(inputId, errorMessage("no-speech"), true);
+          }
+        }
+      };
+      r.start();
+    } catch (e) {
+      stop();
+      setStatus(inputId, errorMessage("start-failed"), true);
+    }
+  }
+
+  function enhanceInput(el) {
+    if (!isEnglishAnswerInput(el)) return;
+    if (!el.id) el.id = "en-ans-" + Math.random().toString(36).slice(2, 8);
+    ensurePersianPlaceholder(el);
+    if (el.dataset.voiceEnhanced === "1") return;
+    el.dataset.voiceEnhanced = "1";
+
+    const id = el.id;
+    const existingBtn = document.querySelector('[data-voice-dictate-for="' + id + '"]');
+    if (existingBtn) {
+      if (!existingBtn.classList.contains("listening")) existingBtn.textContent = idleLabel();
+      if (!document.querySelector('[data-voice-status-for="' + id + '"]')) {
+        const st = document.createElement("div");
+        st.className = "voice-dictate-status small";
+        st.setAttribute("data-voice-status-for", id);
+        st.setAttribute("role", "status");
+        st.setAttribute("aria-live", "polite");
+        st.style.display = "none";
+        const host = existingBtn.closest(".row, .voice-dictate-row") || existingBtn.parentNode;
+        if (host && host.parentNode) host.parentNode.insertBefore(st, host.nextSibling);
+      }
+      return;
+    }
+
+    const row = document.createElement("div");
+    row.className = "voice-dictate-row";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn voice-dictate-btn";
+    btn.setAttribute("data-voice-dictate-for", id);
+    btn.setAttribute("aria-pressed", "false");
+    if (el.disabled) btn.disabled = true;
+    btn.textContent = idleLabel();
+    row.appendChild(btn);
+
+    const st = document.createElement("div");
+    st.className = "voice-dictate-status small";
+    st.setAttribute("data-voice-status-for", id);
+    st.setAttribute("role", "status");
+    st.setAttribute("aria-live", "polite");
+    st.style.display = "none";
+
+    el.parentNode.insertBefore(row, el.nextSibling);
+    row.parentNode.insertBefore(st, row.nextSibling);
+  }
+
+  function enhanceAll(root) {
+    const scope = root || document;
+    const nodes = scope.querySelectorAll("input, textarea");
+    for (let i = 0; i < nodes.length; i++) enhanceInput(nodes[i]);
+  }
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("click", (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest("[data-voice-dictate-for]") : null;
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const targetId = btn.getAttribute("data-voice-dictate-for");
+      if (targetId) toggle(targetId, btn);
+    }, true);
+  }
+
+  return { enhanceAll, enhanceInput, toggle, stop, idleLabel, errorMessage, isEnglishAnswerInput };
+})();
+window.LinguaVoiceInput = LinguaVoiceInput;
+
+let lastRouteKey = "";
+function routeKeyOf(v) {
+  if (!v) return "";
+  return [v.name || "", v.level || "", v.id || "", v.unit || "", v.type || "", v.stage || ""].join("|");
+}
+function render(html, opts) {
+  opts = opts || {};
+  const prevY = window.scrollY || 0;
+  const curKey = routeKeyOf(view);
+  const isSameRoute = curKey !== "" && curKey === lastRouteKey;
+  const shouldPreserve = typeof opts.preserveScroll === "boolean"
+    ? opts.preserveScroll
+    : (opts.scrollTop ? false : isSameRoute);
+  lastRouteKey = curKey;
+  if (LinguaVoiceInput && LinguaVoiceInput.stop) LinguaVoiceInput.stop();
+  $app.innerHTML = html;
+  LinguaScroll.markProgrammatic(450);
+  if (shouldPreserve) {
+    window.scrollTo(0, prevY);
+  } else {
+    LinguaScroll.resetScope();
+    window.scrollTo(0, 0);
+  }
+  if (window.LinguaP4AfterRender) window.LinguaP4AfterRender();
+  if (LinguaVoiceInput && LinguaVoiceInput.enhanceAll) LinguaVoiceInput.enhanceAll($app);
+  if (opts.focusFeedback || (shouldPreserve && opts.focusFeedback !== false)) {
+    const fbSel = typeof opts.focusFeedback === "string"
+      ? opts.focusFeedback
+      : ".feedback:not(.voice-dictate-status), .feedback-msg, #smart-rp-feedback";
+    if (opts.focusFeedback) {
+      const fb = $app.querySelector(fbSel);
+      if (fb) LinguaScroll.ensureVisibleAboveNav(fb);
+    }
+  }
+}
 function celebrate(title, text, big) {
   const d = document.createElement("div");
   d.className = "celebrate";
@@ -805,7 +1264,7 @@ function sentences(txt) { return String(txt || "").split(/[.!?؟]+/).map(x => x.
 function writeStepHtml(st) {
   const s = S.state;
   return '<div class="card"><h2>' + esc(st.title || "نوشتن") + '</h2><p>' + esc(st.prompt) + '</p>' +
-    '<textarea id="wt" dir="ltr" placeholder="Write in English...">' + esc(s.text || "") + '</textarea>' +
+    '<textarea id="wt" dir="ltr" data-en-answer="1" placeholder="متن انگلیسی خودت را بنویس یا با میکروفون بگو…">' + esc(s.text || "") + '</textarea>' +
     '<div class="row" style="margin-top:8px"><button class="btn pri" data-act="check-write">' + (s.checked ? "بررسی دوباره" : "بررسی نوشته") + '</button></div>' +
     (s.checked ? writeFeedback(st, s) : "") + '</div>' + (s.checked ? nextBtn() : "");
 }
@@ -840,7 +1299,7 @@ function questionHtml(q, examMode) {
       return '<button class="opt ' + cls + '" data-choice="' + i + '"' + (s.checked ? " disabled" : "") + '>' + (e2 ? en(o) : esc(o)) + (e2 && q.t !== "listen" ? audioBtns(o) : "") + '</button>';
     }).join("") + '</div>';
   } else if (q.t === "type") {
-    inner = '<input type="text" id="ans" dir="auto" autocomplete="off" autocapitalize="off" value="' + esc(s.text || "") + '"' + (s.checked ? " disabled" : "") + '>';
+    inner = '<input type="text" id="ans" dir="ltr" data-en-answer="1" autocomplete="off" autocapitalize="off" placeholder="جواب انگلیسی را بنویس یا با میکروفون بگو…" value="' + esc(s.text || "") + '"' + (s.checked ? " disabled" : "") + '>';
   } else if (q.t === "order") {
     if (!s.bank) { s.bank = shuffle(q.words.map((w, i) => ({ w, i }))); s.picked = []; }
     inner = '<div class="answer-box" dir="ltr">' + s.picked.map((p, k) => '<button data-unpick="' + k + '"' + (s.checked ? " disabled" : "") + '>' + esc(p.w) + '</button>').join("") + '</div>' +
@@ -1121,7 +1580,7 @@ function reviewCard() {
       '<p class="en" dir="ltr" style="font-size:20px;display:block;text-align:center">' + (S.revealed ? esc(cz.before) + '<b class="wc-hit">' + esc(cz.found) + '</b>' + esc(cz.after) : esc(cz.before) + '<span class="wc-gap">_____</span>' + esc(cz.after)) + '</p>' +
       (cz.fa ? '<div class="muted">' + esc(cz.fa) + '</div>' : "") + '<div class="small">معنی کلمه: <b>' + esc(v.fa || "—") + '</b></div>' +
       (S.revealed ? (typed ? '<div class="feedback ' + (good ? "good" : "wrong") + '">' + (good ? "درست نوشتی ✅" : "نوشتی: " + en(typed) + " · درست: " + en(cz.answer)) + '</div>' : "") + '<div><span class="word en" dir="ltr">' + esc(v.word) + '</span>' + audioBtns(cz.full) + '</div>' + gradeBtns
-        : '<input type="text" id="cloze-ans" dir="ltr" autocomplete="off" autocapitalize="off" placeholder="type the word…"><button class="btn pri block" style="margin-top:10px" data-act="reveal">بررسی و نمایش جواب</button>') + '</div>' + navBar("review"));
+        : '<input type="text" id="cloze-ans" dir="ltr" data-en-answer="1" autocomplete="off" autocapitalize="off" placeholder="کلمهٔ انگلیسی جای خالی را بنویس یا بگو…"><button class="btn pri block" style="margin-top:10px" data-act="reveal">بررسی و نمایش جواب</button>') + '</div>' + navBar("review"));
     return;
   }
   const ctx = card.ctx && card.ctx.en ? card.ctx : v.examples[0];
@@ -1517,7 +1976,7 @@ window.LinguaCore = {
   currentPathLevel, confirmedLevel, Audio, LEVELS, VOCAB, VBY, C, normEn, todayKey, kvGet, kvSet, downloadText, celebrate, applyTheme,
   streak, masteryBySkill, masteryOverall, levelCourseProgress, srsDue, srsLearnedCount, nextLesson, recordAttempt, examPassed, levelUnlocked,
   cardWord, clozeOf, srsReview, startReview, FSRS, normAny, sentencesOf: sentences,
-  stagePassed, placementBannerHtml, placementModalHtml, startLesson, startQuiz, startExam
+  stagePassed, placementBannerHtml, placementModalHtml, startLesson, startQuiz, startExam, Scroll: LinguaScroll, VoiceInput: LinguaVoiceInput
 };
 
 /* boot */
