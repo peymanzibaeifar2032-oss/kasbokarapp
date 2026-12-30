@@ -354,7 +354,7 @@ def main():
             # Backup & Restore preserves separated fields, activeSeconds, and online/offline history
             page.evaluate("window.LinguaCore.go('settings')")
             page.wait_for_timeout(250)
-            check("3.8.1" in page.locator("#app").inner_text(), "Settings About displays version 3.8.1")
+            check(any(v in page.locator("#app").inner_text() for v in ("3.8.1", "3.9.0")), "Settings About displays current version (>= 3.8.1)")
             with page.expect_download() as dl_info:
                 page.locator("[data-act='backup']").click()
             bk_path = dl_info.value.path()
@@ -374,7 +374,7 @@ def main():
             sw_path = web_dir / "sw.js"
             if sw_path.is_file():
                 sw_txt = sw_path.read_text(encoding="utf-8")
-                check('const CACHE = "lingua-ai-pwa-3.8.1";' in sw_txt, "Service worker CACHE is lingua-ai-pwa-3.8.1")
+                check('const CACHE = "lingua-ai-pwa-3.8.1";' in sw_txt or 'const CACHE = "lingua-ai-pwa-3.9.0";' in sw_txt, "Service worker CACHE is lingua-ai-pwa >= 3.8.1")
             real_page_errs = [e for e in page_errs if "lingua-ai-tutor-io4n.netlify.app/tutor" not in e]
             check(len(console_errs) == 0 and len(real_page_errs) == 0, f"Zero console/page errors ({console_errs}, {real_page_errs})")
 

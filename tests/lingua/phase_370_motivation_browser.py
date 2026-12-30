@@ -145,7 +145,7 @@ def run_native_browser_checks(pw, web_dir, check):
         check(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"),
               "Additional conversation assessment fits a 390px mobile screen")
 
-        lesson_ids = page.evaluate("() => Object.keys(window.LinguaMasterDebug.lessons)")
+        lesson_ids = page.evaluate("async () => { if (window.LinguaDataLoader) await window.LinguaDataLoader.ensureAll(); return Object.keys(window.LinguaMasterDebug.lessons); }")
         missing_lessons = page.evaluate("""async () => {
           const M=window.LinguaMasterDebug, missing=[];
           for (const lid of Object.keys(M.lessons)) {

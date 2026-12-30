@@ -604,3 +604,28 @@ img, svg{max-width:100%}
 .wr-mistake:last-of-type { border-bottom: 0; }
 
 #smart-rp-feedback .hp-pill-ok { white-space: nowrap; flex-shrink: 0; }
+
+
+/* ===== 3.9.0 Speaking Hub, 6-tab bottom nav & color-coded word match ===== */
+.nav .in{gap:2px}
+.nav button{min-width:0;padding:6px 2px;font-size:11px;white-space:nowrap}
+.nav button .ic{font-size:18px}
+#sp-studio{position:fixed;inset:0;z-index:999;overflow:auto;background:var(--bg,#0b1020);color:var(--text,#f3f4f6);padding:calc(14px + env(safe-area-inset-top,0px)) 14px 86px}
+#sp-studio .sp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#sp-studio .sp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+#sp-studio .sp-tab{flex:1 1 auto;min-width:86px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:center}
+#sp-studio .sp-tab.on{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-color:transparent}
+.sp-words{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0;direction:ltr}
+.sp-w{display:inline-flex;flex-direction:column;align-items:center;padding:5px 10px;border-radius:10px;font-weight:700;font-size:16px;border:1px solid transparent}
+.sp-w small{font-size:11px;font-weight:500;opacity:.9;direction:rtl}
+.sp-w.ok{background:rgba(16,185,129,.22);border-color:#10b981;color:#34d399}
+[data-theme=light] .sp-w.ok{background:rgba(16,185,129,.16);color:#047857}
+.sp-w.miss{background:rgba(239,68,68,.2);border-color:#ef4444;color:#f87171}
+[data-theme=light] .sp-w.miss{background:rgba(239,68,68,.14);color:#b91c1c}
+.sp-w.extra{background:rgba(245,158,11,.2);border-color:#f59e0b;color:#fbbf24}
+[data-theme=light] .sp-w.extra{background:rgba(245,158,11,.15);color:#b45309}
+.sp-badge-new{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(16,185,129,.2);color:#34d399;border:1px solid #10b981;margin-inline-start:6px}
+[data-theme=light] .sp-badge-new{color:#047857}
+.sp-entry-card{background:linear-gradient(135deg,color-mix(in srgb,var(--pri) 22%,var(--card)),var(--card));border:1px solid var(--pri2)}
+
+.btn.sp-cta{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-color:transparent;font-weight:800}
