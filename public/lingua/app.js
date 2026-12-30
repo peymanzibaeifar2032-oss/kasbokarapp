@@ -905,7 +905,6 @@ async function finishLesson() {
     '<p>پاسخ درست: ' + faNum(S.correct) + " از " + faNum(S.answered) + '</p>' +
     (allDone && !quizPassed(stage) ? '<button class="btn pri block" data-quiz="' + stage.id + '">رفتن به آزمون مرحله</button>' : "") +
     '<button class="btn block" style="margin-top:8px" data-level="' + lid + '">بازگشت به سطح</button></div>' + (window.LinguaSmart ? window.LinguaSmart.roleplayCardHtml({ contextType: "lesson", id: l.id }) : "") + navBar("path"));
-  if (window.LinguaSmart) window.LinguaSmart.logMinutes(5);
   if (window.LinguaP4) window.LinguaP4.event("lesson", { first, score, lessonId: l.id });
   if (window.LinguaHomePath) window.LinguaHomePath.onActivity("lesson", l.id);
   if (first) celebrate("آفرین!", "یک درس را تمام کردی.", false);
@@ -1170,7 +1169,7 @@ function screenSettings() {
     '<div class="row"><button class="btn pri" data-act="backup">💾 گرفتن پشتیبان</button><button class="btn" data-act="restore">📂 بازیابی از فایل</button></div>' +
     '<div class="row" style="margin-top:8px"><button class="btn" data-act="export">📄 خروجی گزارش یادگیری این پروفایل</button></div>' +
     '<input type="file" id="restore-file" accept=".json,application/json,text/plain" style="display:none"></div>' +
-    '<div class="card"><h3>درباره</h3><p class="small muted">LINGUA AI نسخهٔ ' + esc(window.LinguaNative && window.LinguaNative.version ? window.LinguaNative.version() : "3.8.0") + ' — هستهٔ آموزشی. همهٔ درس‌ها آفلاین هستند و اطلاعات فقط روی همین دستگاه ذخیره می‌شود.</p></div>' +
+    '<div class="card"><h3>درباره</h3><p class="small muted">LINGUA AI نسخهٔ ' + esc(window.LinguaNative && window.LinguaNative.version ? window.LinguaNative.version() : "3.8.1") + ' — هستهٔ آموزشی. همهٔ درس‌ها آفلاین هستند و اطلاعات فقط روی همین دستگاه ذخیره می‌شود.</p></div>' +
     navBar("settings"));
 }
 function downloadText(name, mime, text) {
@@ -1287,6 +1286,9 @@ async function restoreFromText(text) {
         if (Object.prototype.hasOwnProperty.call(data.smart, k) && k.startsWith("lingua_smart_v1:") && data.smart[k] && typeof data.smart[k] === "object") {
           localStorage.setItem(k, JSON.stringify(data.smart[k]));
         }
+      }
+      if (window.LinguaSmart && typeof window.LinguaSmart.repairAllProfiles === "function") {
+        window.LinguaSmart.repairAllProfiles();
       }
     } catch (e) {}
   }

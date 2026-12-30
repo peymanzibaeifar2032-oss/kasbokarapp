@@ -30,11 +30,132 @@
 
   function defaultSmart() {
     return {
-      version: 1,
+      version: 2,
       items: {},
       studyMinutes: {},
+      activeSeconds: {},
       roleplayHistory: []
     };
+  }
+
+  function normalizeKey(enText) {
+    const base = K.normEn ? K.normEn(enText) : String(enText || "").toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+    return base ? "p:" + base : "";
+  }
+
+  function normalizeForCompare(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/[.,!?;:"'()\[\]—–\-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isOnlyCaseOrPunctDiff(userSentence, correctEn) {
+    const a = normalizeForCompare(userSentence);
+    const b = normalizeForCompare(correctEn);
+    if (!a || !b) return false;
+    return a === b;
+  }
+
+  const EXPLAIN_FA_RE = /(خطا|اشتباه|به‌جای|به جای|باید|نباید|زمان گذشته|زمان حال|سوم‌شخص|فعل کمکی|شکل ساده|شکل گذشته|حرف بزرگ|پایان جمله|توضیح|گرامر|مبنای پاسخ|منفی کردن|اسم جمع|جمع می‌آید|استفاده می‌کنیم|به کار ببریم|طبیعی‌تر و دقیق‌تر)/;
+
+  function looksLikeExplanationFa(text) {
+    const s = String(text || "").trim();
+    if (!s) return false;
+    return EXPLAIN_FA_RE.test(s);
+  }
+
+  let _knownMeaningMap = null;
+  function getKnownMeaningMap() {
+    if (_knownMeaningMap) return _knownMeaningMap;
+    const map = Object.create(null);
+    const add = (en, fa) => {
+      const k = normalizeKey(en);
+      const cleanFa = String(fa || "").trim();
+      if (k && cleanFa && !looksLikeExplanationFa(cleanFa) && !map[k]) {
+        map[k] = cleanFa;
+      }
+    };
+    const dialogues = (window.LINGUA_AEF_DIALOGUES && window.LINGUA_AEF_DIALOGUES.dialogues) || [];
+    dialogues.forEach((d) => {
+      (d.phrases || []).forEach((p) => add(p.en, p.fa));
+      (d.turns || []).forEach((t) => add(t.en, t.fa));
+    });
+    if (Array.isArray(K.VOCAB)) {
+      K.VOCAB.forEach((v) => {
+        if (!v) return;
+        add(v.word, v.fa);
+        (v.examples || []).forEach((ex) => add(ex.en, ex.fa));
+      });
+    }
+    const ml = window.LINGUA_MASTER_LESSONS || {};
+    Object.values(ml).forEach((lesson) => {
+      if (!lesson) return;
+      if (lesson.dialogue && Array.isArray(lesson.dialogue.lines)) {
+        lesson.dialogue.lines.forEach((ln) => add(ln.en, ln.fa));
+      }
+      if (Array.isArray(lesson.vocab)) {
+        lesson.vocab.forEach((v) => add(v.en || v.word, v.fa));
+      }
+    });
+    _knownMeaningMap = map;
+    return map;
+  }
+
+  function lookupKnownMeaningFa(enText) {
+    const k = normalizeKey(enText);
+    if (!k) return "";
+    return getKnownMeaningMap()[k] || "";
+  }
+
+  // Idempotent migration/repair for v3.8.0 cards where explainFa leaked into fa/meaningFa
+  function repairSmartData(d) {
+    if (!d || typeof d !== "object") return false;
+    let changed = false;
+    if (!d.items || typeof d.items !== "object") { d.items = {}; changed = true; }
+    if (!d.studyMinutes || typeof d.studyMinutes !== "object") { d.studyMinutes = {}; changed = true; }
+    if (!d.activeSeconds || typeof d.activeSeconds !== "object") { d.activeSeconds = {}; changed = true; }
+    if (!Array.isArray(d.roleplayHistory)) { d.roleplayHistory = []; changed = true; }
+
+    Object.keys(d.items).forEach((k) => {
+      const item = d.items[k];
+      if (!item || typeof item !== "object") return;
+      let meaningFa = typeof item.meaningFa === "string" ? item.meaningFa.trim() : "";
+      let explainFa = typeof item.explainFa === "string" ? item.explainFa.trim() : "";
+      const legacyFa = typeof item.fa === "string" ? item.fa.trim() : "";
+
+      if (!meaningFa && legacyFa) {
+        if (looksLikeExplanationFa(legacyFa)) {
+          if (!explainFa) explainFa = legacyFa;
+          meaningFa = lookupKnownMeaningFa(item.en);
+          changed = true;
+        } else {
+          meaningFa = legacyFa;
+          changed = true;
+        }
+      } else if (meaningFa && (looksLikeExplanationFa(meaningFa) || (explainFa && meaningFa === explainFa))) {
+        if (!explainFa) explainFa = meaningFa;
+        meaningFa = lookupKnownMeaningFa(item.en);
+        changed = true;
+      }
+
+      if (item.meaningFa !== meaningFa) { item.meaningFa = meaningFa; changed = true; }
+      if (item.explainFa !== explainFa) { item.explainFa = explainFa; changed = true; }
+      // Keep legacy item.fa strictly aligned with clean meaningFa (NEVER explainFa)
+      if (item.fa !== meaningFa) { item.fa = meaningFa; changed = true; }
+    });
+
+    // Normalize roleplayHistory mode/connectionMode
+    d.roleplayHistory.forEach((h) => {
+      if (!h || typeof h !== "object") return;
+      const m = h.mode === "offline" || h.connectionMode === "offline" ? "offline" : "online";
+      if (h.mode !== m) { h.mode = m; changed = true; }
+      if (h.connectionMode !== m) { h.connectionMode = m; changed = true; }
+    });
+
+    if (d.version !== 2) { d.version = 2; changed = true; }
+    return changed;
   }
 
   function loadSmart(pid) {
@@ -43,9 +164,8 @@
       if (raw) {
         const d = JSON.parse(raw);
         if (d && typeof d === "object") {
-          if (!d.items || typeof d.items !== "object") d.items = {};
-          if (!d.studyMinutes || typeof d.studyMinutes !== "object") d.studyMinutes = {};
-          if (!Array.isArray(d.roleplayHistory)) d.roleplayHistory = [];
+          const changed = repairSmartData(d);
+          if (changed) saveSmart(d, pid);
           return d;
         }
       }
@@ -59,9 +179,16 @@
     } catch (e) {}
   }
 
-  function normalizeKey(enText) {
-    const base = K.normEn ? K.normEn(enText) : String(enText || "").toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
-    return base ? "p:" + base : "";
+  function repairAllProfiles() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(SMART_PREFIX)) {
+          const pid = k.slice(SMART_PREFIX.length);
+          loadSmart(pid);
+        }
+      }
+    } catch (e) {}
   }
 
   /* ================= 1. Smart SRS Ingestion (Strict Deduplication) ================= */
@@ -73,10 +200,16 @@
 
     const d = loadSmart(pid);
     const now = Date.now();
+    const rawMeaning = String(entry.meaningFa || entry.fa || "").trim();
+    const rawExplain = String(entry.explainFa || "").trim();
+    const cleanMeaning = (rawMeaning && !looksLikeExplanationFa(rawMeaning)) ? rawMeaning : lookupKnownMeaningFa(enText);
+    const cleanExplain = rawExplain || (rawMeaning && looksLikeExplanationFa(rawMeaning) ? rawMeaning : "");
+
     const existing = d.items[key];
     if (existing) {
       let changed = false;
-      if (!existing.fa && entry.fa) { existing.fa = String(entry.fa).trim(); changed = true; }
+      if (!existing.meaningFa && cleanMeaning) { existing.meaningFa = cleanMeaning; existing.fa = cleanMeaning; changed = true; }
+      if (!existing.explainFa && cleanExplain) { existing.explainFa = cleanExplain; changed = true; }
       if (!existing.sourceLabel && entry.sourceLabel) { existing.sourceLabel = String(entry.sourceLabel).trim(); changed = true; }
       if (changed) saveSmart(d, pid);
       return { added: false, duplicate: true, key };
@@ -85,7 +218,9 @@
     d.items[key] = {
       id: key,
       en: enText,
-      fa: String(entry.fa || "").trim(),
+      fa: cleanMeaning,
+      meaningFa: cleanMeaning,
+      explainFa: cleanExplain,
       wrong: String(entry.wrong || "").trim(),
       source: entry.source || "dialogue",
       sourceId: entry.sourceId || "",
@@ -131,8 +266,30 @@
     if (!entry) return { added: false, key: "" };
     const enText = String(entry.en || entry.correctEn || entry.right || "").trim();
     const wrongText = String(entry.wrong || entry.userSentence || "").trim();
+    if (wrongText && enText && isOnlyCaseOrPunctDiff(wrongText, enText)) {
+      return { added: false, skippedCasePunct: true, key: "" };
+    }
     const key = normalizeKey(enText || wrongText);
     if (!key) return { added: false, key: "" };
+
+    let meaningFa = String(entry.meaningFa || "").trim();
+    let explainFa = String(entry.explainFa || "").trim();
+    const legacyFa = String(entry.fa || "").trim();
+
+    if (!meaningFa && legacyFa) {
+      if (looksLikeExplanationFa(legacyFa)) {
+        if (!explainFa) explainFa = legacyFa;
+      } else {
+        meaningFa = legacyFa;
+      }
+    }
+    if (meaningFa && (looksLikeExplanationFa(meaningFa) || (explainFa && meaningFa === explainFa))) {
+      if (!explainFa) explainFa = meaningFa;
+      meaningFa = "";
+    }
+    if (!meaningFa) {
+      meaningFa = lookupKnownMeaningFa(enText);
+    }
 
     const d = loadSmart(pid);
     const now = Date.now();
@@ -141,7 +298,8 @@
       existing.mistakeCount = (existing.mistakeCount || 0) + 1;
       existing.due = now;
       if (wrongText) existing.wrong = wrongText;
-      if (entry.fa || entry.explainFa) existing.fa = String(entry.fa || entry.explainFa).trim();
+      if (meaningFa) { existing.meaningFa = meaningFa; existing.fa = meaningFa; }
+      if (explainFa) existing.explainFa = explainFa;
       if (entry.source && existing.source === "dialogue") existing.source = entry.source;
       saveSmart(d, pid);
       return { added: false, incremented: true, key, mistakeCount: existing.mistakeCount };
@@ -150,7 +308,9 @@
     d.items[key] = {
       id: key,
       en: enText || wrongText,
-      fa: String(entry.fa || entry.explainFa || "").trim(),
+      fa: meaningFa,
+      meaningFa: meaningFa,
+      explainFa: explainFa,
       wrong: wrongText,
       source: entry.source || "mistake",
       sourceId: entry.sourceId || "",
@@ -171,13 +331,118 @@
     return { added: true, incremented: false, key, mistakeCount: 1 };
   }
 
-  function logMinutes(mins, pid) {
-    const val = Number(mins);
-    if (!(val > 0)) return;
+  /* ================= Real Active-Time Tracker (Excludes Idle & Hidden Tab) ================= */
+  const IDLE_THRESHOLD_MS = 60000;
+  let activeTracker = {
+    lastInteractionAt: Date.now(),
+    lastTickAt: Date.now(),
+    windowFocused: typeof document !== "undefined" ? !document.hidden : true,
+    audioPlaying: false,
+    pendingSec: 0
+  };
+
+  function markActive(nowMs) {
+    const t = typeof nowMs === "number" ? nowMs : Date.now();
+    activeTracker.lastInteractionAt = t;
+  }
+
+  function setAudioPlaying(flag) {
+    activeTracker.audioPlaying = !!flag;
+    if (flag) markActive();
+  }
+
+  function flushActiveSeconds(pid) {
+    if (!(activeTracker.pendingSec > 0) || !K.P) return;
+    const addSec = activeTracker.pendingSec;
+    activeTracker.pendingSec = 0;
     const d = loadSmart(pid);
     const k = K.todayKey();
-    d.studyMinutes[k] = Math.round(((d.studyMinutes[k] || 0) + val) * 10) / 10;
+    d.activeSeconds[k] = Math.round(((d.activeSeconds[k] || 0) + addSec) * 10) / 10;
+    d.studyMinutes[k] = Math.round((d.activeSeconds[k] / 60) * 10) / 10;
     saveSmart(d, pid);
+  }
+
+  function tickActiveTime(nowMs, opts) {
+    const now = typeof nowMs === "number" ? nowMs : Date.now();
+    const dtMs = now - activeTracker.lastTickAt;
+    activeTracker.lastTickAt = now;
+    if (!K.P || dtMs <= 0) return 0;
+
+    const forceVisible = opts && typeof opts.visible === "boolean" ? opts.visible : null;
+    const isVisible = forceVisible !== null ? forceVisible : (!document.hidden && document.visibilityState === "visible");
+    if (!isVisible) return 0;
+
+    let activeMs = 0;
+    if (activeTracker.audioPlaying) {
+      activeMs = Math.min(dtMs, IDLE_THRESHOLD_MS);
+    } else {
+      const sliceStart = now - dtMs;
+      const activeUntil = activeTracker.lastInteractionAt + IDLE_THRESHOLD_MS;
+      const sliceEnd = Math.min(now, activeUntil);
+      activeMs = Math.max(0, Math.min(sliceEnd - sliceStart, IDLE_THRESHOLD_MS));
+    }
+
+    if (activeMs <= 0) return 0;
+    const sec = activeMs / 1000;
+    activeTracker.pendingSec += sec;
+    if ((opts && opts.flush) || activeTracker.pendingSec >= 5) {
+      flushActiveSeconds(opts && opts.pid);
+    }
+    return sec;
+  }
+
+  function getActiveTrackerState() {
+    return Object.assign({}, activeTracker, { idleThresholdMs: IDLE_THRESHOLD_MS });
+  }
+
+  ["pointerdown", "mousedown", "keydown", "input", "touchstart", "click", "scroll"].forEach((ev) => {
+    document.addEventListener(ev, () => markActive(), { passive: true });
+  });
+  window.addEventListener("focus", () => {
+    activeTracker.windowFocused = true;
+    activeTracker.lastTickAt = Date.now();
+    markActive();
+  });
+  window.addEventListener("blur", () => {
+    tickActiveTime(Date.now(), { flush: true });
+    activeTracker.windowFocused = false;
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || document.visibilityState !== "visible") {
+      tickActiveTime(Date.now(), { flush: true, visible: true });
+    } else {
+      activeTracker.lastTickAt = Date.now();
+      markActive();
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    tickActiveTime(Date.now(), { flush: true });
+  });
+  setInterval(() => {
+    tickActiveTime(Date.now());
+  }, 5000);
+
+  // Deprecated no-op: fake fixed-minute inflation is removed in v3.8.1.
+  function logMinutes() {}
+
+  function recordRoleplayHistory(entry, pid) {
+    if (!entry) return null;
+    const d = loadSmart(pid);
+    const mode = entry.mode === "offline" || entry.connectionMode === "offline" ? "offline" : "online";
+    const rec = {
+      at: entry.at || Date.now(),
+      contextId: String(entry.contextId || ""),
+      contextType: String(entry.contextType || "dialogue"),
+      title: String(entry.title || ""),
+      turns: Number(entry.turns || 0),
+      mode: mode,
+      connectionMode: mode,
+      mistakesCount: Number(entry.mistakesCount || 0)
+    };
+    d.roleplayHistory.unshift(rec);
+    d.roleplayHistory = d.roleplayHistory.slice(0, 30);
+    saveSmart(d, pid);
+    return rec;
   }
 
   /* ================= Smart Review Queue & 4 Varied Exercise Modes ================= */
@@ -199,11 +464,14 @@
     Object.values(d.items).forEach((item) => {
       if (!item || !item.en) return;
       seen.add(item.id);
+      const cleanMeaning = (item.meaningFa && !looksLikeExplanationFa(item.meaningFa)) ? item.meaningFa : "";
       out.push({
         kind: "smart",
         id: item.id,
         en: item.en,
-        fa: item.fa || "",
+        fa: cleanMeaning,
+        meaningFa: cleanMeaning,
+        explainFa: item.explainFa || "",
         wrong: item.wrong || "",
         source: item.source || "dialogue",
         sourceLabel: item.sourceLabel || "",
@@ -228,6 +496,8 @@
           en: v.word,
           sentenceEn: exEn,
           fa: v.fa || "",
+          meaningFa: v.fa || "",
+          explainFa: "",
           wrong: "",
           source: "vocab",
           sourceLabel: tr("واژگان درس", "Lesson vocabulary"),
@@ -302,19 +572,89 @@
     return map[mode] || map.meaning;
   }
 
-  function buildMeaningChoices(card) {
-    const right = card.fa || tr("معنی ثبت‌شده", "Saved meaning");
-    const pool = [];
+  function countWords(str) {
+    return String(str || "").replace(/[.,!?;:"'()\[\]؟،؛—–\-]+/g, " ").trim().split(/\s+/).filter(Boolean).length;
+  }
+
+  function classifyMeaningItem(en, meaningFa) {
+    const enWords = countWords(en);
+    const faWords = countWords(meaningFa);
+    const isQuestion = /[?؟]\s*$/.test(String(en || "").trim()) || /[?؟]\s*$/.test(String(meaningFa || "").trim());
+    const kind = enWords <= 2 ? "word" : (enWords <= 5 ? "phrase" : "sentence");
+    return { enWords, faWords, isQuestion, kind, subType: isQuestion ? "question" : "statement" };
+  }
+
+  function gatherCleanMeaningPool() {
+    const items = [];
+    const seen = new Set();
+    const push = (en, meaningFa) => {
+      const m = String(meaningFa || "").trim();
+      const e = String(en || "").trim();
+      if (!e || !m || seen.has(m) || looksLikeExplanationFa(m)) return;
+      seen.add(m);
+      const cls = classifyMeaningItem(e, m);
+      items.push({ en: e, meaningFa: m, ...cls });
+    };
     getAllSmartCards().forEach((c) => {
-      if (c.id !== card.id && c.fa && c.fa !== right && !pool.includes(c.fa)) pool.push(c.fa);
+      if (c.meaningFa) push(c.en, c.meaningFa);
     });
-    if (pool.length < 3 && Array.isArray(K.VOCAB)) {
-      for (let i = 0; i < K.VOCAB.length && pool.length < 8; i++) {
+    const dialogues = (window.LINGUA_AEF_DIALOGUES && window.LINGUA_AEF_DIALOGUES.dialogues) || [];
+    for (let i = 0; i < dialogues.length; i++) {
+      const d = dialogues[i];
+      (d.phrases || []).forEach((p) => push(p.en, p.fa));
+      (d.turns || []).forEach((t) => push(t.en, t.fa));
+    }
+    if (Array.isArray(K.VOCAB)) {
+      for (let i = 0; i < K.VOCAB.length; i++) {
         const v = K.VOCAB[i];
-        if (v && v.fa && v.fa !== right && !pool.includes(v.fa)) pool.push(v.fa);
+        if (!v) continue;
+        if (v.word && v.fa) push(v.word, v.fa);
+        if (v.examples && v.examples[0] && v.examples[0].en && v.examples[0].fa) {
+          push(v.examples[0].en, v.examples[0].fa);
+        }
       }
     }
-    const distractors = K.shuffle(pool).slice(0, 3);
+    return items;
+  }
+
+  function buildMeaningChoices(card) {
+    const right = String(card.meaningFa || "").trim();
+    if (!right || looksLikeExplanationFa(right)) return null;
+
+    const target = classifyMeaningItem(card.en, right);
+    const minFa = Math.max(1, Math.floor(target.faWords * 0.55));
+    const maxFa = Math.max(target.faWords + 2, Math.ceil(target.faWords * 1.65));
+    const maxEnDiff = Math.max(2, Math.ceil(target.enWords * 0.5));
+
+    const all = gatherCleanMeaningPool().filter((x) => x.meaningFa !== right);
+    // Tier 1: exact same kind (word/phrase/sentence) + same subType (question/statement) + similar length
+    const tier1 = all.filter((x) =>
+      x.kind === target.kind &&
+      x.subType === target.subType &&
+      x.faWords >= minFa && x.faWords <= maxFa &&
+      Math.abs(x.enWords - target.enWords) <= maxEnDiff
+    );
+    let chosen = K.shuffle(tier1).slice(0, 3);
+
+    // Tier 2 (fallback if <3): same kind + similar length (any statement/question)
+    if (chosen.length < 3) {
+      const used = new Set(chosen.map((x) => x.meaningFa));
+      const tier2 = all.filter((x) =>
+        !used.has(x.meaningFa) &&
+        x.kind === target.kind &&
+        x.faWords >= minFa && x.faWords <= maxFa
+      );
+      chosen = chosen.concat(K.shuffle(tier2).slice(0, 3 - chosen.length));
+    }
+
+    // Tier 3 (last resort, still same kind so word NEVER mixes with full sentence)
+    if (chosen.length < 2) {
+      const used = new Set(chosen.map((x) => x.meaningFa));
+      const tier3 = all.filter((x) => !used.has(x.meaningFa) && x.kind === target.kind);
+      chosen = chosen.concat(K.shuffle(tier3).slice(0, 3 - chosen.length));
+    }
+
+    const distractors = chosen.map((x) => x.meaningFa).slice(0, 3);
     if (distractors.length < 2) return null;
     const opts = K.shuffle([right].concat(distractors));
     return { opts, answerIdx: opts.indexOf(right) };
@@ -425,7 +765,7 @@
       SR.active = false;
       const done = SR.done;
       if (done > 0) {
-        logMinutes(Math.max(2, Math.round(done * 0.7)));
+        tickActiveTime(Date.now(), { flush: true });
         if (window.LinguaHomePath && window.LinguaHomePath.onActivity) {
           window.LinguaHomePath.onActivity("review");
         }
@@ -473,14 +813,19 @@
         }).join("") + '</div>';
         if (st.answered) {
           inner += '<div class="feedback ' + (st.ok ? "good" : "wrong") + '" style="margin-top:8px">' +
-            (st.ok ? tr("آفرین! دقیق و درست بود.", "Well done! That is right.") : tr("معنی درست: ", "Correct meaning: ") + esc(card.fa || st.mcq.opts[st.mcq.answerIdx])) +
+            (st.ok ? tr("آفرین! دقیق و درست بود.", "Well done! That is right.") : tr("معنی درست: ", "Correct meaning: ") + esc(card.meaningFa || st.mcq.opts[st.mcq.answerIdx])) +
+            (card.explainFa ? '<div class="small" style="margin-top:4px"><b>' + tr("نکتهٔ خطا: ", "Mistake note: ") + '</b>' + esc(card.explainFa) + '</div>' : '') +
             '</div><button type="button" class="btn pri block" style="margin-top:10px" data-sr-next="' + (st.ok ? 3 : 1) + '">' + tr("کارت بعدی ←", "Next card →") + '</button>';
         }
       } else {
         if (!st.revealed) {
           inner += '<button type="button" class="btn pri block" style="margin-top:12px" data-sr-reveal="1">' + tr("نمایش معنی", "Show meaning") + '</button>';
         } else {
-          inner += '<div class="card" style="margin-top:10px"><b>' + esc(card.fa || card.en) + '</b></div>' +
+          inner += '<div class="card" style="margin-top:10px">' +
+            (card.meaningFa ? '<div><b>' + esc(card.meaningFa) + '</b></div>' : '') +
+            (card.explainFa ? '<div class="small muted" style="margin-top:4px"><b>' + tr("نکتهٔ خطا: ", "Mistake note: ") + '</b>' + esc(card.explainFa) + '</div>' : '') +
+            (!card.meaningFa && !card.explainFa ? '<b>' + esc(card.en) + '</b>' : '') +
+            '</div>' +
             '<div class="grid2" style="margin-top:10px">' +
               '<button type="button" class="btn" data-sr-next="1">' + tr("دوباره", "Again") + '</button>' +
               '<button type="button" class="btn" data-sr-next="2">' + tr("سخت", "Hard") + '</button>' +
@@ -710,8 +1055,8 @@
 
   async function switchToOfflineFallback(ctx) {
     const notice = tr(
-      "اینترنت یا معلم هوشمند در دسترس نیست؛ تمرین آفلاین جایگزین باز شد.",
-      "Internet or AI Tutor is unavailable; offline speaking practice opened instead."
+      "اینترنت یا معلم هوشمند در دسترس نیست؛ تمرین آفلاین جایگزین باز شد. در حالت آفلاین بررسی محدود است.",
+      "Internet or AI Tutor is unavailable; offline speaking practice opened instead. In offline mode, checking is limited."
     );
     pendingOfflineBanner = notice;
     K.toast(notice);
@@ -747,6 +1092,7 @@
     }, 30);
   }
 
+  // Offline limited checker: ONLY clear grammar errors, NEVER capitalization/period, NEVER fabricated items.
   function analyzeLocalMistakes(userMessages) {
     const rules = [
       { re: /\bi am go\b/i, fix: (s) => s.replace(/\bi am go\b/i, "I am going"), fa: "بعد از am/is/are برای زمان حال استمراری باید فعل با ing بیاید (I am going)." },
@@ -761,73 +1107,68 @@
     ];
     const found = [];
     const seen = new Set();
-    userMessages.forEach((raw) => {
+    (userMessages || []).forEach((raw) => {
       const txt = String(raw || "").trim();
       if (!txt) return;
       for (const r of rules) {
         if (r.re.test(txt)) {
           const corr = r.fix(txt);
+          if (isOnlyCaseOrPunctDiff(txt, corr)) break;
           const k = normalizeKey(corr);
           if (k && !seen.has(k)) {
             seen.add(k);
-            found.push({ userSentence: txt, explainFa: r.fa, correctEn: corr });
+            found.push({
+              userSentence: txt,
+              explainFa: r.fa,
+              correctEn: corr,
+              meaningFa: lookupKnownMeaningFa(corr)
+            });
           }
           break;
         }
       }
     });
-    // Ensure 2-3 helpful items even if the user wrote free-form sentences
-    userMessages.forEach((raw) => {
-      if (found.length >= 2) return;
-      const txt = String(raw || "").trim();
-      if (!txt) return;
-      const fixed = txt.charAt(0).toUpperCase() + txt.slice(1).replace(/\bi\b/g, "I") + (/[.!?]$/.test(txt) ? "" : ".");
-      const k = normalizeKey(fixed);
-      if (k && !seen.has(k)) {
-        seen.add(k);
-        found.push({
-          userSentence: txt,
-          explainFa: "برای طبیعی‌تر و دقیق‌تر شدن جمله در مکالمه، با حرف بزرگ شروع کن و پایان جمله را کامل ببند.",
-          correctEn: fixed
-        });
-      }
-    });
     return found.slice(0, 3);
   }
 
-  function extractStructuredMistakes(data, userMessages) {
+  function extractStructuredMistakes(data) {
     let list = null;
-    if (data && Array.isArray(data.mistakes) && data.mistakes.length) {
+    if (data && Array.isArray(data.mistakes)) {
       list = data.mistakes;
     } else if (data && typeof data.reply === "string") {
-      const m = data.reply.match(/\[\s*\{[\s\S]*\}\s*\]/);
-      if (m) {
-        try {
-          const parsed = JSON.parse(m[0]);
-          if (Array.isArray(parsed) && parsed.length) list = parsed;
-        } catch (e) {}
-      }
-    }
-    const clean = [];
-    if (Array.isArray(list)) {
-      list.forEach((x) => {
-        if (!x || typeof x !== "object") return;
-        const correctEn = String(x.correctEn || x.corrected || x.right || "").trim();
-        const explainFa = String(x.explainFa || x.explanationFa || x.whyFa || "").trim();
-        const userSentence = String(x.userSentence || x.wrong || x.original || "").trim();
-        if (correctEn && explainFa) {
-          clean.push({ userSentence, explainFa, correctEn });
+      try {
+        const parsedObj = JSON.parse(data.reply.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim());
+        if (parsedObj && Array.isArray(parsedObj.mistakes)) list = parsedObj.mistakes;
+      } catch (e) {}
+      if (!list) {
+        const m = data.reply.match(/\[\s*\{[\s\S]*\}\s*\]/);
+        if (m) {
+          try {
+            const parsed = JSON.parse(m[0]);
+            if (Array.isArray(parsed)) list = parsed;
+          } catch (e) {}
         }
-      });
-    }
-    if (clean.length >= 2) return clean.slice(0, 3);
-    const local = analyzeLocalMistakes(userMessages);
-    local.forEach((item) => {
-      if (clean.length < 3 && !clean.some((c) => normalizeKey(c.correctEn) === normalizeKey(item.correctEn))) {
-        clean.push(item);
       }
+    }
+    if (!Array.isArray(list)) return { structured: false, mistakes: [] };
+    const clean = [];
+    const seen = new Set();
+    list.forEach((x) => {
+      if (!x || typeof x !== "object") return;
+      const correctEn = String(x.correctEn || x.corrected || x.right || "").trim();
+      const explainFa = String(x.explainFa || x.explanationFa || x.whyFa || "").trim();
+      const userSentence = String(x.userSentence || x.wrong || "").trim();
+      let meaningFa = String(x.meaningFa || "").trim();
+      if (!correctEn || !explainFa) return;
+      if (userSentence && isOnlyCaseOrPunctDiff(userSentence, correctEn)) return;
+      if (meaningFa && (looksLikeExplanationFa(meaningFa) || meaningFa === explainFa)) meaningFa = "";
+      if (!meaningFa) meaningFa = lookupKnownMeaningFa(correctEn);
+      const k = normalizeKey(correctEn);
+      if (!k || seen.has(k)) return;
+      seen.add(k);
+      clean.push({ userSentence, explainFa, correctEn, meaningFa });
     });
-    return clean.slice(0, 3);
+    return { structured: true, mistakes: clean.slice(0, 3) };
   }
 
   async function openRoleplay(type, id) {
@@ -864,23 +1205,44 @@
     const backTarget = ctx.contextType === "dialogue" ? "aef" : "practice";
 
     if (RP.finished && RP.feedback) {
-      const mHtml = RP.feedback.mistakes.map((m, idx) =>
-        '<div class="sr-mistake-item" data-rp-mistake="' + idx + '">' +
-          '<div class="small muted">' + tr("خطای کلیدی", "Key mistake") + ' ' + num(idx + 1) + '</div>' +
-          (m.userSentence ? '<div class="small">' + tr("جملهٔ تو: ", "You said: ") + '<span class="en bad-text" dir="ltr">' + esc(m.userSentence) + '</span></div>' : '') +
-          '<div class="small" style="margin:4px 0"><b>' + tr("توضیح فارسی: ", "Persian note: ") + '</b>' + esc(m.explainFa) + '</div>' +
-          '<div class="small">' + tr("جملهٔ درست: ", "Natural English: ") + '<b class="en" dir="ltr">' + esc(m.correctEn) + '</b></div>' +
-          K.audioBtns(m.correctEn) +
-        '</div>'
-      ).join("");
+      const mList = RP.feedback.mistakes || [];
+      const offlineNoticeHtml = RP.feedback.offlineLimited
+        ? '<div class="feedback info" id="smart-rp-offline-limited" role="status" style="margin:8px 0">' +
+            tr("در حالت آفلاین بررسی محدود است؛ فقط خطاهای رایج پایه بررسی شدند و برای تحلیل کامل به معلم هوشمند آنلاین نیاز است.",
+               "In offline mode, checking is limited; only basic patterns were checked. Connect online for full AI review.") +
+          '</div>'
+        : '';
+      const mHtml = mList.length
+        ? mList.map((m, idx) =>
+            '<div class="sr-mistake-item" data-rp-mistake="' + idx + '">' +
+              '<div class="small muted">' + tr("خطای کلیدی", "Key mistake") + ' ' + num(idx + 1) + '</div>' +
+              (m.userSentence ? '<div class="small">' + tr("جملهٔ تو: ", "You said: ") + '<span class="en bad-text" dir="ltr">' + esc(m.userSentence) + '</span></div>' : '') +
+              '<div class="small" style="margin:4px 0"><b>' + tr("توضیح فارسی: ", "Persian note: ") + '</b>' + esc(m.explainFa) + '</div>' +
+              '<div class="small">' + tr("جملهٔ درست: ", "Natural English: ") + '<b class="en" dir="ltr">' + esc(m.correctEn) + '</b></div>' +
+              (m.meaningFa ? '<div class="small muted" style="margin-top:2px"><b>' + tr("معنی جمله: ", "Meaning: ") + '</b>' + esc(m.meaningFa) + '</div>' : '') +
+              K.audioBtns(m.correctEn) +
+            '</div>'
+          ).join("")
+        : '<div class="feedback good" id="smart-rp-no-mistakes" style="margin:10px 0">✨ ' +
+            tr("خطای مهمی پیدا نشد", "No major mistakes found") +
+          '</div>';
+
+      const summaryNote = mList.length
+        ? tr("این خطاها به‌صورت خودکار و بدون تکرار وارد صف «مرور هوشمند» شدند تا تثبیت شوند.", "These key points were added automatically (without duplicates) to your Smart Review queue.")
+        : tr("جمله‌هایت در این گفتگو طبیعی و درست بود؛ موردی به صف خطاها اضافه نشد.", "Your sentences in this conversation were clear and natural; no mistakes were added to your queue.");
+
+      const footerOk = mList.length
+        ? tr("به صف مرور هوشمند اضافه شد و قدم «حرف زدن» برنامهٔ امروز ثبت شد.", "Added to Smart Review and marked Today's Speaking step done.")
+        : tr("قدم «حرف زدن» برنامهٔ امروز ثبت شد.", "Marked Today's Speaking step done.");
 
       K.render(
         K.topBar(tr("بازخورد نقش‌آفرینی", "Roleplay Feedback"), backTarget) +
         '<div class="card" id="smart-rp-feedback">' +
-          '<div class="hp-card-head"><h2 style="margin:0">🎯 ' + tr("پایان نقش‌آفرینی و ۲ تا ۳ خطای مهم", "Roleplay Summary & Key Takeaways") + '</h2><span class="hp-pill-ok">' + num(RP.userTurns) + ' ' + tr("نوبت", "turns") + '</span></div>' +
-          '<p class="small muted" style="margin:6px 0 10px">' + tr("این خطاها به‌صورت خودکار و بدون تکرار وارد صف «مرور هوشمند» شدند تا تثبیت شوند.", "These key points were added automatically (without duplicates) to your Smart Review queue.") + '</p>' +
+          '<div class="hp-card-head"><h2 style="margin:0">🎯 ' + tr("پایان نقش‌آفرینی", "Roleplay Summary") + '</h2><span class="hp-pill-ok">' + num(RP.userTurns) + ' ' + tr("نوبت", "turns") + '</span></div>' +
+          offlineNoticeHtml +
+          '<p class="small muted" style="margin:6px 0 10px">' + summaryNote + '</p>' +
           mHtml +
-          '<div class="feedback good" style="margin-top:10px">✓ ' + tr("به صف مرور هوشمند اضافه شد و قدم «حرف زدن» برنامهٔ امروز ثبت شد.", "Added to Smart Review and marked Today's Speaking step done.") + '</div>' +
+          '<div class="feedback good" style="margin-top:10px">✓ ' + footerOk + '</div>' +
           '<div class="row" style="margin-top:12px">' +
             '<button type="button" class="btn pri" data-go="review">🔁 ' + tr("تمرین در مرور هوشمند", "Practice in Smart Review") + '</button>' +
             '<button type="button" class="btn" data-go="home">' + tr("بازگشت به خانه", "Back to Home") + '</button>' +
@@ -987,6 +1349,8 @@
     const userMessages = RP.msgs.filter((m) => m.role === "user").map((m) => m.text);
     const p = K.P;
     let mistakes = [];
+    let usedOnlineFeedback = false;
+    let offlineLimited = false;
 
     if (isDeviceOnline() && RP.cfg && RP.cfg.code) {
       const r = await postTutor(RP.cfg, {
@@ -995,22 +1359,28 @@
         profileKind: p ? p.kind : "adult",
         level: RP.ctx.cefr || "A1",
         scenario: RP.ctx.scenario,
-        instruction: "Return 2 to 3 key mistakes as JSON array mistakes:[{userSentence, explainFa, correctEn}]. No pronunciation score.",
         messages: RP.msgs.slice(-16).map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }))
       });
       if (r.ok && r.data) {
-        mistakes = extractStructuredMistakes(r.data, userMessages);
+        const parsed = extractStructuredMistakes(r.data);
+        if (parsed.structured) {
+          usedOnlineFeedback = true;
+          mistakes = parsed.mistakes;
+        }
       }
     }
-    if (!mistakes.length) {
+
+    if (!usedOnlineFeedback) {
+      offlineLimited = true;
       mistakes = analyzeLocalMistakes(userMessages);
     }
 
-    // Push 2-3 mistakes into Smart Review SRS (strictly deduplicated!)
+    // Push only REAL mistakes into Smart Review SRS (strictly deduplicated, meaningFa & explainFa separate)
     mistakes.forEach((m) => {
       ingestMistake({
         en: m.correctEn,
-        fa: m.explainFa,
+        meaningFa: m.meaningFa || "",
+        explainFa: m.explainFa || "",
         wrong: m.userSentence,
         source: "roleplay",
         sourceId: RP.ctx.id,
@@ -1018,27 +1388,23 @@
       });
     });
 
-    // Record history, study minutes, and Today's Plan «حرف زدن» completion
-    const d = loadSmart();
-    d.roleplayHistory.unshift({
-      at: Date.now(),
+    const recordedMode = usedOnlineFeedback ? "online" : "offline";
+    recordRoleplayHistory({
       contextId: RP.ctx.id,
       contextType: RP.ctx.contextType,
       title: RP.ctx.titleFa || RP.ctx.titleEn,
       turns: RP.userTurns,
-      mode: "online",
+      mode: recordedMode,
       mistakesCount: mistakes.length
     });
-    d.roleplayHistory = d.roleplayHistory.slice(0, 30);
-    saveSmart(d);
-    logMinutes(Math.max(4, RP.userTurns));
+    tickActiveTime(Date.now(), { flush: true });
     if (window.LinguaHomePath && window.LinguaHomePath.onActivity) {
       window.LinguaHomePath.onActivity("speak", RP.ctx.id);
     }
 
     RP.busy = false;
     RP.finished = true;
-    RP.feedback = { mistakes };
+    RP.feedback = { mistakes, offlineLimited, mode: recordedMode };
     renderOpenRoleplay();
   }
 
@@ -1130,15 +1496,19 @@
     const p = K.P;
     const p4Study = (p && p.p4 && p.p4.study) || {};
 
+    // Flush any live active seconds before computing
+    tickActiveTime(Date.now(), { flush: true, pid });
+    const dFresh = loadSmart(pid);
     // 7-day window (today and 6 days back)
     const days = [];
     let totalMinutes = 0;
     for (let i = 6; i >= 0; i--) {
       const dt = new Date(Date.now() - i * DAY_MS);
       const key = K.todayKey(dt);
-      const smartMin = Number(d.studyMinutes[key] || 0);
-      const p4Min = Math.round(((Number(p4Study[key] || 0)) / 60) * 10) / 10;
-      const mins = Math.round(Math.max(smartMin, p4Min, smartMin + (p4Min > 0 && smartMin === 0 ? p4Min : 0)) * 10) / 10;
+      const hasActiveSec = dFresh.activeSeconds && Object.prototype.hasOwnProperty.call(dFresh.activeSeconds, key);
+      const activeMin = hasActiveSec ? (Number(dFresh.activeSeconds[key] || 0) / 60) : Number((dFresh.studyMinutes && dFresh.studyMinutes[key]) || 0);
+      const p4Min = (Number(p4Study[key] || 0)) / 60;
+      const mins = Math.round(Math.max(activeMin, p4Min) * 10) / 10;
       totalMinutes += mins;
       days.push({ key, mins, label: dt.toLocaleDateString(isEn() ? "en-US" : "fa-IR", { weekday: "short" }) });
     }
@@ -1202,6 +1572,7 @@
       consolidatedSample: consolidatedList.slice(0, 5),
       frequentMistakes: mistakesList,
       weekRoleplays,
+      roleplayHistory: (dFresh.roleplayHistory || []).slice(0, 10),
       recommendationFa,
       recommendationEn
     };
@@ -1244,11 +1615,25 @@
       ? rep.frequentMistakes.map((m) =>
           '<div class="wr-mistake">' +
             '<div class="wr-row"><b class="en" dir="ltr">' + esc(m.en) + '</b><span class="tag">' + num(m.mistakeCount) + '×</span></div>' +
-            (m.fa ? '<div class="small muted">' + esc(m.fa) + '</div>' : '') +
+            (m.meaningFa ? '<div class="small">' + esc(m.meaningFa) + '</div>' : '') +
+            (m.explainFa ? '<div class="small muted">' + esc(m.explainFa) + '</div>' : '') +
           '</div>'
         ).join("") +
         '<button type="button" class="btn pri block" style="margin-top:10px" data-smart-practice-mistakes="1">🔁 ' + tr("تمرین خطاها در مرور هوشمند", "Practice Mistakes in Smart Review") + '</button>'
       : '<p class="small muted" style="margin:6px 0 0">' + tr("این هفته خطای پرتکراری ثبت نشده است.", "No frequent mistakes logged this week.") + '</p>';
+
+    const historyHtml = (rep.roleplayHistory && rep.roleplayHistory.length)
+      ? rep.roleplayHistory.map((h) => {
+          const isOff = h.mode === "offline" || h.connectionMode === "offline";
+          const modeBadge = isOff
+            ? '<span class="tag rp-mode-offline" data-rp-history-mode="offline">📴 ' + tr("آفلاین", "Offline") + '</span>'
+            : '<span class="tag rp-mode-online" data-rp-history-mode="online">🌐 ' + tr("آنلاین", "Online") + '</span>';
+          return '<div class="wr-row" data-rp-history-item="1">' +
+            '<span>' + esc(h.title || tr("نقش‌آفرینی", "Roleplay")) + (h.turns ? ' · ' + num(h.turns) + ' ' + tr("نوبت", "turns") : '') + '</span>' +
+            modeBadge +
+          '</div>';
+        }).join("")
+      : '<p class="small muted" style="margin:6px 0 0">' + tr("هنوز نقش‌آفرینی یا تمرین گفتاری ثبت نشده است.", "No speaking or roleplay sessions recorded yet.") + '</p>';
 
     K.render(
       K.topBar(tr("گزارش هفتگی", "Weekly Report"), "home") +
@@ -1264,6 +1649,10 @@
       '<div class="card" id="weekly-report-mistakes">' +
         '<div class="hp-card-head"><h3 style="margin:0">🎯 ' + tr("خطاهای پرتکرار", "Frequent Mistakes") + '</h3><span class="hp-count-pill" id="wr-mistakes-count">' + num(rep.frequentMistakes.length) + '</span></div>' +
         mistakesHtml +
+      '</div>' +
+      '<div class="card" id="weekly-report-history">' +
+        '<div class="hp-card-head"><h3 style="margin:0">🎭 ' + tr("تاریخچهٔ نقش‌آفرینی", "Roleplay History") + '</h3><span class="hp-count-pill" id="wr-history-count">' + num((rep.roleplayHistory || []).length) + '</span></div>' +
+        historyHtml +
       '</div>' +
       '<div class="card" id="weekly-report-next">' +
         '<h3>🧭 ' + tr("پیشنهاد هفتهٔ بعد", "Next-Week Recommendation") + '</h3>' +
@@ -1417,11 +1806,22 @@
   window.LinguaSmart = {
     loadSmart,
     saveSmart,
+    repairSmartData,
+    repairAllProfiles,
     normalizeKey,
+    isOnlyCaseOrPunctDiff,
+    looksLikeExplanationFa,
+    buildMeaningChoices,
     ingestPhrase,
     ingestConversation,
     ingestMistake,
     logMinutes,
+    markActive,
+    setAudioPlaying,
+    tickActiveTime,
+    flushActiveSeconds,
+    getActiveTrackerState,
+    recordRoleplayHistory,
     getAllSmartCards,
     getDueCards,
     startSmartReview,

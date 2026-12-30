@@ -1,4 +1,4 @@
-const CACHE = "lingua-ai-pwa-3.8.0";
+const CACHE = "lingua-ai-pwa-3.8.1";
 const SHELL = [
   "/lingua/",
   "/lingua/index.html",
