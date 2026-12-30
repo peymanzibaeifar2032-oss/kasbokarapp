@@ -132,7 +132,6 @@ def find_main_activity():
         cands.append(Path(env))
     cands += [
         HERE.parent / "android" / "app" / "src" / "main" / "java" / "com" / "peymanzibaeifar" / "linguaai" / "MainActivity.java",
-        Path("/workspace/lingua-ai/android/app/src/main/java/com/peymanzibaeifar/linguaai/MainActivity.java"),
     ]
     for c in cands:
         if c.is_file():

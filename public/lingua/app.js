@@ -407,10 +407,12 @@ function recordAttempt(skill, correct, weakKey, weakLabel) {
   const d = todayKey(); P.activity[d] = (P.activity[d] || 0) + 1;
 }
 function streak() {
-  let n = 0; const d = new Date();
   const frozen = (P.wc && P.wc.freeze && P.wc.freeze.used) || {};
+  if (window.LinguaMotivation && window.LinguaMotivation.computeStreakWithRest) {
+    return window.LinguaMotivation.computeStreakWithRest(P.activity || {}, frozen).streak;
+  }
+  let n = 0; const d = new Date();
   if (!P.activity[todayKey(d)]) d.setDate(d.getDate() - 1);
-  // a day protected by the streak freeze keeps the chain alive but is not counted as a study day
   while (P.activity[todayKey(d)] || frozen[todayKey(d)]) { if (P.activity[todayKey(d)]) n++; d.setDate(d.getDate() - 1); }
   return n;
 }
@@ -515,6 +517,7 @@ async function route() {
       if (window.LinguaAefRoutes && window.LinguaAefRoutes[view.name]) return window.LinguaAefRoutes[view.name](view);
       if (window.LinguaDeepRoutes && window.LinguaDeepRoutes[view.name]) return window.LinguaDeepRoutes[view.name](view);
       if (window.LinguaWritingRoutes && window.LinguaWritingRoutes[view.name]) return window.LinguaWritingRoutes[view.name](view);
+      if (window.LinguaMotivationRoutes && window.LinguaMotivationRoutes[view.name]) return window.LinguaMotivationRoutes[view.name](view);
       if (window.LinguaPhase3Routes && window.LinguaPhase3Routes[view.name]) return window.LinguaPhase3Routes[view.name](view);
       return screenProfiles();
   }
@@ -1106,9 +1109,10 @@ function screenSettings() {
     '<p class="small muted">با انتخاب English، منوها، دکمه‌ها و عنوان‌های اصلی انگلیسی و جهت صفحه چپ‌به‌راست می‌شود. متن درس‌ها و معنی‌ها برای یادگیری دوزبانه فارسی می‌مانند.</p></div>' +
     '<div class="card"><h3>تعیین سطح</h3><p class="small muted">می‌توانی آزمون تعیین سطح را دوباره بدهی. پیشرفت درس‌ها پاک نمی‌شود.</p><button class="btn" data-act="placement-again">آزمون تعیین سطح مجدد</button></div>' +
     (window.LinguaPhase3SettingsHtml ? window.LinguaPhase3SettingsHtml() : "") +
+    (window.LinguaMotivation && window.LinguaMotivation.settingsHtml ? window.LinguaMotivation.settingsHtml() : "") +
     (window.LinguaP4SettingsHtml ? window.LinguaP4SettingsHtml() : "") +
     '<div class="card"><h3>پشتیبان‌گیری و خروجی</h3>' +
-    '<p class="small muted">فایل پشتیبان شامل هر دو پروفایل است. آن را در جای امن نگه دار تا اگر برنامه پاک شد، پیشرفتت را برگردانی.</p>' +
+    '<p class="small muted">فایل پشتیبان شامل هر دو پروفایل است. آن را در جای امن نگه دار تا اگر برنامه پاک شد، پیشرفتت را برگردانی. ضبط‌های ماهانهٔ صدا فقط روی همین دستگاه می‌مانند و در فایل پشتیبان قرار نمی‌گیرند.</p>' +
     '<div class="row"><button class="btn pri" data-act="backup">💾 گرفتن پشتیبان</button><button class="btn" data-act="restore">📂 بازیابی از فایل</button></div>' +
     '<div class="row" style="margin-top:8px"><button class="btn" data-act="export">📄 خروجی گزارش یادگیری این پروفایل</button></div>' +
     '<input type="file" id="restore-file" accept=".json,application/json,text/plain" style="display:none"></div>' +
@@ -1142,6 +1146,7 @@ async function makeBackup() {
   const aef = {};
   const listenPos = {};
   const dailyPlan = {};
+  const motivation = {};
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -1154,12 +1159,16 @@ async function makeBackup() {
       } else if (k && k.startsWith("lingua_daily_plan_v1:")) {
         const raw = localStorage.getItem(k);
         if (raw) { try { dailyPlan[k] = JSON.parse(raw); } catch (e) {} }
+      } else if (k && k.startsWith("lingua_motivation_v1:")) {
+        const raw = localStorage.getItem(k);
+        if (raw) { try { motivation[k] = JSON.parse(raw); } catch (e) {} }
       }
     }
   } catch (e) {}
   data.aef = aef;
   data.listenPos = listenPos;
   data.dailyPlan = dailyPlan;
+  data.motivation = motivation;
   downloadText("lingua-ai-backup-" + todayKey() + ".json", "application/json", JSON.stringify(data));
 }
 async function restoreFromText(text) {
@@ -1200,6 +1209,15 @@ async function restoreFromText(text) {
       for (const k in data.dailyPlan) {
         if (Object.prototype.hasOwnProperty.call(data.dailyPlan, k) && k.startsWith("lingua_daily_plan_v1:") && data.dailyPlan[k] && typeof data.dailyPlan[k] === "object") {
           localStorage.setItem(k, JSON.stringify(data.dailyPlan[k]));
+        }
+      }
+    } catch (e) {}
+  }
+  if (data.motivation && typeof data.motivation === "object") {
+    try {
+      for (const k in data.motivation) {
+        if (Object.prototype.hasOwnProperty.call(data.motivation, k) && k.startsWith("lingua_motivation_v1:") && data.motivation[k] && typeof data.motivation[k] === "object") {
+          localStorage.setItem(k, JSON.stringify(data.motivation[k]));
         }
       }
     } catch (e) {}
@@ -1387,6 +1405,7 @@ window.linguaBack = function () {
   const cel = document.querySelector(".celebrate"); if (cel) { cel.remove(); return "stay"; }
   const badge = document.querySelector(".badge-pop"); if (badge) { badge.remove(); return "stay"; }
   if (view.name === "profiles") return "exit";
+  if (window.LinguaMotivationBack && window.LinguaMotivationBack()) return "stay";
   if (window.LinguaAefBack && window.LinguaAefBack()) return "stay";
   if (window.LinguaPhase3Back && window.LinguaPhase3Back()) return "stay";
   if (window.LinguaPhase4Back && window.LinguaPhase4Back()) return "stay";

@@ -233,6 +233,9 @@
       }
     }
     saveDailyPlan(st);
+    if (status === "done" && window.LinguaMotivation && window.LinguaMotivation.maybeCelebrateDay) {
+      window.LinguaMotivation.maybeCelebrateDay(st);
+    }
     return st;
   }
 
@@ -246,6 +249,9 @@
       st.steps[stepId].updatedAt = Date.now();
       if (st.activeStep === stepId) st.activeStep = nextActionStep(st);
       saveDailyPlan(st);
+      if (window.LinguaMotivation && window.LinguaMotivation.maybeCelebrateDay) {
+        window.LinguaMotivation.maybeCelebrateDay(st);
+      }
     }
   }
 
@@ -462,6 +468,7 @@
       greeting +
       heroHtml +
       dailyCardHtml +
+      (window.LinguaMotivation && window.LinguaMotivation.streakStripHtml ? window.LinguaMotivation.streakStripHtml(true) : "") +
       capHtml +
       pathPreviewHtml +
       practiceHintHtml +
@@ -550,6 +557,7 @@
       placementBanner +
       summaryCard +
       '<div class="hp-roadmap" id="hp-roadmap">' + nodesHtml + '</div>' +
+      '<div class="card"><button type="button" class="btn block" data-go="city-map">🗺️ نقشهٔ شهر زبان — مکان‌های بازشده با مهارت‌ها</button></div>' +
       candoFullHtml +
       K.navBar("path")
     );
@@ -599,6 +607,8 @@
     K.render(
       K.topBar("تمرین") +
       '<div class="hp-practice-intro"><p class="small muted" style="margin:0">همهٔ ابزارهای تمرین، مکالمه، واژگان و گزارش پیشرفت در یک جا.</p></div>' +
+      (window.LinguaMotivation && window.LinguaMotivation.practiceSectionHtml ? window.LinguaMotivation.practiceSectionHtml() : "") +
+      (window.LinguaMotivation && window.LinguaMotivation.streakStripHtml ? window.LinguaMotivation.streakStripHtml(false) : "") +
       aefCard +
       sectionSpeak +
       sectionSkills +

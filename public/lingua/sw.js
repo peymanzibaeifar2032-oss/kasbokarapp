@@ -1,4 +1,4 @@
-const CACHE = "lingua-ai-pwa-3.6.0";
+const CACHE = "lingua-ai-pwa-3.7.0";
 const SHELL = [
   "/lingua/",
   "/lingua/index.html",
@@ -17,6 +17,7 @@ const SHELL = [
   "/lingua/master_lesson.js",
   "/lingua/worldclass.js",
   "/lingua/home_path.js",
+  "/lingua/motivation.js",
   "/lingua/data/glossary.js",
   "/lingua/data/missions.js",
   "/lingua/data/master_lessons_pre_a1_u1.js",
@@ -123,6 +124,20 @@ async function cacheFirst(event) {
   if (hit) return hit;
   const res = await fetch(req); event.waitUntil(Promise.resolve(save(req, res))); return res;
 }
+// Some existing proxy configurations still disable the microphone on /lingua/.
+// Apply only the intended LINGUA policy: allow this app to ask for microphone permission.
+// The browser still asks the learner, and pages outside /lingua/ are unaffected.
+async function linguaDocument(event) {
+  const res = await networkFirst(event);
+  if (!res || !res.ok || res.redirected) return res;
+  const policy = res.headers.get("Permissions-Policy") || "";
+  if (!/(^|,)\s*microphone\s*=\s*\(\s*\)\s*(,|$)/i.test(policy)) return res;
+  const headers = new Headers(res.headers);
+  headers.set("Permissions-Policy", policy.replace(/(^|,)(\s*)microphone\s*=\s*\(\s*\)/i, "$1$2microphone=(self)"));
+  headers.delete("Content-Encoding");
+  headers.delete("Content-Length");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -130,5 +145,9 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith("/lingua/")) return;
   if (url.pathname === "/lingua/health" || url.pathname === "/lingua/tutor" || url.pathname === "/health" || url.pathname === "/tutor" || url.pathname === "/api/health" || url.pathname === "/api/tutor" || url.pathname.startsWith("/.netlify/")) return;
+  if (req.mode === "navigate" && (url.pathname === "/lingua/" || url.pathname === "/lingua/index.html")) {
+    event.respondWith(linguaDocument(event));
+    return;
+  }
   event.respondWith(CACHE_FIRST.test(url.pathname) ? cacheFirst(event) : networkFirst(event));
 });

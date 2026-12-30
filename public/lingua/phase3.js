@@ -825,7 +825,7 @@ function lessonPlaylist(levelId) {
   const L = K.levelById(levelId) || K.LEVELS[0];
   const items = [];
   L.stages.forEach(s => s.lessons.forEach(ls => (ls.steps || []).forEach(st => {
-    if (st.k === "dialogue") st.lines.forEach(x => items.push({ en: x.en, fa: x.fa, src: ls.titleFa, sp: x.sp }));
+    if (st.k === "dialogue") st.lines.forEach(x => items.push({ en: x.en, fa: x.fa, src: ls.titleFa, sp: x.sp, lessonConversation: "lesson:" + ls.id + ":podcast" }));
     else if (st.k === "phrases") st.items.forEach(x => items.push({ en: x.en, fa: x.fa, src: ls.titleFa }));
     else if (st.k === "speak") items.push({ en: st.en, fa: st.fa || "", src: ls.titleFa });
     else if (st.k === "read") { const enS = String(st.text || "").split(/(?<=[.!?]["”]?)[\s]+/).map(x => x.trim()).filter(x => /[a-z]/i.test(x)); const faS = String(st.fa || "").split(/(?<=[.!?؟][»"”]?)[\s]+/).map(x => x.trim()).filter(Boolean); enS.forEach((x, idx) => items.push({ en: x, fa: faS[idx] || st.fa || "", src: st.title })); }
@@ -971,7 +971,8 @@ function screenListen() {
     '<button class="btn ' + (LP.source === "lessons" ? "pri" : "") + '" data-p3="listen-source" data-v="lessons">📚 جمله‌های درس‌ها</button></div>' +
     '<div class="switch"><span>' + "سطح" + '</span><select id="listen-level" style="width:auto">' + K.LEVELS.map(L => { const b = LP.source === "aef" ? aefBookForLevel(L.id) : null; return '<option value="' + L.id + '" ' + (L.id === LP.level ? "selected" : "") + '>' + esc(b ? b.titleFa + " · " + L.code : L.code) + '</option>'; }).join("") + '</select></div>' +
     (book ? '<div class="small muted" id="listen-book">' + esc(book.titleEn) + ' · ' + faNum(new Set(LP.list.map(x => x.dialogueId)).size) + ' مکالمه · ' + faNum(LP.list.length) + ' جمله</div>' : "") + '</div>' +
-    '<div class="card player" style="text-align:center">' +
+    '<div class="card player" style="text-align:center"' +
+      (it && (it.dialogueId || it.lessonConversation) ? ' data-mot-conversation="' + esc(it.dialogueId || it.lessonConversation) + '"' : '') + '>' +
     (it && it.aef ? '<div class="small" id="listen-src" dir="auto"><b>' + esc(it.book) + '</b> · <span dir="ltr">' + esc(it.unit) + '</span><br><span class="en" dir="ltr">' + esc(it.titleEn) + '</span> · ' + esc(it.titleFa) + '<br>🗣️ ' + esc(it.sp) + (it.spFa ? " (" + esc(it.spFa) + ")" : "") + (it.accent ? ' · <span dir="ltr">' + esc(it.accent.toUpperCase()) + '</span>' : "") + ' · نوبت ' + faNum(it.turnNo) + ' از ' + faNum(it.turnCount) + ' · ' + faNum(LP.i + 1) + ' از ' + faNum(LP.list.length) + '</div>'
       : it ? '<div class="small muted" id="listen-src">' + esc(it.src || "") + (it.sp ? " · " + esc(it.sp) : "") + ' · ' + faNum(LP.i + 1) + ' از ' + faNum(LP.list.length) + '</div>' : "") +
     (it ? '<div class="player-en en" dir="ltr" id="listen-en">' + esc(it.en) + '</div>' +

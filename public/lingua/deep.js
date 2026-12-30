@@ -160,11 +160,11 @@
     }
     const turn = d.turns[dlg.i];
     if (!turn) {
-      K.render(K.topBar("نقش‌آفرینی", "dialogues") + '<div class="card"><h3>نقش‌آفرینی تمام شد</h3><p>امتیاز: ' + faNum(dlg.score) + '</p><button class="btn" data-go="dialogues">بازگشت</button></div>');
+      K.render(K.topBar("نقش‌آفرینی", "dialogues") + '<div class="card" data-mot-conversation="dlg:' + esc(d.id) + '"><h3>نقش‌آفرینی تمام شد</h3><p>امتیاز: ' + faNum(dlg.score) + '</p><button class="btn" data-go="dialogues">بازگشت</button></div>');
       return;
     }
     const learner = turn.sp === "B";
-    let body = '<div class="card" id="dialogue-role"><h3>نقش‌آفرینی تعاملی</h3><p class="small muted">برنامه نقش A را می‌گوید و تو نقش B را جواب می‌دهی.</p>';
+    let body = '<div class="card" id="dialogue-role" data-mot-conversation="dlg:' + esc(d.id) + '"><h3>نقش‌آفرینی تعاملی</h3><p class="small muted">برنامه نقش A را می‌گوید و تو نقش B را جواب می‌دهی.</p>';
     if (!learner) {
       body += '<div class="dialog-line"><b>نقش A</b><div class="en" dir="ltr">' + esc(turn.en) + '</div>' + accentBtns(turn.en) + '<div class="muted small">' + esc(turn.fa) + '</div></div>' +
         '<button class="btn pri block" data-deep="dlg-next">نوبت تو</button>';
