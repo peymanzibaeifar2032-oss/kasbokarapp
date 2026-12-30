@@ -454,9 +454,11 @@ function PeymanBio() {
               icon="/bio/apps/lingua-ai-icon.webp"
               iconAlt="آیکون اپ LINGUA AI"
               color="from-indigo-600 via-blue-600 to-sky-500"
-              descFa="LINGUA AI اپلیکیشن هوشمند آموزش زبان انگلیسی برای فارسی‌زبانان است، با مسیر کامل از سطح Pre-A1 تا C2. آزمون تعیین سطح دارد و زبان‌آموز مستقیم از سطح واقعی خودش شروع می‌کند. نسخهٔ ۳.۱.۰ هر ۱۱۴ درس را در هر ۷ سطح، از Pre-A1 تا C2، با درس‌های کامل هشت‌بخشی دارد و لمس کلمه برای دیدن معنی، سایه‌گویی، رفع اشکال هوشمند و مأموریت‌های مکالمه به آن اضافه شده است. ویدئوهای کانال Exit West Institute هم در اپلیکیشن یوتیوب باز می‌شوند. معلم هوشمند و آزمایشگاه تلفظ با لهجهٔ آمریکایی و بریتانیایی همچنان در دسترس است. هم نسخهٔ اندروید و هم نسخهٔ وب برای آیفون هست."
-              descEn="LINGUA AI is an AI-powered English learning app for Persian speakers, with a full path from Pre-A1 to C2. A placement test lets the learner start at their real level. Version 3.1.0 includes all 114 lessons across all 7 levels, from Pre-A1 to C2, each with the full eight-part lesson, and adds tap-to-translate words, shadowing, smart mistake review and conversation missions. Exit West Institute videos open in the YouTube app. The smart tutor and pronunciation lab with American and British accents remain available. Available as an Android app and as a web app for iPhone."
+              descFa="LINGUA AI اپلیکیشن هوشمند آموزش زبان انگلیسی برای فارسی‌زبانان است. نسخهٔ ۳.۷.۰ خانه‌ای ساده با دکمهٔ «ادامه بده»، برنامهٔ روزانهٔ ۲۰ دقیقه‌ای و نقشهٔ مسیر از سطح Pre-A1 تا C2 دارد. با درس‌ها، مکان‌های نقشهٔ شهر باز می‌شوند و داستان دنباله‌دار پیش می‌رود؛ تمرین شنیداری «قبل و بعد» هم پیشرفت شما را نشان می‌دهد. می‌توانید هر ماه صدای خود را ضبط و فقط روی همان گوشی ذخیره کنید، و زنجیرهٔ تمرین روزانه ۲ روز استراحت در هفته دارد. نسخهٔ اندروید و نسخهٔ وب برای آیفون در دسترس است."
+              descEn="LINGUA AI is an AI-powered English learning app for Persian speakers. Version 3.7.0 has a clean home screen with a «ادامه بده» (Continue) button, a 20-minute daily plan and a learning path map from Pre-A1 to C2. Passing lessons unlocks places on the city map, and a serial story follows your progress; before/after listening practice helps you see how you are improving. You can record your voice each month, with recordings stored only on your device, and the daily streak allows two rest days per week. Available as an Android app and as a web app for iPhone."
               chips={[
+                "برنامهٔ روزانهٔ ۲۰ دقیقه‌ای / 20-minute daily plan",
+                "نقشهٔ شهر و داستان / City map & story",
                 "مسیر Pre-A1 تا C2 / Pre-A1 to C2 path",
                 "آزمون تعیین سطح / Placement test",
                 "معلم هوشمند / Smart tutor",
@@ -467,14 +469,15 @@ function PeymanBio() {
                 "اندروید و آیفون / Android & iPhone",
               ]}
               shots={[
-                { src: "/bio/apps/lingua-placement.webp", w: 780, h: 1732, fa: "آزمون تعیین سطح — شروع از سطح واقعی", en: "Placement test — start from your real level" },
-                { src: "/bio/apps/lingua-dashboard.webp", w: 780, h: 1688, fa: "داشبورد پیشرفت", en: "Progress dashboard" },
+                { src: "/bio/apps/lingua-370-home.webp", w: 780, h: 1688, fa: "خانهٔ جدید و برنامهٔ روزانه", en: "New home and daily plan" },
+                { src: "/bio/apps/lingua-370-city-map.webp", w: 780, h: 1688, fa: "نقشهٔ شهر", en: "City map" },
+                { src: "/bio/apps/lingua-370-story.webp", w: 780, h: 1688, fa: "داستان دنباله‌دار", en: "Serial story" },
               ]}
-              href="/lingua-ai/LINGUA-AI-3.1.0.apk"
-              downloadLabel="دانلود نسخهٔ اندروید (APK v3.1.0)"
-              pwaHref="https://lingua-ai-tutor-io4n.netlify.app"
-              versionFa="نسخه ۳.۱.۰ · ۱٫۲۳ مگابایت"
-              versionEn="Version 3.1.0 · 1.23 MB"
+              href="/lingua-ai/LINGUA-AI-3.7.0.apk"
+              downloadLabel="دانلود نسخهٔ اندروید (APK v3.7.0)"
+              pwaHref="https://kasbokarapp.com/lingua/"
+              versionFa="نسخه ۳.۷.۰ · ۲٫۰۲ مگابایت"
+              versionEn="Version 3.7.0 · 2.02 MB"
             />
           </div>
 
@@ -596,16 +599,16 @@ const LATEST_APPS: { name: string; nameEn: string; versionFa: string; desc: stri
   {
     name: "LINGUA AI — اندروید",
     nameEn: "LINGUA AI for Android",
-    versionFa: "نسخه ۳.۱.۰",
-    desc: "آموزش زبان انگلیسی با ۱۱۴ درس کامل در ۷ سطح، از Pre-A1 تا C2.",
-    href: "/lingua-ai/LINGUA-AI-3.1.0.apk",
+    versionFa: "نسخه ۳.۷.۰",
+    desc: "آموزش زبان انگلیسی از Pre-A1 تا C2، با خانهٔ ساده، برنامهٔ روزانهٔ ۲۰ دقیقه‌ای، نقشهٔ شهر و داستان دنباله‌دار.",
+    href: "/lingua-ai/LINGUA-AI-3.7.0.apk",
   },
   {
     name: "LINGUA AI — آیفون (نسخهٔ وب)",
     nameEn: "LINGUA AI for iPhone (web app)",
     versionFa: "نسخهٔ وب",
     desc: "همان اپ آموزش زبان در مرورگر آیفون؛ می‌توان آن را به صفحهٔ اصلی اضافه کرد.",
-    href: "https://lingua-ai-tutor-io4n.netlify.app",
+    href: "https://kasbokarapp.com/lingua/",
     open: true,
   },
   {
