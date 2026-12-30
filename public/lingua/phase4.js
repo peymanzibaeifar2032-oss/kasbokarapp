@@ -350,6 +350,8 @@ function focusBarHtml() {
     (f.dnd ? '<span class="fb-dnd" title="حالت مزاحم نشوید">🔕</span>' : "") + '</div>';
 }
 
+window.LinguaFocusBarHtml = focusBarHtml;
+
 function screenFocus() {
   const f = focusSettings();
   K.render(K.topBar("استودیوی تمرکز", "home") +
@@ -848,6 +850,12 @@ function applyTeenTheme() {
 
 /* ================= i18n: Persian <-> English UI ================= */
 const I18N = {
+  "امروز رد می‌کنم": "Skip today",
+  "امروز رد شد": "Skipped today",
+  "🎙️ ضبط‌های ماهانهٔ صدا فقط روی همین گوشی ذخیره می‌شوند و داخل فایل پشتیبان نیستند.": "🎙️ Monthly voice recordings are stored only on this phone and are not included in the backup file.",
+  "لهجه، سرعت پخش و پد تمرکز": "Accent, playback speed & focus pad",
+  "لهجه و سرعت پخش": "Accent and playback speed",
+  "پد تمرکز (موسیقی آرام و زمان‌سنج)": "Focus pad (calm music & timer)",
   "خانه": "Home", "مسیر": "Path", "مرور": "Review", "واژگان": "Words", "تنظیمات": "Settings",
   "به LINGUA AI خوش آمدی": "Welcome to LINGUA AI", "آموزش انگلیسی از صفر تا C2 برای فارسی‌زبانان. یک پروفایل را انتخاب کن.": "English from zero to C2 for Persian speakers. Choose a profile.",
   "هر پروفایل پیشرفت، مرورها و آزمون‌های جداگانه دارد و اطلاعات فقط روی همین دستگاه ذخیره می‌شود.": "Each profile has its own progress, reviews and exams. Data is stored only on this device.",
@@ -1260,7 +1268,7 @@ window.LinguaP4AfterRender = function () {
   applyTeenTheme();
   const app = document.getElementById("app");
   // focus bar on profile screens (not on profiles chooser)
-  if (K.P && !app.querySelector("#focusbar") && K.view.name !== "profiles") {
+  if (K.P && !app.querySelector("#focusbar") && K.view.name !== "profiles" && K.view.name !== "home") {
     const top = app.querySelector(".top");
     if (top) top.insertAdjacentHTML("afterend", focusBarHtml());
   }

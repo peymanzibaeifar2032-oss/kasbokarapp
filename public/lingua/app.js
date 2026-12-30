@@ -470,7 +470,7 @@ function sayBtn(text, slow, label, cls) { return '<button type="button" class="b
 function en(text) { return '<span class="en" dir="ltr">' + esc(text) + '</span>'; }
 function enLine(text) { return '<div>' + en(text) + audioBtns(text) + '</div>'; }
 function topBar(title, back) {
-  return '<div class="top"><div class="brand">' + (back ? '<button class="btn ghost" data-go="' + back + '">›</button>' : '<div class="logo">L</div>') + '<span>' + esc(title) + '</span></div>' + (P ? '<button class="chip" data-go="profiles">' + esc(META.profiles[P.id].name) + ' ⇄</button>' : "") + '</div>' + (P && window.LinguaAudioBarHtml ? window.LinguaAudioBarHtml() : "");
+  return '<div class="top"><div class="brand">' + (back ? '<button class="btn ghost" data-go="' + back + '">›</button>' : '<div class="logo">L</div>') + '<span>' + esc(title) + '</span></div>' + (P ? '<button class="chip" data-go="profiles">' + esc(META.profiles[P.id].name) + ' ⇄</button>' : "") + '</div>' + (P && window.LinguaAudioBarHtml && !(view && view.name === "home") ? window.LinguaAudioBarHtml() : "");
 }
 function navBar(active) {
   const items = [["home", "🏠", "خانه"], ["path", "🗺️", "مسیر"], ["practice", "🎯", "تمرین"], ["review", "🔁", "مرور"], ["settings", "⚙️", "تنظیمات"]];
@@ -554,7 +554,7 @@ function placementDone() { return !!(P && P.placement && !P.placement.skipped); 
 function needsPlacementOffer() { return !!(P && !placementDone()); }
 function placementBannerHtml(compact) {
   if (!P) return "";
-  if (needsPlacementOffer() && !P.placementPromptDismissed && !compact) {
+  if (needsPlacementOffer() && !P.placementPromptDismissed && !compact && (placementShownFor === P.id || (!P.placementPromptSeen && !hasStartedProgram()))) {
     return '<div class="card" id="placement-banner" style="border:2px solid var(--pri)"><h2>🎯 آزمون تعیین سطح — از سطح واقعی خودت شروع کن</h2>' +
       '<p>اگر قبلاً انگلیسی خوانده‌ای، با این آزمون کوتاه مستقیماً از سطح واقعی خودت (از Pre-A1 تا C2) شروع کن و نیازی به گذراندن مراحل ساده نیست.</p>' +
       '<button class="btn pri block" data-go="placement">شروع آزمون تعیین سطح</button>' +
@@ -563,8 +563,55 @@ function placementBannerHtml(compact) {
   const label = placementDone() ? "آزمون تعیین سطح مجدد" : "آزمون تعیین سطح";
   return '<div class="card" id="placement-compact"><button class="btn block" data-act="placement-again">' + label + '</button></div>';
 }
+/* 3.7.1: the placement prompt is asked only once per profile and only before the learner has started.
+   Once shown it is remembered (placementPromptSeen) so it never comes back later. */
+let placementShownFor = null;
+function hasStartedProgram() {
+  if (!P) return false;
+  if (P.placement) return true;
+  if (P.startLevel) return true;
+  const lessons = P.lessons || {};
+  if (Object.keys(lessons).some(id => lessons[id] && (lessons[id].done || lessons[id].passed || lessons[id].score != null))) return true;
+  if (P.activity && Object.keys(P.activity).some(k => P.activity[k] > 0)) return true;
+  if (P.srs && Object.keys(P.srs).length > 0) return true;
+  if (P.skills && Object.keys(P.skills).length > 0) return true;
+  try {
+    const raw = localStorage.getItem("lingua_daily_plan_v1:" + P.id);
+    if (raw) {
+      const st = JSON.parse(raw);
+      if (st && st.steps && Object.keys(st.steps).some(k => st.steps[k] && st.steps[k].status && st.steps[k].status !== "pending")) return true;
+    }
+  } catch (e) {}
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("lingua_aef_progress_v1:") && k.endsWith(":" + P.id)) {
+        const a = JSON.parse(localStorage.getItem(k) || "{}");
+        if (a && Object.keys(a).length) return true;
+      }
+    }
+  } catch (e) {}
+  return false;
+}
+function celebrationIsOpen() { return !!document.getElementById("mot-celebrate"); }
+function shouldOfferPlacementPrompt() {
+  if (!P || !needsPlacementOffer()) return false;
+  if (P.placementPromptDismissed) return false;
+  if (celebrationIsOpen()) return false;
+  // Already shown earlier in this session for this profile: keep it until the learner answers.
+  if (placementShownFor === P.id) return true;
+  if (P.placementPromptSeen) return false;
+  if (hasStartedProgram()) return false;
+  return true;
+}
+function markPlacementPromptShown() {
+  if (!P) return;
+  placementShownFor = P.id;
+  if (!P.placementPromptSeen) { P.placementPromptSeen = true; save(); }
+}
 function placementModalHtml() {
-  if (!needsPlacementOffer() || P.placementPromptDismissed) return "";
+  if (!shouldOfferPlacementPrompt()) return "";
+  markPlacementPromptShown();
   return '<div class="celebrate" id="placement-modal"><div class="card" style="max-width:420px"><h2>🎯 آزمون تعیین سطح — از سطح واقعی خودت شروع کن</h2>' +
     '<p>اگر قبلاً انگلیسی خوانده‌ای، با این آزمون کوتاه مستقیماً از سطح واقعی خودت (از Pre-A1 تا C2) شروع کن و نیازی به گذراندن مراحل ساده نیست.</p>' +
     '<button class="btn pri block" data-go="placement">شروع آزمون تعیین سطح</button>' +
@@ -1108,11 +1155,13 @@ function screenSettings() {
     '<div class="row" style="margin-top:8px">' + sayBtn("Hello! This is a sound test.", false, "🔊 آزمایش صدا") + sayBtn("Hello! This is a sound test.", true, "🐢 آزمایش آهسته") + (Audio.nativeAvailable() ? '<button class="btn ghost" data-act="tts-settings">تنظیمات گفتار گوشی</button>' : "") + '</div>' +
     '<p class="small muted">با انتخاب English، منوها، دکمه‌ها و عنوان‌های اصلی انگلیسی و جهت صفحه چپ‌به‌راست می‌شود. متن درس‌ها و معنی‌ها برای یادگیری دوزبانه فارسی می‌مانند.</p></div>' +
     '<div class="card"><h3>تعیین سطح</h3><p class="small muted">می‌توانی آزمون تعیین سطح را دوباره بدهی. پیشرفت درس‌ها پاک نمی‌شود.</p><button class="btn" data-act="placement-again">آزمون تعیین سطح مجدد</button></div>' +
+    (window.LinguaAudioSettingsHtml ? window.LinguaAudioSettingsHtml() : "") +
     (window.LinguaPhase3SettingsHtml ? window.LinguaPhase3SettingsHtml() : "") +
     (window.LinguaMotivation && window.LinguaMotivation.settingsHtml ? window.LinguaMotivation.settingsHtml() : "") +
     (window.LinguaP4SettingsHtml ? window.LinguaP4SettingsHtml() : "") +
     '<div class="card"><h3>پشتیبان‌گیری و خروجی</h3>' +
-    '<p class="small muted">فایل پشتیبان شامل هر دو پروفایل است. آن را در جای امن نگه دار تا اگر برنامه پاک شد، پیشرفتت را برگردانی. ضبط‌های ماهانهٔ صدا فقط روی همین دستگاه می‌مانند و در فایل پشتیبان قرار نمی‌گیرند.</p>' +
+    '<p class="small muted">فایل پشتیبان شامل هر دو پروفایل است. آن را در جای امن نگه دار تا اگر برنامه پاک شد، پیشرفتت را برگردانی. پیشرفت داستان دنباله‌دار، خودارزیابی قبل و بعد شنیداری و تنظیمات جشن هم داخل فایل پشتیبان ذخیره می‌شوند.</p>' +
+    '<p class="backup-voice-note" id="backup-voice-note" role="note">🎙️ ضبط‌های ماهانهٔ صدا فقط روی همین گوشی ذخیره می‌شوند و داخل فایل پشتیبان نیستند.</p>' +
     '<div class="row"><button class="btn pri" data-act="backup">💾 گرفتن پشتیبان</button><button class="btn" data-act="restore">📂 بازیابی از فایل</button></div>' +
     '<div class="row" style="margin-top:8px"><button class="btn" data-act="export">📄 خروجی گزارش یادگیری این پروفایل</button></div>' +
     '<input type="file" id="restore-file" accept=".json,application/json,text/plain" style="display:none"></div>' +
@@ -1159,7 +1208,7 @@ async function makeBackup() {
       } else if (k && k.startsWith("lingua_daily_plan_v1:")) {
         const raw = localStorage.getItem(k);
         if (raw) { try { dailyPlan[k] = JSON.parse(raw); } catch (e) {} }
-      } else if (k && k.startsWith("lingua_motivation_v1:")) {
+      } else if (k && (k === "lingua_motivation_v1" || k.startsWith("lingua_motivation_v1:"))) {
         const raw = localStorage.getItem(k);
         if (raw) { try { motivation[k] = JSON.parse(raw); } catch (e) {} }
       }
@@ -1216,7 +1265,7 @@ async function restoreFromText(text) {
   if (data.motivation && typeof data.motivation === "object") {
     try {
       for (const k in data.motivation) {
-        if (Object.prototype.hasOwnProperty.call(data.motivation, k) && k.startsWith("lingua_motivation_v1:") && data.motivation[k] && typeof data.motivation[k] === "object") {
+        if (Object.prototype.hasOwnProperty.call(data.motivation, k) && (k === "lingua_motivation_v1" || k.startsWith("lingua_motivation_v1:")) && data.motivation[k] && typeof data.motivation[k] === "object") {
           localStorage.setItem(k, JSON.stringify(data.motivation[k]));
         }
       }

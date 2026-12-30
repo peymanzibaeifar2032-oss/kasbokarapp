@@ -182,7 +182,7 @@
         if (!cur || typeof cur !== "object") {
           st.steps[s.id] = { status: "pending", targetId: targets[s.id].targetId, targetLabel: targets[s.id].targetLabel, updatedAt: 0 };
         } else {
-          if (cur.status !== "pending" && cur.status !== "in_progress" && cur.status !== "done") cur.status = "pending";
+          if (cur.status !== "pending" && cur.status !== "in_progress" && cur.status !== "done" && cur.status !== "skipped") cur.status = "pending";
           // Keep saved mid-way target when in_progress so resume returns to the exact item; refresh when pending
           if (cur.status === "pending") {
             cur.targetId = targets[s.id].targetId;
@@ -211,7 +211,7 @@
     for (const d of STEP_DEFS) {
       if (st.steps[d.id] && st.steps[d.id].status === "in_progress") return d.id;
     }
-    // 3. First pending step
+    // 3. First pending step (a step skipped for today is not offered again today)
     for (const d of STEP_DEFS) {
       if (st.steps[d.id] && st.steps[d.id].status === "pending") return d.id;
     }
@@ -236,6 +236,21 @@
     if (status === "done" && window.LinguaMotivation && window.LinguaMotivation.maybeCelebrateDay) {
       window.LinguaMotivation.maybeCelebrateDay(st);
     }
+    return st;
+  }
+
+  /* 3.7.1: «امروز رد می‌کنم» — marks the step skipped for today only.
+     Skipped is NOT done: it never triggers the end-of-day celebration and never records activity,
+     so it does not count toward the daily streak. Doing the real practice later still marks it done. */
+  function skipStepToday(stepId) {
+    if (!K.P) return null;
+    const st = loadDailyPlan();
+    if (!st.steps[stepId]) return st;
+    if (st.steps[stepId].status === "done") return st;
+    st.steps[stepId].status = "skipped";
+    st.steps[stepId].updatedAt = Date.now();
+    if (st.activeStep === stepId) st.activeStep = nextActionStep(st);
+    saveDailyPlan(st);
     return st;
   }
 
@@ -348,7 +363,8 @@
     const st = loadDailyPlan();
     const activeId = nextActionStep(st);
     const doneCount = STEP_DEFS.filter(d => st.steps[d.id].status === "done").length;
-    const remMins = STEP_DEFS.reduce((acc, d) => acc + (st.steps[d.id].status === "done" ? 0 : d.mins), 0);
+    const skippedCount = STEP_DEFS.filter(d => st.steps[d.id].status === "skipped").length;
+    const remMins = STEP_DEFS.reduce((acc, d) => acc + ((st.steps[d.id].status === "done" || st.steps[d.id].status === "skipped") ? 0 : d.mins), 0);
     const planPct = Math.round((doneCount / STEP_DEFS.length) * 100);
     const caps = evaluateCapabilities();
     const placementModal = K.placementModalHtml ? K.placementModalHtml() : "";
@@ -365,6 +381,9 @@
       } else {
         ctaSub = "قدم بعدی امروز: " + def.title + " (" + faNum(def.mins) + " دقیقه) — " + rec.targetLabel;
       }
+    } else if (skippedCount > 0) {
+      ctaBadge = '<span class="hp-pill-warn">' + faNum(doneCount) + ' از ' + faNum(STEP_DEFS.length) + ' قدم انجام شد</span>';
+      ctaSub = "امروز " + faNum(skippedCount) + " قدم را رد کردی. هر وقت خواستی می‌توانی همان قدم را انجام بدهی.";
     } else {
       ctaBadge = '<span class="hp-pill-ok">برنامهٔ امروز کامل شد 🎉</span>';
       const nx = K.nextLesson();
@@ -375,10 +394,11 @@
       const rec = st.steps[d.id];
       const isDone = rec.status === "done";
       const isProg = rec.status === "in_progress";
+      const isSkip = rec.status === "skipped";
       const isNext = activeId === d.id;
-      const cls = "hp-step" + (isDone ? " is-done" : isProg ? " is-prog" : isNext ? " is-next" : "");
-      const mark = isDone ? "✓" : isProg ? "◐" : "○";
-      const statusLabel = isDone ? "انجام شد" : isProg ? "ادامه" : "شروع";
+      const cls = "hp-step" + (isDone ? " is-done" : isProg ? " is-prog" : isSkip ? " is-skipped" : isNext ? " is-next" : "");
+      const mark = isDone ? "✓" : isProg ? "◐" : isSkip ? "–" : "○";
+      const statusLabel = isDone ? "انجام شد" : isProg ? "ادامه" : isSkip ? "امروز رد شد" : "شروع";
       return '<div class="' + cls + '" data-hp-row="' + d.id + '">' +
         '<button type="button" class="hp-step-main" data-hp-step="' + d.id + '">' +
           '<span class="hp-step-mark" aria-hidden="true">' + mark + '</span>' +
@@ -392,7 +412,7 @@
             '<span class="hp-step-act">' + statusLabel + '</span>' +
           '</span>' +
         '</button>' +
-        (!isDone ? '<button type="button" class="hp-step-check" data-hp-done="' + d.id + '" title="علامت انجام شد" aria-label="انجام شد ' + esc(d.title) + '">✓</button>' : '') +
+        ((!isDone && !isSkip) ? '<div class="hp-step-foot"><button type="button" class="hp-step-skip" data-hp-skip="' + d.id + '" aria-label="امروز رد می‌کنم: ' + esc(d.title) + '">امروز رد می‌کنم</button></div>' : '') +
       '</div>';
     }).join("");
 
@@ -451,7 +471,7 @@
 
     const dailyCardHtml = '<div class="card hp-daily-card" id="hp-daily-plan">' +
       '<div class="hp-card-head">' +
-        '<div><h3 style="margin:0">برنامهٔ امروز</h3><div class="small muted">حدود ۲۰ دقیقه · ' + faNum(doneCount) + ' از ' + faNum(STEP_DEFS.length) + ' قدم' + (remMins > 0 ? ' · حدود ' + faNum(remMins) + ' دقیقه مانده' : ' · کامل شد') + '</div></div>' +
+        '<div><h3 style="margin:0">برنامهٔ امروز</h3><div class="small muted">حدود ۲۰ دقیقه · ' + faNum(doneCount) + ' از ' + faNum(STEP_DEFS.length) + ' قدم' + (remMins > 0 ? ' · حدود ' + faNum(remMins) + ' دقیقه مانده' : (skippedCount > 0 ? '' : ' · کامل شد')) + '</div></div>' +
         '<span class="hp-count-pill">' + pct(planPct) + '</span>' +
       '</div>' +
       '<div class="bar" style="margin:10px 0 12px"><i style="width:' + planPct + '%"></i></div>' +
@@ -464,11 +484,11 @@
 
     K.render(
       K.topBar("LINGUA AI") +
-      placementBanner +
       greeting +
+      (window.LinguaMotivation && window.LinguaMotivation.streakStripHtml ? window.LinguaMotivation.streakStripHtml(true) : "") +
       heroHtml +
       dailyCardHtml +
-      (window.LinguaMotivation && window.LinguaMotivation.streakStripHtml ? window.LinguaMotivation.streakStripHtml(true) : "") +
+      placementBanner +
       capHtml +
       pathPreviewHtml +
       practiceHintHtml +
@@ -637,13 +657,13 @@
       return;
     }
 
-    const doneBtn = e.target.closest("[data-hp-done]");
-    if (doneBtn) {
+    const skipBtn = e.target.closest("[data-hp-skip]");
+    if (skipBtn) {
       e.preventDefault();
       e.stopPropagation();
-      const sid = doneBtn.getAttribute("data-hp-done");
-      setStepStatus(sid, "done");
-      K.toast("قدم امروز ثبت شد ✓");
+      const sid = skipBtn.getAttribute("data-hp-skip");
+      skipStepToday(sid);
+      K.toast("این قدم برای امروز رد شد. هر وقت خواستی می‌توانی انجامش بدهی.");
       if (K.view && K.view.name === "home") renderHome();
       return;
     }
@@ -668,6 +688,7 @@
     loadDailyPlan,
     saveDailyPlan,
     setStepStatus,
+    skipStepToday,
     onActivity,
     launchStep,
     evaluateCapabilities,

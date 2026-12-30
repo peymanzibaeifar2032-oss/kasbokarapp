@@ -408,6 +408,8 @@
     const ids = ["review", "lesson", "listen", "speak"];
     const allDone = ids.every(id => dailyPlanState.steps[id] && dailyPlanState.steps[id].status === "done");
     if (!allDone) return false;
+    // 3.7.1: never open on top of the placement prompt (and never mark the day celebrated while blocked).
+    if (document.getElementById("placement-modal")) return false;
     const dk = dailyPlanState.date || K.todayKey();
     const m = loadMot();
     if (m.celebratedDates[dk]) return false;
