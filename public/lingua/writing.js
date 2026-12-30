@@ -49,7 +49,7 @@
     const fb = current.feedback;
     K.render(K.topBar(task.titleFa, "writing") +
       '<div class="card" id="writing-task"><h2>' + esc(task.titleFa) + '</h2><p>' + esc(task.promptFa) + '</p>' +
-      '<textarea id="writing-text" dir="ltr" rows="8" placeholder="Write in English...">' + esc(text) + '</textarea>' +
+      '<textarea id="writing-text" dir="ltr" data-en-answer="1" rows="8" placeholder="متن انگلیسی خودت را بنویس یا با میکروفون بگو…">' + esc(text) + '</textarea>' +
       '<div class="small" id="writing-count">تعداد کلمه‌ها: ' + faNum(count) + '</div>' +
       '<h4>چک‌لیست</h4><ul class="list-clean">' + checks + '</ul>' +
       '<button class="btn pri block" data-write="eval">ارزیابی و ارتقای متن با معلم هوشمند</button>' +

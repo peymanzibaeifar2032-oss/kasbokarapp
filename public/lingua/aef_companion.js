@@ -535,11 +535,14 @@
       K.navBar("home"),
       { preserveScroll: preserve }
     );
-    if (preserve) window.scrollTo(0, savedY);
+    if (preserve) {
+      if (window.LinguaScroll) window.LinguaScroll.markProgrammatic(250);
+      window.scrollTo(0, savedY);
+    }
     if (opts && opts.scrollActiveIntoView) {
       const activeEl = document.querySelector(".aef-turn.active");
-      if (activeEl && typeof activeEl.scrollIntoView === "function") {
-        activeEl.scrollIntoView({ block: "nearest" });
+      if (activeEl && window.LinguaScroll) {
+        window.LinguaScroll.centerActive(activeEl, { scope: "aef:" + S.id, key: String(S.activeTurn) });
       }
     }
   }
@@ -653,7 +656,7 @@
     const d = BY_ID[S.id];
     if (!d) return;
 
-    if (act === "play-all") { playFullDialogue(d, 0); return; }
+    if (act === "play-all") { if (window.LinguaScroll) window.LinguaScroll.clearManualCooldown(); playFullDialogue(d, 0); return; }
     if (act === "stop") { stopPlayback(); renderDialogue({ preserveScroll: true }); return; }
     if (act === "toggle-speed") { S.slowMode = !S.slowMode; renderDialogue({ preserveScroll: true }); return; }
     if (act === "toggle-fa") { S.showFa = !S.showFa; renderDialogue({ preserveScroll: true }); return; }

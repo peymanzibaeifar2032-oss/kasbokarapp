@@ -761,13 +761,16 @@ function screenTutor() {
     (tutorState.speech ? '<div class="rec-live"><span class="dot"></span> گوش می‌دهم… ' + (tutorState.partial ? '<span class="en" dir="ltr">' + esc(tutorState.partial) + '</span>' : "") + '</div>' : "") +
     (tutorState.speechError ? '<div class="feedback bad small">' + esc(Voice.speechErrorFa(tutorState.speechError)) + ' می‌توانی جواب را تایپ کنی.</div>' : "") +
     (finished ? '<div class="card" style="text-align:center"><div class="big-emoji">🎉</div><p>این گفتگو تمام شد.</p><button class="btn pri" data-p3="tutor-list">گفتگوی دیگر</button></div>' :
-      '<div class="composer"><textarea id="tutor-input" dir="ltr" rows="2" placeholder="Type your answer in English…"></textarea>' +
+      '<div class="composer"><textarea id="tutor-input" dir="ltr" data-en-answer="1" rows="2" placeholder="جواب انگلیسی را بنویس یا با میکروفون بگو…"></textarea>' +
       '<div class="row"><button class="btn pri" data-p3="tutor-send">ارسال</button>' +
-      '<button class="btn" data-p3="tutor-speak">🎤 گفتن با صدا</button>' +
+      '<button type="button" class="btn voice-dictate-btn" data-voice-dictate-for="tutor-input">🎤 جواب را بگو</button>' +
       (tutorState.pending ? '<button class="btn ghost" data-p3="tutor-skip-fix">رد کردن اصلاح</button>' : "") + '</div>' +
       '<div class="small muted">تشخیص گفتار: ' + esc(Voice.speechStatusFa().text) + '</div></div>') +
     (tutorState.pending && tutorState.pending.tries >= 2 ? '<div class="card small">اگر سخت است، جملهٔ درست را با دکمهٔ 🔊 گوش کن و کلمه‌به‌کلمه تکرار کن. <button class="btn ghost" data-p3="tutor-use-correct">جملهٔ درست را در کادر بگذار</button></div>' : ""));
-  window.scrollTo(0, document.body.scrollHeight);
+  if (window.LinguaScroll) {
+    const lastM = document.querySelector("#chat .msg:last-child") || document.getElementById("tutor-input");
+    if (lastM) window.LinguaScroll.ensureVisibleAboveNav(lastM);
+  }
 }
 function msgHtml(m, fs) {
   if (m.role === "user") return '<div class="msg user"><div class="small muted">تو' + (m.via === "speech" ? " 🎤" : "") + '</div><div class="en" dir="ltr">' + esc(m.en) + '</div></div>';
@@ -843,7 +846,7 @@ function onlineChatHtml() {
     '<div class="small muted" id="online-quota-line">مصرف امروز این پروفایل: ' + faNum(quotaUsed()) + ' از ' + faNum(quota) + '</div>' +
     '<div class="chat">' + onlineChat.msgs.map(m => m.role === "user" ? '<div class="msg user"><div class="en" dir="ltr">' + esc(m.text) + '</div></div>' : '<div class="msg tutor"><div class="en" dir="ltr">' + esc(m.text) + '</div>' + K.audioBtns(m.text) + (m.fa ? '<div class="muted small">' + esc(m.fa) + '</div>' : "") + (m.correction ? '<div class="corrected small">اصلاح: ' + K.en(m.correction) + '</div>' : "") + (m.provider ? '<div class="small muted">سرویس: ' + esc(m.provider) + '</div>' : "") + '</div>').join("") + '</div>' +
     (onlineChat.error ? '<div class="feedback bad small">' + esc(onlineChat.error) + '</div>' : "") +
-    '<textarea id="online-input" dir="ltr" rows="2" placeholder="Write to the online tutor…"></textarea>' +
+    '<textarea id="online-input" dir="ltr" data-en-answer="1" rows="2" placeholder="پیام انگلیسی خودت را بنویس یا با میکروفون بگو…"></textarea>' +
     '<button class="btn pri" data-p3="online-send" ' + (onlineChat.busy ? "disabled" : "") + '>' + (onlineChat.busy ? "در حال ارسال…" : "ارسال به معلم آنلاین") + '</button></div>';
 }
 async function onlineSend() {
@@ -1040,9 +1043,14 @@ function screenListen() {
     '<button class="btn ghost" data-p3="listen-repeat">' + (LP.repeat ? "🔂 تکرار این جمله: روشن" : "🔁 تکرار این جمله: خاموش") + '</button>' +
     (it ? '<button class="btn ghost" data-practice="' + esc(it.en) + '">🎙️ تمرین تلفظ</button>' : "") + '</div></div>' +
     '<div class="card"><h3>فهرست پخش</h3><div class="playlist">' + LP.list.map((x, j) => (x.aef && (j === 0 || LP.list[j - 1].dialogueId !== x.dialogueId) ? '<div class="small listen-dlg-head" style="margin:10px 0 4px;font-weight:700"><span dir="ltr">' + esc(x.unit) + '</span> · ' + esc(x.titleFa) + '</div>' : "") + '<button class="pl-item ' + (j === LP.i ? "on" : "") + '" data-p3="listen-jump" data-j="' + j + '"><span class="en" dir="ltr">' + esc(x.en) + '</span>' + (LP.showFa && x.fa ? '<span class="small muted" style="display:block">' + esc(x.fa) + '</span>' : "") + '</button>').join("") + '</div></div>' + K.navBar("home"), { preserveScroll: samePage });
-  if (samePage) window.scrollTo(0, y);
-  const on = document.querySelector(".pl-item.on");
-  if (samePage && LP.playing && on && on.scrollIntoView) { try { on.scrollIntoView({ block: "nearest" }); } catch (e) { } }
+  if (samePage) {
+    if (window.LinguaScroll) window.LinguaScroll.markProgrammatic(250);
+    window.scrollTo(0, y);
+  }
+  const listenEn = document.getElementById("listen-en");
+  if (samePage && LP.playing && listenEn && window.LinguaScroll) {
+    window.LinguaScroll.centerActive(listenEn, { scope: "listen", key: LP.sourceKey + ":" + LP.i });
+  }
 }
 function listenPlayCurrent() {
   const it = LP.list[LP.i]; if (!it) { LP.playing = false; return; }
@@ -1232,7 +1240,7 @@ window.LinguaPhase3Click = async function (e) {
   if (a === "online-clear") { onlineCfg = { url: "", code: "", quota: (onlineCfg && onlineCfg.quota) || 300, disabled: true }; onlineHealth.ok = false; onlineHealth.text = ""; await saveSettingsAll(onlineCfg); p.tutor.mode = "offline"; await K.save(); K.route(); return true; }
   if (a === "ask-mic") { await Voice.ensureMic("settings"); K.route(); return true; }
   if (a === "app-settings") { if (isNative() && N().openAppSettings) N().openAppSettings(); return true; }
-  if (a === "listen-toggle") { if (LP.playing) listenStop(); else { LP.playing = true; if (window.LinguaHomePath) window.LinguaHomePath.onActivity("listen"); listenPlayCurrent(); } screenListen(); return true; }
+  if (a === "listen-toggle") { if (LP.playing) listenStop(); else { if (window.LinguaScroll) window.LinguaScroll.clearManualCooldown(); LP.playing = true; if (window.LinguaHomePath) window.LinguaHomePath.onActivity("listen"); listenPlayCurrent(); } screenListen(); return true; }
   if (a === "listen-next") { const was = LP.playing; listenStop(); LP.i = Math.min(LP.i + 1, Math.max(0, LP.list.length - 1)); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
   if (a === "listen-prev") { const was = LP.playing; listenStop(); LP.i = Math.max(LP.i - 1, 0); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
   if (a === "listen-jump") { const was = LP.playing; listenStop(); LP.i = Math.max(0, Math.min(Math.max(0, LP.list.length - 1), +b.getAttribute("data-j") | 0)); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }

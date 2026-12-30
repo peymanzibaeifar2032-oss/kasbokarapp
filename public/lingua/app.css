@@ -629,3 +629,11 @@ img, svg{max-width:100%}
 .sp-entry-card{background:linear-gradient(135deg,color-mix(in srgb,var(--pri) 22%,var(--card)),var(--card));border:1px solid var(--pri2)}
 
 .btn.sp-cta{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-color:transparent;font-weight:800}
+
+/* v3.9.1: Unified voice dictation controls for all English answer inputs */
+.voice-dictate-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.voice-dictate-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;padding:7px 12px;max-width:100%;white-space:nowrap}
+.voice-dictate-btn.listening{background:var(--bad);border-color:var(--bad);color:#fff}
+.voice-dictate-status{margin-top:6px;padding:7px 10px;border-radius:10px;line-height:1.5;max-width:100%;word-break:break-word}
+.voice-dictate-status.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);border:1px solid var(--bad);color:var(--txt)}
+.voice-dictate-status.info{background:var(--card2);border:1px solid var(--line);color:var(--txt)}

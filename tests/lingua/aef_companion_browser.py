@@ -173,7 +173,7 @@ def main():
         # Trigger Play Full Dialogue -> active turn calls scrollIntoView({block:'nearest'})
         page.locator("[data-aef-act='play-all']").click()
         page.wait_for_timeout(150)
-        check(page.evaluate("window.__scrollIntoViewCalls") >= 1, "Item 1: Active line calls scrollIntoView({block:'nearest'}) during full playback")
+        check(page.evaluate("window.LinguaScroll && window.LinguaScroll.stats().centerCalls") >= 1, "Item 1: Active line calls LinguaScroll.centerActive during full playback")
         check(page.evaluate("window.LinguaAefAPI.getState().playing") is True, "Full playback is active")
 
         # ---- ITEM 2: Stop playback on bottom nav, top back button, and profile switch ----

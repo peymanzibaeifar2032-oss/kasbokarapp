@@ -217,7 +217,7 @@ function exerciseHtml(L){
     inner = '<div class="answer-box" dir="ltr">' + st.picked.map(function(p,k){ return '<button data-master="unpick" data-i="' + k + '"' + (st.checked?" disabled":"") + ">" + esc(p.w) + "</button>"; }).join("") + "</div>" +
       '<div class="tokens" dir="ltr">' + st.bank.map(function(b,k){ return '<button data-master="pick" data-i="' + k + '"' + (st.checked || b.used ? " disabled" : "") + ">" + esc(b.w) + "</button>"; }).join("") + "</div>";
   } else {
-    inner = '<textarea id="master-ans" dir="ltr" rows="' + (q.minWords ? 7 : 3) + '" placeholder="Write in English...">' + esc(st.text || "") + "</textarea>";
+    inner = '<textarea id="master-ans" dir="ltr" data-en-answer="1" rows="' + (q.minWords ? 7 : 3) + '" placeholder="پاسخ انگلیسی را بنویس یا با میکروفون بگو…">' + esc(st.text || "") + "</textarea>";
   }
   let fb = "";
   if (st.checked && st.waiting) {
@@ -298,15 +298,15 @@ function produceHtml(L){
   let html = '<div class="card" data-master-part="produce"><h2>تمرین حرف زدن</h2>';
   L.speaking.forEach(function(s,i){
     const said = (M.speak && M.speak[i]) || "";
-    html += '<div class="dialog-line"><p>' + esc(s.promptFa) + "</p><div>نمونه: " + en(s.model) + audio4(s.model) + '</div><div class="row"><button class="btn" data-master="listen" data-i="' + i + '">🗣️ ضبط گفتار من</button></div>' +
-      '<textarea id="speak-' + i + '" dir="ltr" rows="2" placeholder="Or type what you said...">' + esc(said) + '</textarea>' +
+    html += '<div class="dialog-line"><p>' + esc(s.promptFa) + "</p><div>نمونه: " + en(s.model) + audio4(s.model) + '</div>' +
+      '<textarea id="speak-' + i + '" dir="ltr" data-en-answer="1" rows="2" placeholder="جملهٔ انگلیسی خودت را بنویس یا با میکروفون بگو…">' + esc(said) + '</textarea>' +
       '<button class="btn pri" data-master="speak-check" data-i="' + i + '">بازخورد گفتار</button>' +
       ((M.speakFb && M.speakFb[i]) ? '<div class="feedback info small">' + esc(M.speakFb[i]) + "</div>" : "") + "</div>";
   });
   html += "<h2>تمرین نوشتن</h2>";
   L.writing.forEach(function(s,i){
     const txt = (M.write && M.write[i]) || "";
-    html += '<div class="dialog-line"><p>' + esc(s.promptFa) + '</p><textarea id="write-' + i + '" dir="ltr" rows="3" placeholder="Write in English...">' + esc(txt) + '</textarea>' +
+    html += '<div class="dialog-line"><p>' + esc(s.promptFa) + '</p><textarea id="write-' + i + '" dir="ltr" data-en-answer="1" rows="3" placeholder="متن انگلیسی خودت را بنویس یا با میکروفون بگو…">' + esc(txt) + '</textarea>' +
       '<button class="btn pri" data-master="write-check" data-i="' + i + '">ارسال به معلم</button>' +
       ((M.writeFb && M.writeFb[i]) ? '<div class="feedback info small">' + esc(M.writeFb[i]) + '</div><div class="small">نمونه: ' + en(s.model) + audio4(s.model) + "</div>" : "") + "</div>";
   });
@@ -340,7 +340,7 @@ function examHtml(L){
     inner = '<div class="answer-box" dir="ltr">' + st.picked.map(function(p,k){ return '<button data-master="exam-unpick" data-i="' + k + '">' + esc(p.w) + "</button>"; }).join("") + "</div>" +
       '<div class="tokens" dir="ltr">' + st.bank.map(function(b,k){ return '<button data-master="exam-pick" data-i="' + k + '"' + (b.used?" disabled":"") + ">" + esc(b.w) + "</button>"; }).join("") + "</div>";
   } else {
-    inner = '<input type="text" id="master-exam-ans" dir="ltr" value="' + esc(st.text || "") + '">';
+    inner = '<input type="text" id="master-exam-ans" dir="ltr" data-en-answer="1" placeholder="جواب انگلیسی را بنویس یا با میکروفون بگو…" value="' + esc(st.text || "") + '">';
   }
   return '<div class="card" data-master-part="exam"><h2>' + esc(title) + '</h2><p class="small muted">سؤال ' + fa(ex.i+1) + " از " + fa(total) + " · قبولی با " + fa(need) + " پاسخ درست (۸۰٪)</p>" + promptHtml(q) + (q.kind === "order" && q.meaningFa ? '<p class="small" data-order-meaning="1">معنی فارسی: ' + esc(q.meaningFa) + "</p>" : "") + inner +
     '<button class="btn pri block" style="margin-top:10px" data-master="exam-next"' + (st.busy ? " disabled" : "") + ">" + (st.busy ? "معلم هوشمند در حال بررسی…" : "ثبت پاسخ") + "</button></div>";
@@ -364,7 +364,10 @@ function renderFinal(){
       (b ? '<p class="small">بهترین نمره: ' + fa(Math.round(b.best)) + "٪ " + (b.passed ? "✅ قبول شده‌ای" : "") + "</p>" : "") +
       '<button class="btn pri block" data-master="final-begin">شروع آزمون</button></div>';
   }
-  K.render(K.topBar(L.titleFa, "level:" + M.final) + body + K.navBar("path"));
+  const fk = "final:" + M.final + ":" + (M.exam ? "active" : "intro");
+  const keep = lastMasterPageKey === fk;
+  lastMasterPageKey = fk;
+  K.render(K.topBar(L.titleFa, "level:" + M.final) + body + K.navBar("path"), { preserveScroll: keep, focusFeedback: keep });
 }
 function openFinal(id){ M = { id: finals()[id].id, final: id, exam: null }; renderFinal(); }
 /* saves the result; a pass confirms the level as soon as all of its stages are passed too */
@@ -386,7 +389,9 @@ async function confirmFinal(id){
   await K.save();
   if (first && window.LinguaP4) window.LinguaP4.event("exam", { passed: true, first: true, score: f.best, level: id, code: K.levelById(id).code });
 }
-function renderMaster(){
+let lastMasterPageKey = "";
+function renderMaster(opts){
+  opts = opts || {};
   if (M.final) return renderFinal();
   const L = lessons()[M.id];
   if (partOrder(L).indexOf(M.part) < 0) M.part = 0;
@@ -402,7 +407,10 @@ function renderMaster(){
   else if (part === "reading") body = readingHtml(L);
   else if (part === "produce") body = produceHtml(L);
   else body = examHtml(L);
-  K.render(K.topBar(L.titleFa, "level:" + levelOf(L)) + '<div class="small muted">' + esc(L.titleEn) + " · درس عمیق " + esc(levelLabel(L)) + "</div>" + tabs(M.part) + body + navParts() + K.navBar("path"));
+  const pk = "master:" + M.id + ":" + M.part;
+  const keep = typeof opts.preserveScroll === "boolean" ? opts.preserveScroll : (lastMasterPageKey === pk);
+  lastMasterPageKey = pk;
+  K.render(K.topBar(L.titleFa, "level:" + levelOf(L)) + '<div class="small muted">' + esc(L.titleEn) + " · درس عمیق " + esc(levelLabel(L)) + "</div>" + tabs(M.part) + body + navParts() + K.navBar("path"), { preserveScroll: keep, focusFeedback: keep });
 }
 /* opens a lesson at a given part/exercise (used by the 5-minute launchpad to continue where the learner stopped) */
 async function openMasterAt(id, part, ex){ if (!lessons()[id] && window.LinguaDataLoader) await window.LinguaDataLoader.ensureLevelForId(id); if (!lessons()[id]) return;
@@ -667,7 +675,7 @@ function reviewHtml(){
         '<div class="tokens" dir="ltr">' + st.bank.map(function(b,k){ return '<button data-master="rev-pick" data-q="' + qi + '" data-i="' + k + '"' + (b.used || st.checked ? " disabled" : "") + ">" + esc(b.w) + "</button>"; }).join("") + "</div>";
       if (!st.checked) html += '<button class="btn" data-master="rev-check" data-q="' + qi + '">بررسی</button>';
     } else {
-      html += '<input type="text" id="rev-' + qi + '" dir="ltr" value="' + esc(st.text || "") + '">';
+      html += '<input type="text" id="rev-' + qi + '" dir="ltr" data-en-answer="1" placeholder="جواب انگلیسی را بنویس یا با میکروفون بگو…" value="' + esc(st.text || "") + '">';
       if (!st.checked) html += '<button class="btn" data-master="rev-check" data-q="' + qi + '">بررسی</button>';
     }
     if (st.note) html += '<div class="feedback info small" data-free-result="unverified">' + esc(st.note) + (st.busy ? "" : modelList(q).map(function(a){ return "<div>نمونه: " + en(a) + "</div>"; }).join("")) + "</div>";
@@ -748,7 +756,7 @@ document.addEventListener("click", async function(e){
   if (!btn) return;
   e.preventDefault(); e.stopPropagation();
   const act = btn.getAttribute("data-master");
-  if (act === "open-review") { const u = btn.getAttribute("data-unit"); if (window.LinguaDataLoader) await window.LinguaDataLoader.ensureLevelForId(u); M = { id: "review", unit: u, comp: {} }; K.render(reviewHtml()); return; }
+  if (act === "open-review") { const u = btn.getAttribute("data-unit"); if (window.LinguaDataLoader) await window.LinguaDataLoader.ensureLevelForId(u); M = { id: "review", unit: u, comp: {} }; lastMasterPageKey = "review:" + u; K.render(reviewHtml(), { preserveScroll: false }); return; }
   if (act === "pron-check") {
     const L = cur(); if (!L || M.final) return;
     const items = [];
@@ -865,9 +873,9 @@ document.addEventListener("click", async function(e){
   if (act === "exam-next") { await examNext(); return; }
   if (act === "final-begin") { M.exam = { i: 0, answers: [], done: false }; renderMaster(); return; }
   if (act === "exam-retry") { M.exam = { i: 0, answers: [], done: false }; renderMaster(); return; }
-  if (act === "rev-choice") { const qi = +btn.getAttribute("data-q"); M.comp[qi] = Object.assign({}, M.comp[qi], { choice: +btn.getAttribute("data-i") }); K.render(reviewHtml()); return; }
-  if (act === "rev-pick") { const st = M.comp[+btn.getAttribute("data-q")]; const b = st.bank[+btn.getAttribute("data-i")]; if (b && !b.used) { b.used = true; st.picked.push(b); } K.render(reviewHtml()); return; }
-  if (act === "rev-unpick") { const st = M.comp[+btn.getAttribute("data-q")]; const p = st.picked.splice(+btn.getAttribute("data-i"), 1)[0]; if (p) p.used = false; K.render(reviewHtml()); return; }
+  if (act === "rev-choice") { const qi = +btn.getAttribute("data-q"); M.comp[qi] = Object.assign({}, M.comp[qi], { choice: +btn.getAttribute("data-i") }); K.render(reviewHtml(), { preserveScroll: true }); return; }
+  if (act === "rev-pick") { const st = M.comp[+btn.getAttribute("data-q")]; const b = st.bank[+btn.getAttribute("data-i")]; if (b && !b.used) { b.used = true; st.picked.push(b); } K.render(reviewHtml(), { preserveScroll: true }); return; }
+  if (act === "rev-unpick") { const st = M.comp[+btn.getAttribute("data-q")]; const p = st.picked.splice(+btn.getAttribute("data-i"), 1)[0]; if (p) p.used = false; K.render(reviewHtml(), { preserveScroll: true }); return; }
   if (act === "rev-check") {
     const qi = +btn.getAttribute("data-q");
     const q = reviews()[M.unit].questions[qi];
@@ -880,7 +888,7 @@ document.addEventListener("click", async function(e){
       st.text = readText("rev-" + qi); ok = sameAnswer(st.text, q.answers || []); st.note = ""; st.tutorFa = "";
       if (!ok && maybeParaphrase(q, st.text)) {
         const mine = M, R = reviews()[M.unit];
-        const paintRev = function(){ if (M === mine && document.querySelector('[data-master-part="unit-review"]')) K.render(reviewHtml()); };
+        const paintRev = function(){ if (M === mine && document.querySelector('[data-master-part="unit-review"]')) K.render(reviewHtml(), { preserveScroll: true, focusFeedback: true }); };
         if (cfg().code) { st.busy = true; st.note = "معلم هوشمند دارد پاسخ را بررسی می‌کند…"; paintRev(); }
         const r = await gradeFreeOnline({ id: M.unit, level: R.level || levelOf({ id: M.unit }), titleFa: R.titleFa }, q, st.text);
         st.busy = false; st.note = "";
@@ -892,7 +900,7 @@ document.addEventListener("click", async function(e){
     st.checked = true; st.ok = ok;
     if (!ok) await addSrs((M.unit || "unit") + "-review", { key: (reviews()[M.unit].deepV2 ? "v2-" : "") + "rev-" + qi, prompt: q.prompt, right: q.right || q.show || "", explain: q.explain });
     wcLog(ok, q, "review", M.unit);
-    if (document.querySelector('[data-master-part="unit-review"]')) K.render(reviewHtml());
+    if (document.querySelector('[data-master-part="unit-review"]')) K.render(reviewHtml(), { preserveScroll: true, focusFeedback: true });
   }
 }, true);
 window.LinguaMasterDebug = { mcqOrder: mcqOrder, openFinal: openFinal, passMark: passMark, get finals(){ return finals(); }, isSemantic: isSemantic, maybeParaphrase: maybeParaphrase, gradeMessages: gradeMessages, partOrder: partOrder, openAt: openMasterAt, gradeFree: gradeFreeOnline, modelOf: modelOf, open: openMaster, state: function(){ return M; }, get lessons(){ return lessons(); }, grade: sameAnswer, expand: expand, orderOk: orderOk };
