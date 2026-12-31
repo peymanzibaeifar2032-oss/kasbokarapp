@@ -637,3 +637,58 @@ img, svg{max-width:100%}
 .voice-dictate-status{margin-top:6px;padding:7px 10px;border-radius:10px;line-height:1.5;max-width:100%;word-break:break-word}
 .voice-dictate-status.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);border:1px solid var(--bad);color:var(--txt)}
 .voice-dictate-status.info{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+
+
+/* ---------------- Tattoo Shop English Track (v3.10.0) ---------------- */
+.tshop-home-card{border:1px solid rgba(124,108,255,.35);background:linear-gradient(135deg,rgba(124,108,255,.12),rgba(34,211,238,.06)),var(--card)}
+.tshop-home-head{display:flex;align-items:center;gap:10px}
+.tshop-home-badge{font-size:28px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:rgba(124,108,255,.18);flex-shrink:0}
+.tshop-home-info{flex:1;min-width:0}
+.tshop-home-cta{border-color:rgba(124,108,255,.55);background:rgba(124,108,255,.16);color:var(--text);font-weight:700}
+.tshop-hero{border:1px solid rgba(124,108,255,.3)}
+.tshop-progress-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tshop-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.tshop-chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px;font-weight:600}
+.tshop-chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tshop-unit-list{display:flex;flex-direction:column;gap:10px}
+.tshop-unit-card{width:100%;text-align:inherit;color:var(--text);display:block;border:1px solid var(--line);transition:border-color .15s}
+.tshop-unit-card:hover,.tshop-unit-card:focus-visible{border-color:var(--pri);outline:none}
+.tshop-unit-top{display:flex;align-items:flex-start;gap:10px}
+.tshop-unit-ic{font-size:24px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card2);flex-shrink:0}
+.tshop-unit-titles{flex:1;min-width:0}
+.tshop-unit-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tshop-lv-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(124,108,255,.22);color:var(--pri2)}
+.tshop-unit-title{font-weight:700;font-size:15px;margin-top:2px;line-height:1.5}
+.tshop-unit-status{flex-shrink:0}
+.tshop-unit-desc{margin-top:8px;line-height:1.6}
+.tshop-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.tshop-tab{flex:1 1 auto;min-width:0;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px;font-weight:600;text-align:center}
+.tshop-tab.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tshop-item-card{margin-bottom:10px}
+.tshop-item-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tshop-en-lg{font-size:18px;font-weight:700;word-break:break-word}
+.tshop-en-md{font-size:16px;font-weight:600;line-height:1.6;word-break:break-word}
+.tshop-fa-main{margin-top:4px;font-size:15px}
+.tshop-example{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--card2)}
+.tshop-tip{margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.2)}
+.tshop-audio-btns{display:flex;gap:6px;flex-shrink:0}
+.tshop-dlg-lines{display:flex;flex-direction:column;gap:10px}
+.tshop-dlg-line{border:1px solid var(--line);transition:border-color .15s,background .15s}
+.tshop-dlg-line.is-artist{border-inline-start:3px solid var(--pri)}
+.tshop-dlg-line.is-client{border-inline-start:3px solid var(--pri2)}
+.tshop-dlg-line.is-active{border-color:var(--pri2);background:rgba(34,211,238,.12);box-shadow:0 0 0 2px rgba(34,211,238,.25)}
+.tshop-dlg-line-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tshop-sp-badge{font-size:13px;font-weight:700;color:var(--muted)}
+.tshop-rp-bubble{padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
+.tshop-rp-bubble.client{border-inline-start:3px solid var(--pri2)}
+.tshop-rp-bubble.artist{border-inline-start:3px solid var(--pri)}
+.tshop-colored{display:flex;flex-wrap:wrap;gap:6px;font-size:16px;font-weight:600;line-height:1.7}
+.tshop-w{padding:2px 6px;border-radius:6px}
+.tshop-w.ok{background:rgba(52,211,153,.18);color:var(--ok)}
+.tshop-w.bad{background:rgba(251,113,133,.18);color:var(--bad)}
+.tshop-quiz-q{font-size:16px;font-weight:700;margin-bottom:12px;line-height:1.7}
+.tshop-opts{display:flex;flex-direction:column;gap:8px}
+.tshop-opt{width:100%;text-align:inherit;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:14px;line-height:1.5}
+.tshop-opt.is-sel{border-color:var(--pri);background:rgba(124,108,255,.2)}
+.tshop-opt.is-ok{border-color:var(--ok);background:rgba(52,211,153,.18)}
+.tshop-opt.is-bad{border-color:var(--bad);background:rgba(251,113,133,.18)}

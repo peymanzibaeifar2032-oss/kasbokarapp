@@ -252,6 +252,7 @@ function menu() {
           btn("weak", "🔁 " + tr("جمله‌های ضعیف", "Weak sentences") + " (" + fa(weakCount) + ")", weakCount ? "pri" : "") +
           (weakSoundKeys.length ? btn("weak-sounds", "🎯 " + tr("صداهای ضعیف", "Weak sounds") + " (" + fa(weakSoundKeys.length) + ")") : "") +
           btn("open-srs", "📚 " + tr("مرور فاصله‌دار (SRS)", "Spaced Review (SRS)")) +
+          (window.LinguaTattooShop && window.LinguaTattooShop.voiceHubButtonHtml ? window.LinguaTattooShop.voiceHubButtonHtml() : "") +
         "</div>" +
       "</div>" +
       NAME.map((n, i) => {
@@ -580,6 +581,7 @@ document.addEventListener("click", async e => {
     start(items.slice(0, 20));
   }
   else if (a === "open-srs") { close(); K().go("review"); }
+  else if (a === "open-tattoo") { close(); K().go("tattoo-shop"); }
   else if (a === "roles") {
     if (window.LinguaDataLoader) await window.LinguaDataLoader.ensureLevel(v);
     roles(v);
