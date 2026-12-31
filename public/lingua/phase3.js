@@ -999,7 +999,7 @@ function restoreListenPosForProfile() {
     LP.sourceKey = LP.source + ":" + LP.level;
   }
 }
-function screenListen() {
+function screenListen(opts) {
   P3(); applySpeed();
   restoreListenPosForProfile();
   dropPlayedTurnsIfOtherDay();
@@ -1016,6 +1016,8 @@ function screenListen() {
   const it = LP.list[LP.i];
   const samePage = LP.rendered && K.view.name === "listen";
   const y = window.scrollY;
+  const prevPlEl = samePage ? document.querySelector(".playlist") : null;
+  const prevPlTop = prevPlEl ? prevPlEl.scrollTop : 0;
   LP.rendered = true;
   const book = LP.source === "aef" ? aefBookForLevel(LP.level) : null;
   K.render(K.topBar("فقط گوش دادن", "home") +
@@ -1046,10 +1048,13 @@ function screenListen() {
   if (samePage) {
     if (window.LinguaScroll) window.LinguaScroll.markProgrammatic(250);
     window.scrollTo(0, y);
+    const plEl = document.querySelector(".playlist");
+    if (plEl) plEl.scrollTop = prevPlTop;
   }
-  const listenEn = document.getElementById("listen-en");
-  if (samePage && LP.playing && listenEn && window.LinguaScroll) {
-    window.LinguaScroll.centerActive(listenEn, { scope: "listen", key: LP.sourceKey + ":" + LP.i });
+  const forceScroll = !!(opts && opts.forceScroll);
+  const activeListenEl = document.querySelector(".playlist .pl-item.on") || document.getElementById("listen-en");
+  if (samePage && (LP.playing || forceScroll) && activeListenEl && window.LinguaScroll) {
+    window.LinguaScroll.centerActive(activeListenEl, { scope: "listen", key: LP.sourceKey + ":" + LP.i, force: forceScroll });
   }
 }
 function listenPlayCurrent() {
@@ -1240,11 +1245,11 @@ window.LinguaPhase3Click = async function (e) {
   if (a === "online-clear") { onlineCfg = { url: "", code: "", quota: (onlineCfg && onlineCfg.quota) || 300, disabled: true }; onlineHealth.ok = false; onlineHealth.text = ""; await saveSettingsAll(onlineCfg); p.tutor.mode = "offline"; await K.save(); K.route(); return true; }
   if (a === "ask-mic") { await Voice.ensureMic("settings"); K.route(); return true; }
   if (a === "app-settings") { if (isNative() && N().openAppSettings) N().openAppSettings(); return true; }
-  if (a === "listen-toggle") { if (LP.playing) listenStop(); else { if (window.LinguaScroll) window.LinguaScroll.clearManualCooldown(); LP.playing = true; if (window.LinguaHomePath) window.LinguaHomePath.onActivity("listen"); listenPlayCurrent(); } screenListen(); return true; }
-  if (a === "listen-next") { const was = LP.playing; listenStop(); LP.i = Math.min(LP.i + 1, Math.max(0, LP.list.length - 1)); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
-  if (a === "listen-prev") { const was = LP.playing; listenStop(); LP.i = Math.max(LP.i - 1, 0); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
-  if (a === "listen-jump") { const was = LP.playing; listenStop(); LP.i = Math.max(0, Math.min(Math.max(0, LP.list.length - 1), +b.getAttribute("data-j") | 0)); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
-  if (a === "listen-restart") { const was = LP.playing; listenStop(); LP.i = 0; clearPlayedTurns(); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen(); return true; }
+  if (a === "listen-toggle") { const starting = !LP.playing; if (LP.playing) listenStop(); else { if (window.LinguaScroll) window.LinguaScroll.clearManualCooldown(); LP.playing = true; if (window.LinguaHomePath) window.LinguaHomePath.onActivity("listen"); listenPlayCurrent(); } screenListen({ forceScroll: starting }); return true; }
+  if (a === "listen-next") { if (window.LinguaScroll) window.LinguaScroll.clearManualCooldown(); const was = LP.playing; listenStop(); LP.i = Math.min(LP.i + 1, Math.max(0, LP.list.length - 1)); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen({ forceScroll: true }); return true; }
+  if (a === "listen-prev") { if (window.LinguaScroll) window.LinguaScroll.clearManualCooldown(); const was = LP.playing; listenStop(); LP.i = Math.max(LP.i - 1, 0); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen({ forceScroll: true }); return true; }
+  if (a === "listen-jump") { if (window.LinguaScroll) window.LinguaScroll.clearManualCooldown(); const was = LP.playing; listenStop(); LP.i = Math.max(0, Math.min(Math.max(0, LP.list.length - 1), +b.getAttribute("data-j") | 0)); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen({ forceScroll: true }); return true; }
+  if (a === "listen-restart") { if (window.LinguaScroll) window.LinguaScroll.clearManualCooldown(); const was = LP.playing; listenStop(); LP.i = 0; clearPlayedTurns(); saveListenPos(); if (was) { LP.playing = true; listenPlayCurrent(); } screenListen({ forceScroll: true }); return true; }
   if (a === "listen-fa") { LP.showFa = !LP.showFa; screenListen(); return true; }
   if (a === "listen-source") { const v = b.getAttribute("data-v") === "lessons" ? "lessons" : "aef"; if (v !== LP.source) { listenStop(); LP.source = v; LP.sourceKey = null; } screenListen(); return true; }
   if (a === "listen-repeat") { LP.repeat = !LP.repeat; screenListen(); return true; }

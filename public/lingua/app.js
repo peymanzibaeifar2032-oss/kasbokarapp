@@ -1,7 +1,7 @@
 /* LINGUA AI — offline learning core (phase 2) */
 (function () {
 "use strict";
-const APP_VERSION = "3.9.1";
+const APP_VERSION = "3.9.2";
 window.LINGUA_VERSION = APP_VERSION;
 const C = window.LINGUA_CONTENT;
 const LEVELS = C.levels;
@@ -479,29 +479,52 @@ function navBar(active) {
   const items = [["home", "🏠", "خانه"], ["speaking", "🎤", "مکالمه"], ["path", "🗺️", "مسیر"], ["practice", "🎯", "تمرین"], ["review", "🔁", "مرور"], ["settings", "⚙️", "تنظیمات"]];
   return '<nav class="nav"><div class="in">' + items.map(it => '<button data-go="' + it[0] + '" class="' + (active === it[0] ? "on" : "") + '"><span class="ic">' + it[1] + '</span><span>' + esc(t(it[2])) + '</span></button>').join("") + '</div></nav>';
 }
-/* ---------------- shared smart scroll helper (v3.9.1) ---------------- */
+/* ---------------- shared smart scroll helper (v3.9.2) ---------------- */
 const LinguaScroll = (function () {
+  const MANUAL_COOLDOWN_MS = 4000;
+  const TOUCH_DRAG_PX = 12;
   let manualUntil = 0;
   let progScrollUntil = 0;
+  let touchStartY = null;
+  let touchDragged = false;
   const scopeKeys = Object.create(null);
   const stats = { centerCalls: 0, ensureCalls: 0, skippedSameKey: 0, skippedManual: 0, lastScope: "", lastKey: "" };
 
-  function markManual() { manualUntil = Date.now() + 6500; }
+  function markManual(ms) {
+    manualUntil = Math.max(manualUntil, Date.now() + (typeof ms === "number" && ms > 0 ? ms : MANUAL_COOLDOWN_MS));
+  }
   function markProgrammatic(ms) { progScrollUntil = Math.max(progScrollUntil, Date.now() + (ms || 700)); }
   function isManualScrolling() { return Date.now() < manualUntil; }
-  function clearManualCooldown() { manualUntil = 0; }
+  function clearManualCooldown() { manualUntil = 0; touchStartY = null; touchDragged = false; }
   function resetScope(scope) {
     if (scope) delete scopeKeys[scope];
     else Object.keys(scopeKeys).forEach(k => delete scopeKeys[k]);
   }
 
   if (typeof window !== "undefined") {
-    window.addEventListener("wheel", markManual, { passive: true });
-    window.addEventListener("touchstart", markManual, { passive: true });
-    window.addEventListener("touchmove", markManual, { passive: true });
-    window.addEventListener("scroll", () => {
-      if (Date.now() > progScrollUntil) markManual();
+    window.addEventListener("wheel", (e) => {
+      if (!e || Math.abs(e.deltaY || 0) >= 4 || Math.abs(e.deltaX || 0) >= 4) markManual();
     }, { passive: true });
+    window.addEventListener("touchstart", (e) => {
+      const t = e && e.touches && e.touches[0];
+      touchStartY = t ? t.clientY : null;
+      touchDragged = false;
+    }, { passive: true });
+    window.addEventListener("touchmove", (e) => {
+      const t = e && e.touches && e.touches[0];
+      if (!t || touchStartY === null) return;
+      if (Math.abs(t.clientY - touchStartY) >= TOUCH_DRAG_PX) {
+        touchDragged = true;
+        markManual();
+      }
+    }, { passive: true });
+    const onTouchEnd = () => {
+      if (touchDragged) markManual();
+      touchStartY = null;
+      touchDragged = false;
+    };
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
   }
 
   function getVisibleBand() {
@@ -531,17 +554,49 @@ const LinguaScroll = (function () {
     const scope = String(opts.scope || "default");
     const hasKey = opts.key !== undefined && opts.key !== null;
     const keyStr = hasKey ? String(opts.key) : "";
+    if (!opts.force && isManualScrolling()) { stats.skippedManual++; return false; }
     if (hasKey && !opts.force) {
       if (scopeKeys[scope] === keyStr) { stats.skippedSameKey++; return false; }
-      scopeKeys[scope] = keyStr;
     }
-    if (!opts.force && isManualScrolling()) { stats.skippedManual++; return false; }
 
     const band = getVisibleBand();
+    const beh = opts.behavior || "smooth";
+
+    // If el lives inside an inner scrollable container (e.g. .playlist), center it inside that container too
+    let scrollParent = null;
+    try {
+      let p = el.parentElement;
+      while (p && p !== document.body && p !== document.documentElement) {
+        const st = window.getComputedStyle ? window.getComputedStyle(p) : null;
+        const oy = st ? st.overflowY : "";
+        if ((oy === "auto" || oy === "scroll") && p.scrollHeight > p.clientHeight + 2) {
+          scrollParent = p;
+          break;
+        }
+        p = p.parentElement;
+      }
+    } catch (e) {}
+
+    let predictedElDeltaY = 0;
+    if (scrollParent) {
+      const pr = scrollParent.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      const curTop = scrollParent.scrollTop || 0;
+      const relTop = (er.top - pr.top) + curTop;
+      const maxParentTop = Math.max(0, scrollParent.scrollHeight - scrollParent.clientHeight);
+      const targetParentTop = Math.max(0, Math.min(maxParentTop, Math.round(relTop + er.height / 2 - scrollParent.clientHeight / 2)));
+      predictedElDeltaY = -(targetParentTop - curTop);
+      try {
+        scrollParent.scrollTo({ top: targetParentTop, behavior: beh });
+      } catch (e) {
+        scrollParent.scrollTop = targetParentTop;
+      }
+    }
+
     const r = el.getBoundingClientRect();
     const curY = window.scrollY || 0;
-    const elTopDoc = r.top + curY;
-    const elBottomDoc = r.bottom + curY;
+    const elTopDoc = r.top + predictedElDeltaY + curY;
+    const elBottomDoc = r.bottom + predictedElDeltaY + curY;
     const bandHeight = band.bottom - band.top;
     const bandCenter = band.top + bandHeight / 2;
 
@@ -556,12 +611,13 @@ const LinguaScroll = (function () {
     }
     targetY = Math.max(0, Math.min(maxScrollY(), targetY));
 
+    if (hasKey) scopeKeys[scope] = keyStr;
     stats.centerCalls++;
     stats.lastScope = scope;
     stats.lastKey = keyStr;
-    markProgrammatic(opts.behavior === "auto" ? 300 : 750);
+    markProgrammatic(beh === "auto" ? 300 : 750);
     try {
-      window.scrollTo({ top: targetY, behavior: opts.behavior || "auto" });
+      window.scrollTo({ top: targetY, behavior: beh });
     } catch (e) {
       window.scrollTo(0, targetY);
     }
@@ -604,6 +660,7 @@ const LinguaScroll = (function () {
     clearManualCooldown,
     resetScope,
     getVisibleBand,
+    MANUAL_COOLDOWN_MS,
     stats: () => Object.assign({}, stats, { manualActive: isManualScrolling() })
   };
 })();

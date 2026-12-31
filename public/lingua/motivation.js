@@ -1053,8 +1053,11 @@
 
   const vjState = {
     recording: false,
+    starting: false,
     recorder: null,
     stream: null,
+    nativeRecKey: null,
+    nativeMeta: null,
     chunks: [],
     startedAt: 0,
     elapsedSec: 0,
@@ -1068,8 +1071,143 @@
     vjState.objectUrls = [];
   }
 
+  const VJ_MIME_CANDIDATES = [
+    "audio/webm;codecs=opus",
+    "audio/webm",
+    "audio/mp4;codecs=mp4a.40.2",
+    "audio/mp4",
+    "audio/ogg;codecs=opus"
+  ];
+
+  function pickSupportedMimeType() {
+    try {
+      if (typeof window === "undefined" || !window.MediaRecorder || typeof window.MediaRecorder.isTypeSupported !== "function") return "";
+      for (let i = 0; i < VJ_MIME_CANDIDATES.length; i++) {
+        if (window.MediaRecorder.isTypeSupported(VJ_MIME_CANDIDATES[i])) return VJ_MIME_CANDIDATES[i];
+      }
+    } catch (e) {}
+    return "";
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    if (!dataUrl || typeof dataUrl !== "string") return null;
+    const comma = dataUrl.indexOf(",");
+    if (comma < 0) return null;
+    const header = dataUrl.slice(0, comma);
+    const b64 = dataUrl.slice(comma + 1);
+    const m = header.match(/data:([^;]+)/i);
+    const mime = (m && m[1]) || "audio/mp4";
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
+  function describeVjMicError(errOrCode) {
+    const code = typeof errOrCode === "string"
+      ? errOrCode
+      : String((errOrCode && (errOrCode.name || errOrCode.code || errOrCode.message)) || "");
+    if (code === "no_media_devices") {
+      return tr(
+        "این مرورگر یا محیط از دسترسی به میکروفون (mediaDevices) پشتیبانی نمی‌کند. می‌توانی صدای خودت را با اپ ضبط گوشی ذخیره کنی.",
+        "This browser or environment does not support microphone access (mediaDevices)."
+      );
+    }
+    if (code === "no_recorder") {
+      return tr(
+        "این مرورگر از ضبط صدا (MediaRecorder) پشتیبانی نمی‌کند. می‌توانی صدای خودت را با اپ ضبط گوشی ذخیره کنی.",
+        "This browser does not support audio recording (MediaRecorder)."
+      );
+    }
+    if (/NotAllowedError|PermissionDeniedError|SecurityError|no_permission/i.test(code)) {
+      return tr(
+        "اجازهٔ دسترسی به میکروفون داده نشد. از تنظیمات برنامه، مجوز میکروفون را فعال کن.",
+        "Microphone permission was denied. Please enable microphone access in app settings."
+      );
+    }
+    if (/NotFoundError|DevicesNotFoundError|NotReadableError|TrackStartError|AbortError/i.test(code)) {
+      return tr(
+        "میکروفون روی دستگاه پیدا نشد یا در حال استفاده توسط برنامهٔ دیگری است.",
+        "No microphone was found or it is currently in use by another app."
+      );
+    }
+    if (/NotSupportedError|codec_unsupported|recorder_start_failed|record_failed/i.test(code)) {
+      return tr(
+        "فرمت ضبط صدا در این دستگاه پشتیبانی نشد یا ضبط شروع نشد.",
+        "Audio recording format is not supported on this device or could not start."
+      );
+    }
+    return tr(
+      "ضبط صدا انجام نشد. مطمئن شو مجوز میکروفون فعال است و برنامهٔ دیگری از میکروفون استفاده نمی‌کند.",
+      "Could not start audio recording. Check microphone permission and availability."
+    );
+  }
+
+  function hasNativeRecorder() {
+    return !!(typeof window !== "undefined" && window.LinguaNative && typeof window.LinguaNative.startRecording === "function");
+  }
+
+  async function ensureNativeMicPermission() {
+    if (!hasNativeRecorder()) return false;
+    try {
+      const st = JSON.parse(window.LinguaNative.micStatus() || "{}");
+      if (st && st.granted) return true;
+    } catch (e) {}
+    if (window.LinguaPhase3Debug && window.LinguaPhase3Debug.Voice && typeof window.LinguaPhase3Debug.Voice.ensureMic === "function") {
+      try { return !!(await window.LinguaPhase3Debug.Voice.ensureMic("voice-journal")); } catch (e) {}
+    }
+    return false;
+  }
+
+  async function finishNativeVjRecording(discard) {
+    const recKey = vjState.nativeRecKey;
+    const meta = vjState.nativeMeta;
+    vjState.nativeRecKey = null;
+    vjState.nativeMeta = null;
+    vjState.recording = false;
+    if (!recKey || !hasNativeRecorder()) return;
+    try { window.LinguaNative.stopRecording(); } catch (e) {}
+    if (discard || !meta) {
+      try { window.LinguaNative.deleteRecording(recKey); } catch (e) {}
+      return;
+    }
+    const elapsed = Math.max(1, Math.round((Date.now() - meta.startedAt) / 1000));
+    try {
+      const dataUrl = typeof window.LinguaNative.recordingDataUrl === "function"
+        ? window.LinguaNative.recordingDataUrl(recKey)
+        : "";
+      const blob = dataUrlToBlob(dataUrl);
+      if (!blob || !blob.size) throw new Error("empty recording");
+      const ts = Date.now();
+      const rec = {
+        id: meta.profileId + ":" + meta.month + ":" + ts,
+        profileId: meta.profileId,
+        month: meta.month,
+        createdAt: ts,
+        durationSec: elapsed,
+        mimeType: blob.type || "audio/mp4",
+        levelId: meta.lv.id,
+        levelCode: meta.lv.code,
+        promptFa: meta.prompt.fa,
+        promptEn: meta.prompt.en,
+        blob
+      };
+      await vjAdd(rec);
+      if (K.P && K.P.id === meta.profileId) K.toast(tr("ضبط ماهانه فقط روی همین دستگاه ذخیره شد ✓", "Monthly recording saved locally on this device ✓"));
+    } catch (err) {
+      vjState.errorMsg = tr("خطا در ذخیرهٔ محلی صدا روی دستگاه.", "Could not save recording locally.");
+    } finally {
+      try { window.LinguaNative.deleteRecording(recKey); } catch (e) {}
+    }
+    if (K.P && K.view && K.view.name === "voice-journal") await renderVoiceJournal();
+  }
+
   function stopVjRecording(discard) {
     if (vjState.timer) { clearInterval(vjState.timer); vjState.timer = null; }
+    if (vjState.nativeRecKey) {
+      finishNativeVjRecording(!!discard);
+      return;
+    }
     let stopping = false;
     if (vjState.recorder && vjState.recorder.state !== "inactive") {
       if (discard) vjState.recorder.onstop = null;
@@ -1103,21 +1241,63 @@
     } catch (e) { return false; }
   }
 
+  async function tryNativeVjRecording(profileId, lv, prompt) {
+    if (!hasNativeRecorder()) return { ok: false, error: "no_native" };
+    const granted = await ensureNativeMicPermission();
+    if (!granted) return { ok: false, error: "no_permission" };
+    if (!K.P || K.P.id !== profileId || !K.view || K.view.name !== "voice-journal") return { ok: false, error: "cancelled" };
+    const month = currentMonthKey();
+    const recKey = "vj_" + Date.now();
+    const res = typeof window.LinguaNative.startRecordingWithMax === "function"
+      ? window.LinguaNative.startRecordingWithMax(recKey, 90000)
+      : window.LinguaNative.startRecording(recKey);
+    if (typeof res === "string" && res.indexOf("ERR:") === 0) {
+      return { ok: false, error: res.slice(4) };
+    }
+    const startedAt = Date.now();
+    vjState.nativeRecKey = recKey;
+    vjState.nativeMeta = { profileId, month, lv, prompt, startedAt };
+    vjState.startedAt = startedAt;
+    vjState.elapsedSec = 0;
+    vjState.recording = true;
+    vjState.timer = setInterval(() => {
+      vjState.elapsedSec = Math.floor((Date.now() - startedAt) / 1000);
+      const el = document.getElementById("mot-vj-elapsed");
+      if (el) el.textContent = formatDuration(vjState.elapsedSec);
+    }, 500);
+    await renderVoiceJournal();
+    return { ok: true };
+  }
+
   async function startVjRecording() {
     if (vjState.recording || vjState.starting) return;
     vjState.errorMsg = "";
-    if (typeof navigator === "undefined" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof window.MediaRecorder === "undefined") {
-      vjState.errorMsg = tr(
-        "مرورگر یا این دستگاه از ضبط صدا پشتیبانی نمی‌کند. می‌توانی صدای خودت را با اپ ضبط گوشی ذخیره کنی.",
-        "Audio recording is not supported in this browser/device."
-      );
-      await renderVoiceJournal();
-      return;
-    }
     if (!K.P) return;
     const profileId = K.P.id;
     const lv = K.currentPathLevel();
     const prompt = MONTHLY_PROMPTS[lv.id] || MONTHLY_PROMPTS["a1"];
+    const hasMediaDevices = !!(typeof navigator !== "undefined" && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function");
+    const hasMediaRecorder = typeof window !== "undefined" && typeof window.MediaRecorder !== "undefined";
+
+    if (!hasMediaDevices || !hasMediaRecorder) {
+      if (hasNativeRecorder()) {
+        vjState.starting = true;
+        try {
+          const nr = await tryNativeVjRecording(profileId, lv, prompt);
+          if (!nr.ok && nr.error !== "cancelled") {
+            vjState.errorMsg = describeVjMicError(nr.error);
+            if (K.P && K.view && K.view.name === "voice-journal") await renderVoiceJournal();
+          }
+        } finally {
+          vjState.starting = false;
+        }
+        return;
+      }
+      vjState.errorMsg = describeVjMicError(!hasMediaDevices ? "no_media_devices" : "no_recorder");
+      await renderVoiceJournal();
+      return;
+    }
+
     let stream = null;
     vjState.starting = true;
     try {
@@ -1126,7 +1306,13 @@
         stream.getTracks().forEach(t => t.stop());
         return;
       }
-      const mr = new window.MediaRecorder(stream);
+      const preferredMime = pickSupportedMimeType();
+      let mr;
+      try {
+        mr = preferredMime ? new window.MediaRecorder(stream, { mimeType: preferredMime }) : new window.MediaRecorder(stream);
+      } catch (e) {
+        mr = new window.MediaRecorder(stream);
+      }
       const chunks = [];
       vjState.stream = stream;
       vjState.recorder = mr;
@@ -1144,7 +1330,7 @@
       mr.onstop = async () => {
         try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
         const elapsed = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
-        const mime = mr.mimeType || (chunks[0] && chunks[0].type) || "audio/webm";
+        const mime = mr.mimeType || preferredMime || (chunks[0] && chunks[0].type) || "audio/webm";
         const blob = new Blob(chunks, { type: mime });
         const ts = Date.now();
         const rec = {
@@ -1189,10 +1375,14 @@
       vjState.recording = false;
       vjState.recorder = null;
       vjState.stream = null;
-      vjState.errorMsg = tr(
-        "دسترسی به میکروفون داده نشد یا میکروفون در دسترس نیست. برای ضبط ماهانه اجازهٔ میکروفون را فعال کن.",
-        "Microphone permission was denied or no microphone is available."
-      );
+      // On Android APK, if WebView getUserMedia/MediaRecorder fails for any reason, fall back to native MediaRecorder.
+      if (hasNativeRecorder()) {
+        const nr = await tryNativeVjRecording(profileId, lv, prompt);
+        if (nr.ok || nr.error === "cancelled") return;
+        vjState.errorMsg = describeVjMicError(nr.error);
+      } else {
+        vjState.errorMsg = describeVjMicError(err);
+      }
       if (K.P && K.view && K.view.name === "voice-journal") await renderVoiceJournal();
     } finally {
       vjState.starting = false;
