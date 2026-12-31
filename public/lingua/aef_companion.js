@@ -201,7 +201,7 @@
         if (K.view.name === "aef-dialogue") renderDialogue({ preserveScroll: true });
         return;
       }
-      if (K.view.name === "aef-dialogue") renderDialogue({ preserveScroll: true, scrollActiveIntoView: true });
+      if (K.view.name === "aef-dialogue") renderDialogue({ preserveScroll: true, scrollActiveIntoView: true, forceScroll: S.playIdx === (startIdx || 0) });
       const turn = d.turns[S.playIdx];
       const ri = roleVoice(d, turn.role);
       speakLine(turn.en, ri.accent, activeRate(), (errCode) => {
@@ -542,7 +542,7 @@
     if (opts && opts.scrollActiveIntoView) {
       const activeEl = document.querySelector(".aef-turn.active");
       if (activeEl && window.LinguaScroll) {
-        window.LinguaScroll.centerActive(activeEl, { scope: "aef:" + S.id, key: String(S.activeTurn) });
+        window.LinguaScroll.centerActive(activeEl, { scope: "aef:" + S.id, key: String(S.playIdx), force: !!(opts && opts.forceScroll) });
       }
     }
   }
