@@ -488,6 +488,7 @@
       heroHtml +
       (window.LinguaMotivation && window.LinguaMotivation.streakStripHtml ? window.LinguaMotivation.streakStripHtml(true) : "") +
       dailyCardHtml +
+      (window.LinguaTattooShop && window.LinguaTattooShop.homeCardHtml ? window.LinguaTattooShop.homeCardHtml() : "") +
       (window.LinguaSmart && window.LinguaSmart.homeWeeklyCardHtml ? window.LinguaSmart.homeWeeklyCardHtml() : "") +
       placementBanner +
       capHtml +
@@ -594,6 +595,7 @@
     const isTeen = K.P && K.P.kind === "teen";
 
     const sectionSpeak = '<div class="card"><h3>🗣️ مکالمه، شنیدن و تلفظ</h3><div class="grid2 tiles">' +
+      '<button class="tile" data-go="tattoo-shop"><span class="tic">🖋️</span><b>انگلیسی تاتوشاپ</b><span class="small muted">۱۲ درس کاربردی کار در آمریکا</span></button>' +
       '<button class="tile" data-go="listen"><span class="tic">🎧</span><b>فقط گوش دادن</b><span class="small muted">مثل پادکست</span></button>' +
       '<button class="tile" data-go="dialogues"><span class="tic">🎭</span><b>نقش‌آفرینی</b><span class="small muted">گفتگوی چندمرحله‌ای</span></button>' +
       '<button class="tile" data-go="pronlab"><span class="tic">🎙️</span><b>آزمایشگاه تلفظ</b><span class="small muted">صداهای سخت</span></button>' +

@@ -1,7 +1,7 @@
 /* LINGUA AI — offline learning core (phase 2) */
 (function () {
 "use strict";
-const APP_VERSION = "3.9.2";
+const APP_VERSION = "3.10.0";
 window.LINGUA_VERSION = APP_VERSION;
 const C = window.LINGUA_CONTENT;
 const LEVELS = C.levels;
@@ -306,6 +306,7 @@ async function saveMeta() { await kvSet("meta", META); }
 async function loadProfile(id) {
   if (window.LinguaAefStop) window.LinguaAefStop();
   if (window.LinguaListenStop) window.LinguaListenStop();
+  if (window.LinguaTattooStop) window.LinguaTattooStop();
   let st = await kvGet("profile:" + id);
   const d = defaultProfile(PROFILE_DEFS.find(x => x.id === id));
   if (!st) { st = d; await kvSet("profile:" + id, st); }
@@ -1010,6 +1011,7 @@ async function go(name, params) {
     window.LinguaAefStop();
   }
   if (window.LinguaListenStop && name !== "listen" && view && view.name === "listen") window.LinguaListenStop();
+  if (window.LinguaTattooStop && name !== "tattoo-unit" && view && view.name === "tattoo-unit") window.LinguaTattooStop();
   view = Object.assign({ name }, params || {});
   await route();
 }
@@ -1039,6 +1041,7 @@ async function route() {
       if (window.LinguaWritingRoutes && window.LinguaWritingRoutes[view.name]) return window.LinguaWritingRoutes[view.name](view);
       if (window.LinguaMotivationRoutes && window.LinguaMotivationRoutes[view.name]) return window.LinguaMotivationRoutes[view.name](view);
       if (window.LinguaSmartRoutes && window.LinguaSmartRoutes[view.name]) return window.LinguaSmartRoutes[view.name](view);
+      if (window.LinguaTattooRoutes && window.LinguaTattooRoutes[view.name]) return window.LinguaTattooRoutes[view.name](view);
       if (window.LinguaPhase3Routes && window.LinguaPhase3Routes[view.name]) return window.LinguaPhase3Routes[view.name](view);
       return screenProfiles();
   }
@@ -1737,6 +1740,7 @@ async function makeBackup() {
   const dailyPlan = {};
   const motivation = {};
   const smart = {};
+  const tattooShop = {};
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -1755,6 +1759,9 @@ async function makeBackup() {
       } else if (k && k.startsWith("lingua_smart_v1:")) {
         const raw = localStorage.getItem(k);
         if (raw) { try { smart[k] = JSON.parse(raw); } catch (e) {} }
+      } else if (k && k.startsWith("lingua_tattoo_shop_v1:")) {
+        const raw = localStorage.getItem(k);
+        if (raw) { try { tattooShop[k] = JSON.parse(raw); } catch (e) {} }
       }
     }
   } catch (e) {}
@@ -1763,6 +1770,7 @@ async function makeBackup() {
   data.dailyPlan = dailyPlan;
   data.motivation = motivation;
   data.smart = smart;
+  data.tattooShop = tattooShop;
   downloadText("lingua-ai-backup-" + todayKey() + ".json", "application/json", JSON.stringify(data));
 }
 async function restoreFromText(text) {
@@ -1825,6 +1833,15 @@ async function restoreFromText(text) {
       }
       if (window.LinguaSmart && typeof window.LinguaSmart.repairAllProfiles === "function") {
         window.LinguaSmart.repairAllProfiles();
+      }
+    } catch (e) {}
+  }
+  if (data.tattooShop && typeof data.tattooShop === "object") {
+    try {
+      for (const k in data.tattooShop) {
+        if (Object.prototype.hasOwnProperty.call(data.tattooShop, k) && k.startsWith("lingua_tattoo_shop_v1:") && data.tattooShop[k] && typeof data.tattooShop[k] === "object") {
+          localStorage.setItem(k, JSON.stringify(data.tattooShop[k]));
+        }
       }
     } catch (e) {}
   }
@@ -2016,6 +2033,7 @@ window.linguaBack = function () {
   const badge = document.querySelector(".badge-pop"); if (badge) { badge.remove(); return "stay"; }
   if (window.LinguaSpeaking && window.LinguaSpeaking.handleBack && window.LinguaSpeaking.handleBack()) return "stay";
   if (view.name === "profiles") return "exit";
+  if (window.LinguaTattooBack && window.LinguaTattooBack()) return "stay";
   if (window.LinguaSmartBack && window.LinguaSmartBack()) return "stay";
   if (window.LinguaMotivationBack && window.LinguaMotivationBack()) return "stay";
   if (window.LinguaAefBack && window.LinguaAefBack()) return "stay";
