@@ -454,9 +454,11 @@ function PeymanBio() {
               icon="/bio/apps/lingua-ai-icon.webp"
               iconAlt="آیکون اپ LINGUA AI"
               color="from-indigo-600 via-blue-600 to-sky-500"
-              descFa="LINGUA AI اپلیکیشن هوشمند آموزش زبان انگلیسی برای فارسی‌زبانان است. نسخهٔ ۳.۷.۰ خانه‌ای ساده با دکمهٔ «ادامه بده»، برنامهٔ روزانهٔ ۲۰ دقیقه‌ای و نقشهٔ مسیر از سطح Pre-A1 تا C2 دارد. با درس‌ها، مکان‌های نقشهٔ شهر باز می‌شوند و داستان دنباله‌دار پیش می‌رود؛ تمرین شنیداری «قبل و بعد» هم پیشرفت شما را نشان می‌دهد. می‌توانید هر ماه صدای خود را ضبط و فقط روی همان گوشی ذخیره کنید، و زنجیرهٔ تمرین روزانه ۲ روز استراحت در هفته دارد. نسخهٔ اندروید و نسخهٔ وب برای آیفون در دسترس است."
-              descEn="LINGUA AI is an AI-powered English learning app for Persian speakers. Version 3.7.0 has a clean home screen with a «ادامه بده» (Continue) button, a 20-minute daily plan and a learning path map from Pre-A1 to C2. Passing lessons unlocks places on the city map, and a serial story follows your progress; before/after listening practice helps you see how you are improving. You can record your voice each month, with recordings stored only on your device, and the daily streak allows two rest days per week. Available as an Android app and as a web app for iPhone."
+              descFa="LINGUA AI اپلیکیشن هوشمند آموزش زبان انگلیسی برای فارسی‌زبانان است، با مسیر کامل از سطح Pre-A1 تا C2. نسخهٔ ۳.۹.۲ مرکز تمرین مکالمه و گفتار دارد؛ هنگام پخش، صفحه جملهٔ فعال را دنبال می‌کند و می‌توانید با دکمهٔ میکروفون پاسخ دهید. مشکل ضبط ماهانهٔ صدا هم برطرف شده است؛ ضبط‌ها فقط روی همان گوشی ذخیره می‌شوند. برنامهٔ روزانهٔ ۲۰ دقیقه‌ای، نقشهٔ شهر و داستان دنباله‌دار همچنان در دسترس است. نسخهٔ اندروید و نسخهٔ وب برای آیفون در دسترس است."
+              descEn="LINGUA AI is an AI-powered English learning app for Persian speakers, with a full path from Pre-A1 to C2. Version 3.9.2 includes a voice and conversation hub; during playback, the page follows the active sentence, and you can answer with the microphone button. The monthly voice recording issue has also been fixed; recordings are stored only on your device. The 20-minute daily plan, city map and serial story remain available. Available as an Android app and as a web app for iPhone."
               chips={[
+                "مرکز تمرین مکالمه و گفتار / Voice & conversation hub",
+                "دنبال کردن خودکار جمله هنگام پخش / Auto-follow during playback",
                 "برنامهٔ روزانهٔ ۲۰ دقیقه‌ای / 20-minute daily plan",
                 "نقشهٔ شهر و داستان / City map & story",
                 "مسیر Pre-A1 تا C2 / Pre-A1 to C2 path",
@@ -473,11 +475,11 @@ function PeymanBio() {
                 { src: "/bio/apps/lingua-370-city-map.webp", w: 780, h: 1688, fa: "نقشهٔ شهر", en: "City map" },
                 { src: "/bio/apps/lingua-370-story.webp", w: 780, h: 1688, fa: "داستان دنباله‌دار", en: "Serial story" },
               ]}
-              href="/lingua-ai/LINGUA-AI-3.7.0.apk"
-              downloadLabel="دانلود نسخهٔ اندروید (APK v3.7.0)"
+              href="/lingua-ai/LINGUA-AI-3.9.2.apk"
+              downloadLabel="دانلود نسخهٔ اندروید (APK v3.9.2)"
               pwaHref="https://kasbokarapp.com/lingua/"
-              versionFa="نسخه ۳.۷.۰ · ۲٫۰۲ مگابایت"
-              versionEn="Version 3.7.0 · 2.02 MB"
+              versionFa="نسخه ۳.۹.۲ · ۲٫۰۹ مگابایت"
+              versionEn="Version 3.9.2 · 2.09 MB"
             />
           </div>
 
@@ -599,9 +601,9 @@ const LATEST_APPS: { name: string; nameEn: string; versionFa: string; desc: stri
   {
     name: "LINGUA AI — اندروید",
     nameEn: "LINGUA AI for Android",
-    versionFa: "نسخه ۳.۷.۰",
-    desc: "آموزش زبان انگلیسی از Pre-A1 تا C2، با خانهٔ ساده، برنامهٔ روزانهٔ ۲۰ دقیقه‌ای، نقشهٔ شهر و داستان دنباله‌دار.",
-    href: "/lingua-ai/LINGUA-AI-3.7.0.apk",
+    versionFa: "نسخه ۳.۹.۲",
+    desc: "آموزش زبان انگلیسی از Pre-A1 تا C2، با مرکز تمرین مکالمه و گفتار، دنبال کردن خودکار جملهٔ فعال هنگام پخش و پاسخ با میکروفون.",
+    href: "/lingua-ai/LINGUA-AI-3.9.2.apk",
   },
   {
     name: "LINGUA AI — آیفون (نسخهٔ وب)",
