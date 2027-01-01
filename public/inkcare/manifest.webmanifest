@@ -1,0 +1,12 @@
+{
+  "name": "INKCARE — پیمان زیبائی‌فر",
+  "short_name": "INKCARE",
+  "description": "دستیار هوشمند مراقبت قبل و بعد از تاتو — Your Tattoo. Your Care. Your Journey.",
+  "start_url": "/inkcare/",
+  "scope": "/inkcare/",
+  "display": "standalone",
+  "background_color": "#140c1e",
+  "theme_color": "#f472b6",
+  "dir": "rtl",
+  "lang": "fa"
+}
