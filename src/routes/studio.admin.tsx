@@ -481,6 +481,13 @@ function StudioAdminPage() {
         {owner ? (
           <a
             href="/inkcare/admin/"
+            data-inkcare-full-navigation="true"
+            onClick={(e) => {
+              if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              e.preventDefault();
+              e.stopPropagation();
+              window.location.assign("/inkcare/admin/");
+            }}
             className="mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl bg-gradient-to-l from-[#e9407a] to-[#7c3aed] px-5 text-base font-bold text-white shadow-sm"
           >
             مدیریت مراقبت تاتو (INKCARE)

@@ -12,6 +12,9 @@ http://185.204.197.211 {
   handle /inkcare* {
     reverse_proxy inkcare:4100
   }
+  handle /api/inkcare-owner* {
+    respond 404
+  }
   handle {
     reverse_proxy web:8080
   }
@@ -24,8 +27,13 @@ http://185.204.197.211 {
   @lingua path /lingua /lingua/*
   header @lingua Permissions-Policy "camera=(), microphone=(self), payment=(), geolocation=(self)"
   @inkcare_hdr path /inkcare /inkcare/*
+  @inkcare_fresh path /inkcare/sw.js /inkcare/manifest.webmanifest
+  header @inkcare_fresh Cache-Control "no-store"
   header @inkcare_hdr Permissions-Policy "camera=(self), microphone=(), payment=(), geolocation=(self)"
-  @cached path /api/tiles/* /assets/* *.js *.css *.woff2 *.png *.svg *.jpg
+  @cached {
+    path /api/tiles/* /assets/* *.js *.css *.woff2 *.png *.svg *.jpg
+    not path /inkcare/sw.js /inkcare/manifest.webmanifest
+  }
   header @cached Cache-Control "public, max-age=86400"
   @html not path /api/tiles/* /assets/* *.js *.css *.woff2 *.png *.svg *.jpg
   header @html Cache-Control "no-store"
@@ -41,6 +49,9 @@ http://{$SITE_HOST}, http://www.{$SITE_HOST} {
   handle /inkcare* {
     reverse_proxy inkcare:4100
   }
+  handle /api/inkcare-owner* {
+    respond 404
+  }
   handle {
     reverse_proxy web:8080
   }
@@ -54,8 +65,13 @@ http://{$SITE_HOST}, http://www.{$SITE_HOST} {
   @lingua path /lingua /lingua/*
   header @lingua Permissions-Policy "camera=(), microphone=(self), payment=(), geolocation=(self)"
   @inkcare_hdr path /inkcare /inkcare/*
+  @inkcare_fresh path /inkcare/sw.js /inkcare/manifest.webmanifest
+  header @inkcare_fresh Cache-Control "no-store"
   header @inkcare_hdr Permissions-Policy "camera=(self), microphone=(), payment=(), geolocation=(self)"
-  @cached path /api/tiles/* /assets/* *.js *.css *.woff2 *.png *.svg *.jpg
+  @cached {
+    path /api/tiles/* /assets/* *.js *.css *.woff2 *.png *.svg *.jpg
+    not path /inkcare/sw.js /inkcare/manifest.webmanifest
+  }
   header @cached Cache-Control "public, max-age=86400"
   @html not path /api/tiles/* /assets/* *.js *.css *.woff2 *.png *.svg *.jpg
   header @html Cache-Control "no-store"

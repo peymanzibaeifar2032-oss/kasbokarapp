@@ -56,6 +56,7 @@ export async function createDb(databaseUrl, pglitePath) {
         });
         return wrapRunner(pool, true);
     }
+    const { PGlite } = await import("@electric-sql/pglite");
     const pglite = pglitePath ? new PGlite(pglitePath) : new PGlite();
     await pglite.waitReady;
     const client = {

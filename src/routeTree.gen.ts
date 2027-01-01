@@ -28,6 +28,7 @@ import { Route as ApiAppTelemetryRouteImport } from './routes/api/app-telemetry'
 import { Route as ApiApprenticeAskRouteImport } from './routes/api/apprentice-ask'
 import { Route as ApiBookingApkRouteImport } from './routes/api/booking-apk'
 import { Route as ApiCustomerPasswordRouteImport } from './routes/api/customer-password'
+import { Route as ApiInkcareOwnerRouteImport } from './routes/api/inkcare-owner'
 import { Route as ApiGeoStatsRouteImport } from './routes/api/geo-stats'
 import { Route as ApiGuideRouteImport } from './routes/api/guide'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -170,6 +171,11 @@ const ApiBookingApkRoute = ApiBookingApkRouteImport.update({
 const ApiCustomerPasswordRoute = ApiCustomerPasswordRouteImport.update({
   id: '/api/customer-password',
   path: '/api/customer-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInkcareOwnerRoute = ApiInkcareOwnerRouteImport.update({
+  id: '/api/inkcare-owner',
+  path: '/api/inkcare-owner',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiGeoStatsRoute = ApiGeoStatsRouteImport.update({
@@ -433,6 +439,7 @@ export interface FileRoutesByFullPath {
   '/api/apprentice-ask': typeof ApiApprenticeAskRoute
   '/api/booking-apk': typeof ApiBookingApkRoute
   '/api/customer-password': typeof ApiCustomerPasswordRoute
+  '/api/inkcare-owner': typeof ApiInkcareOwnerRoute
   '/api/geo-stats': typeof ApiGeoStatsRoute
   '/api/guide': typeof ApiGuideRoute
   '/api/health': typeof ApiHealthRoute
@@ -502,6 +509,7 @@ export interface FileRoutesByTo {
   '/api/apprentice-ask': typeof ApiApprenticeAskRoute
   '/api/booking-apk': typeof ApiBookingApkRoute
   '/api/customer-password': typeof ApiCustomerPasswordRoute
+  '/api/inkcare-owner': typeof ApiInkcareOwnerRoute
   '/api/geo-stats': typeof ApiGeoStatsRoute
   '/api/guide': typeof ApiGuideRoute
   '/api/health': typeof ApiHealthRoute
@@ -572,6 +580,7 @@ export interface FileRoutesById {
   '/api/apprentice-ask': typeof ApiApprenticeAskRoute
   '/api/booking-apk': typeof ApiBookingApkRoute
   '/api/customer-password': typeof ApiCustomerPasswordRoute
+  '/api/inkcare-owner': typeof ApiInkcareOwnerRoute
   '/api/geo-stats': typeof ApiGeoStatsRoute
   '/api/guide': typeof ApiGuideRoute
   '/api/health': typeof ApiHealthRoute
@@ -643,6 +652,7 @@ export interface FileRouteTypes {
     | '/api/apprentice-ask'
     | '/api/booking-apk'
     | '/api/customer-password'
+    | '/api/inkcare-owner'
     | '/api/geo-stats'
     | '/api/guide'
     | '/api/health'
@@ -712,6 +722,7 @@ export interface FileRouteTypes {
     | '/api/apprentice-ask'
     | '/api/booking-apk'
     | '/api/customer-password'
+    | '/api/inkcare-owner'
     | '/api/geo-stats'
     | '/api/guide'
     | '/api/health'
@@ -781,6 +792,7 @@ export interface FileRouteTypes {
     | '/api/apprentice-ask'
     | '/api/booking-apk'
     | '/api/customer-password'
+    | '/api/inkcare-owner'
     | '/api/geo-stats'
     | '/api/guide'
     | '/api/health'
@@ -851,6 +863,7 @@ export interface RootRouteChildren {
   ApiApprenticeAskRoute: typeof ApiApprenticeAskRoute
   ApiBookingApkRoute: typeof ApiBookingApkRoute
   ApiCustomerPasswordRoute: typeof ApiCustomerPasswordRoute
+  ApiInkcareOwnerRoute: typeof ApiInkcareOwnerRoute
   ApiGeoStatsRoute: typeof ApiGeoStatsRoute
   ApiGuideRoute: typeof ApiGuideRoute
   ApiHealthRoute: typeof ApiHealthRoute
@@ -1016,6 +1029,13 @@ declare module '@tanstack/react-router' {
       path: '/api/customer-password'
       fullPath: '/api/customer-password'
       preLoaderRoute: typeof ApiCustomerPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/inkcare-owner': {
+      id: '/api/inkcare-owner'
+      path: '/api/inkcare-owner'
+      fullPath: '/api/inkcare-owner'
+      preLoaderRoute: typeof ApiInkcareOwnerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/geo-stats': {
@@ -1441,6 +1461,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiApprenticeAskRoute: ApiApprenticeAskRoute,
   ApiBookingApkRoute: ApiBookingApkRoute,
   ApiCustomerPasswordRoute: ApiCustomerPasswordRoute,
+  ApiInkcareOwnerRoute: ApiInkcareOwnerRoute,
   ApiGeoStatsRoute: ApiGeoStatsRoute,
   ApiGuideRoute: ApiGuideRoute,
   ApiHealthRoute: ApiHealthRoute,

@@ -7,8 +7,60 @@
     <title>INKCARE | دستیار مراقبت تاتو — پیمان زیبائی‌فر</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <script type="module" crossorigin src="/inkcare/assets/index-rsWUbF9o.js"></script>
-    <link rel="stylesheet" crossorigin href="/inkcare/assets/index-DaY6O3NG.css">
+    <script>
+      (function () {
+        function clearInkcareCaches() {
+          if (!window.caches || !caches.keys) return Promise.resolve();
+          return caches.keys().then(function (keys) {
+            return Promise.all(keys.filter(function (k) { return k.indexOf("inkcare-pwa-") === 0; }).map(function (k) { return caches.delete(k); }));
+          }).catch(function () {});
+        }
+        window.inkcareShowError = function () {
+          var root = document.getElementById("root");
+          if (!root || document.getElementById("inkcare-global-error")) return;
+          var box = document.createElement("div");
+          box.id = "inkcare-global-error";
+          box.setAttribute("role", "alert");
+          box.setAttribute("dir", "rtl");
+          box.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#3b1245,#21194f);color:#fff;text-align:center;font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9;");
+          var title = document.createElement("h1");
+          title.setAttribute("style", "font-size:20px;margin:0 0 12px;");
+          title.textContent = "نمایش برنامه با مشکل مواجه شد";
+          var msg = document.createElement("p");
+          msg.setAttribute("style", "margin:0 0 24px;max-width:360px;");
+          msg.textContent = "لطفاً دوباره تلاش کنید. اطلاعات و امتیازهای ذخیره‌شدهٔ شما پاک نمی‌شود.";
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "تلاش دوباره";
+          btn.setAttribute("style", "border:0;border-radius:16px;padding:12px 28px;background:#c026d3;color:#fff;font:inherit;font-weight:bold;cursor:pointer;");
+          btn.onclick = function () {
+            btn.disabled = true;
+            clearInkcareCaches().then(function () { window.location.reload(); });
+          };
+          box.appendChild(title); box.appendChild(msg); box.appendChild(btn);
+          document.body.appendChild(box);
+        };
+        function failIfBlank() {
+          var root = document.getElementById("root");
+          if (!root) {
+            document.addEventListener("DOMContentLoaded", failIfBlank);
+          } else if (!root.firstChild) {
+            window.inkcareShowError();
+          }
+        }
+        window.addEventListener("error", function (e) {
+          var t = e.target;
+          if (t && t !== window && (t.tagName === "SCRIPT" || (t.tagName === "LINK" && t.rel === "stylesheet"))) {
+            failIfBlank();
+          } else if (!t || t === window) {
+            failIfBlank();
+          }
+        }, true);
+        setTimeout(failIfBlank, 12000);
+      })();
+    </script>
+    <script type="module" crossorigin src="/inkcare/assets/index-DT0khQhc.js"></script>
+    <link rel="stylesheet" crossorigin href="/inkcare/assets/index-D9CJ5-f6.css">
   </head>
   <body class="bg-[#0b0d0e] text-[#f4f1ea] antialiased">
     <div id="root"></div>
