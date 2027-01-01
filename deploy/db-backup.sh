@@ -6,7 +6,7 @@
 #
 # Usage: sh deploy/db-backup.sh daily|pre-release|sync
 #   daily       - one backup per UTC day (skipped if today's daily already exists)
-#   pre-release - backup before a release (skipped if one was made < 10 min ago)
+#   pre-release - fresh backup before every release
 #   sync        - no dump; retry off-server upload of pending files
 #
 # Output: /var/backups/kasbokar-db/{daily,pre-release}/kasbokar-<reason>-<UTC>.dump.cms
@@ -67,6 +67,7 @@ counts_json() {
 
 make_backup() {
   reason=$1
+  echo failed > "$BASE/state/last_backup_result"
   ts=$(date -u +%Y%m%dT%H%M%SZ)
   name="kasbokar-$reason-$ts.dump"
   plain="$BASE/tmp/$name"
@@ -95,6 +96,7 @@ make_backup() {
   printf '{"file":"%s.cms","reason":"%s","created_at_utc":"%s","dump_sha256":"%s","dump_bytes":%s,"encrypted_sha256":"%s","encrypted_bytes":%s,"pg_dump":"%s","row_counts":%s}\n' \
     "$name" "$reason" "$ts" "$plain_sha" "$plain_bytes" "$enc_sha" "$enc_bytes" "$pgv" "$counts" > "$dest/$name.cms.json"
   rm -f "$BASE/state/last_error"
+  echo created > "$BASE/state/last_backup_result"
   log "OK $dest/$name.cms bytes=$enc_bytes"
   return 0
 }
@@ -112,41 +114,119 @@ ensure_offsite_key() {
   return 0
 }
 
+upload_failure() {
+  fail_category=$1
+  fail_rc=$2
+  fail_reason=unknown
+  if [ "$fail_rc" = 124 ] || [ "$fail_rc" = 137 ]; then
+    fail_reason=timeout
+  elif grep -Eqi 'permission denied|repository not found|authentication|access denied|host key verification' "$BASE/state/offsite.err" 2>/dev/null; then
+    fail_reason=auth
+  elif grep -Eqi 'could not resolve|name or service not known' "$BASE/state/offsite.err" 2>/dev/null; then
+    fail_reason=dns
+  elif grep -Eqi 'rejected|non-fast-forward|fetch first' "$BASE/state/offsite.err" 2>/dev/null; then
+    fail_reason=rejected
+  elif grep -Eqi 'connection|network|timed out|early eof|unexpected disconnect|broken pipe|closed by remote|reset by peer|remote end hung up' "$BASE/state/offsite.err" 2>/dev/null; then
+    fail_reason=network
+  elif [ "$fail_category" = local ]; then
+    fail_reason=local_git
+  fi
+  case "$fail_category" in
+    push|local) echo "push_failed: $fail_reason" > "$BASE/state/offsite_status" ;;
+    *) echo "pending_authorization_or_unreachable: $fail_reason" > "$BASE/state/offsite_status" ;;
+  esac
+  echo "$fail_category" > "$BASE/state/offsite_stage"
+  log "offsite $fail_category failed: $fail_reason"
+  rm -rf "$BASE/tmp/offsite-repo" "$BASE/tmp/offsite-meta"
+  return 1
+}
+
+# Fetch only commit and tree metadata. Never download existing backups again.
 upload_offsite() {
   ensure_offsite_key || { log "no offsite key"; echo "no_key" > "$BASE/state/offsite_status"; return 1; }
   work="$BASE/tmp/offsite-repo"
-  rm -rf "$work"
-  OS="ssh -i $BASE/state/offsite_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes"
-  if ! GIT_SSH_COMMAND="$OS" timeout 300 git clone -q "$PRIVATE_REPO" "$work" 8>&- 2>"$BASE/state/offsite.err"; then
-    if grep -qi "empty" "$BASE/state/offsite.err"; then
-      mkdir -p "$work" && git -C "$work" init -q
-    else
-      log "offsite clone failed (key not authorized yet?): $(head -c 200 "$BASE/state/offsite.err" | tr '\n' ' ')"
-      echo "pending_authorization_or_unreachable: $(head -c 200 "$BASE/state/offsite.err" | tr '
-' '  ' | tr -cd 'A-Za-z0-9 ._:/@()-')" > "$BASE/state/offsite_status"
-      return 1
-    fi
+  meta="$BASE/tmp/offsite-meta"
+  rm -rf "$work" "$meta"
+  mkdir -p "$meta"
+  OS="ssh -i $BASE/state/offsite_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o BatchMode=yes"
+
+  GIT_SSH_COMMAND="$OS" timeout -k 10 60 git ls-remote --heads "$PRIVATE_REPO" > "$meta/heads" 8>&- 2>"$BASE/state/offsite.err"
+  rc=$?
+  if [ "$rc" != 0 ]; then upload_failure connect "$rc"; return 1; fi
+
+  if [ -s "$meta/heads" ]; then
+    GIT_SSH_COMMAND="$OS" timeout -k 10 120 git clone -q --depth 1 --filter=blob:none --no-checkout --single-branch --branch main "$PRIVATE_REPO" "$work" 8>&- 2>"$BASE/state/offsite.err"
+    rc=$?
+    if [ "$rc" != 0 ]; then upload_failure clone "$rc"; return 1; fi
+    parent=$(git -C "$work" rev-parse HEAD)
+    git -C "$work" ls-tree "$parent" > "$meta/root" 8>&- 2>"$BASE/state/offsite.err" || { upload_failure local 1; return 1; }
+  else
+    mkdir -p "$work"
+    git -C "$work" init -q
+    git -C "$work" remote add origin "$PRIVATE_REPO"
+    parent=""
+    : > "$meta/root"
   fi
-  if [ ! -d "$work/.git" ]; then
-    rm -rf "$work"; mkdir -p "$work"
-    GIT_SSH_COMMAND="$OS" timeout 300 git clone -q "$PRIVATE_REPO" "$work" 8>&- 2>/dev/null || { git -C "$work" init -q; git -C "$work" remote add origin "$PRIVATE_REPO"; }
+
+  : > "$meta/existing"
+  if awk -F '\t' '$2 == "backups" {found=1} END {exit !found}' "$meta/root"; then
+    git -C "$work" ls-tree "$parent:backups" > "$meta/existing" 8>&- 2>"$BASE/state/offsite.err" || { upload_failure local 1; return 1; }
   fi
-  mkdir -p "$work/backups"
-  cp -f "$BASE"/daily/*.dump.cms "$BASE"/daily/*.dump.cms.json "$BASE"/pre-release/*.dump.cms "$BASE"/pre-release/*.dump.cms.json "$work/backups/" 2>/dev/null || true
-  # off-server retention
-  find "$work/backups" -type f -mtime +$KEEP_OFFSITE_DAYS -delete 2>/dev/null || true
-  git -C "$work" add -A
-  if git -C "$work" diff --cached --quiet; then
-    echo "ok" > "$BASE/state/offsite_status"; rm -rf "$work"; return 0
+
+  cutoff=$(date -u -d "$KEEP_OFFSITE_DAYS days ago" +%Y%m%dT%H%M%SZ)
+  awk -F '\t' -v cutoff="$cutoff" '
+    {
+      name=$2
+      stamp=name
+      sub(/^kasbokar-daily-/, "", stamp)
+      sub(/^kasbokar-pre-release-/, "", stamp)
+      stamp=substr(stamp, 1, 16)
+      if (name ~ /^kasbokar-(daily|pre-release)-[0-9]+T[0-9]+Z[.]dump[.]cms([.]json)?$/ && stamp < cutoff) next
+      print
+    }' "$meta/existing" > "$meta/next"
+
+  for f in "$BASE"/daily/*.dump.cms "$BASE"/daily/*.dump.cms.json "$BASE"/pre-release/*.dump.cms "$BASE"/pre-release/*.dump.cms.json; do
+    [ -f "$f" ] || continue
+    b=$(basename "$f")
+    stamp=$(printf '%s' "$b" | sed 's/^kasbokar-daily-//; s/^kasbokar-pre-release-//' | cut -d. -f1)
+    case "$stamp" in [0-9]*T[0-9]*Z) ;; *) continue ;; esac
+    oldest=$(printf '%s\n%s\n' "$stamp" "$cutoff" | LC_ALL=C sort | head -1)
+    if [ "$stamp" != "$cutoff" ] && [ "$oldest" = "$stamp" ]; then continue; fi
+    if awk -F '\t' -v n="$b" '$2 == n {found=1} END {exit !found}' "$meta/next"; then continue; fi
+    blob=$(git -C "$work" hash-object -w -- "$f" 8>&- 2>"$BASE/state/offsite.err") || { upload_failure local 1; return 1; }
+    printf '100644 blob %s\t%s\n' "$blob" "$b" >> "$meta/next"
+  done
+
+  if cmp -s "$meta/existing" "$meta/next"; then
+    echo ok > "$BASE/state/offsite_status"
+    rm -f "$BASE/state/offsite_stage"
+    rm -rf "$work" "$meta"
+    return 0
   fi
-  git -C "$work" -c user.name="kasbokar-backup" -c user.email="backup@localhost" commit -q -m "backup $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  branch=$(git -C "$work" symbolic-ref --short HEAD 2>/dev/null || echo main)
-  if GIT_SSH_COMMAND="$OS" timeout 600 git -C "$work" push -q origin "HEAD:$branch" 8>&- 2>"$BASE/state/offsite.err"; then
-    echo "ok" > "$BASE/state/offsite_status"; log "offsite upload OK"; rm -rf "$work"; return 0
+
+  sub=$(git -C "$work" mktree --missing < "$meta/next" 8>&- 2>"$BASE/state/offsite.err") || { upload_failure local 1; return 1; }
+  awk -F '\t' '$2 != "backups"' "$meta/root" > "$meta/root-next"
+  printf '040000 tree %s\tbackups\n' "$sub" >> "$meta/root-next"
+  tree=$(git -C "$work" mktree --missing < "$meta/root-next" 8>&- 2>"$BASE/state/offsite.err") || { upload_failure local 1; return 1; }
+  if [ -n "$parent" ]; then
+    commit=$(git -C "$work" -c user.name="kasbokar-backup" -c user.email="backup@localhost" commit-tree "$tree" -p "$parent" -m "backup $(date -u +%Y-%m-%dT%H:%M:%SZ)" 8>&- 2>"$BASE/state/offsite.err")
+  else
+    commit=$(git -C "$work" -c user.name="kasbokar-backup" -c user.email="backup@localhost" commit-tree "$tree" -m "backup $(date -u +%Y-%m-%dT%H:%M:%SZ)" 8>&- 2>"$BASE/state/offsite.err")
   fi
-  log "offsite push failed: $(head -c 200 "$BASE/state/offsite.err" | tr '\n' ' ')"
-  echo "push_failed: $(head -c 200 "$BASE/state/offsite.err" | tr '
-' '  ' | tr -cd 'A-Za-z0-9 ._:/@()-')" > "$BASE/state/offsite_status"; rm -rf "$work"; return 1
+  rc=$?
+  if [ "$rc" != 0 ]; then upload_failure local "$rc"; return 1; fi
+
+  GIT_SSH_COMMAND="$OS" timeout -k 10 600 git -C "$work" push -q origin "$commit:refs/heads/main" 8>&- 2>"$BASE/state/offsite.err"
+  rc=$?
+  if [ "$rc" = 0 ]; then
+    echo ok > "$BASE/state/offsite_status"
+    rm -f "$BASE/state/offsite_stage"
+    log "offsite upload OK"
+    rm -rf "$work" "$meta"
+    return 0
+  fi
+  upload_failure push "$rc"
+  return 1
 }
 
 publish_status() {
@@ -170,8 +250,37 @@ publish_status() {
   if [ ! -s "$BASE/state/last_error" ] && [ "$offsite" = ok ] && [ "$((daily_count + pre_count))" -gt 0 ]; then
     public_status=ok
   fi
+  backup_error=$(cat "$BASE/state/last_error" 2>/dev/null || true)
+  case "$backup_error" in
+    "") backup_error=none ;;
+    dump_failed|dump_invalid|encrypt_failed) ;;
+    *) backup_error=unknown ;;
+  esac
+  offsite_error=$(sed -n 's/^[^:]*: //p' "$BASE/state/offsite_status" 2>/dev/null | head -1)
+  if [ "$offsite" = ok ]; then
+    offsite_error=none
+  else
+    case "$offsite_error" in
+      timeout|auth|dns|rejected|network|local_git|unknown) ;;
+      *) offsite_error=unknown ;;
+    esac
+  fi
+  offsite_stage=$(cat "$BASE/state/offsite_stage" 2>/dev/null || true)
+  case "$offsite_stage" in
+    connect|clone|push|local) ;;
+    *) offsite_stage=none ;;
+  esac
+  last_backup_result=$(cat "$BASE/state/last_backup_result" 2>/dev/null || true)
+  case "$last_backup_result" in
+    created|failed) ;;
+    *) last_backup_result=none ;;
+  esac
   {
     echo "updated_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "backup_error=$backup_error"
+    echo "last_backup_result=$last_backup_result"
+    echo "offsite_error=$offsite_error"
+    echo "offsite_stage=$offsite_stage"
     echo "status=$public_status"
     echo "offsite_status=$offsite"
     echo "local_files=$((daily_count + pre_count))"
@@ -194,18 +303,32 @@ publish_status() {
 today=$(date -u +%Y%m%d)
 case "$REASON" in
   daily)
-    if ls "$BASE/daily"/kasbokar-daily-"$today"T*.dump.cms >/dev/null 2>&1; then
+    # One-time recovery after switching to incremental uploads: create one fresh
+    # encrypted backup, even if today's daily backup already exists.
+    if [ ! -f "$BASE/state/upload-v3-created" ]; then
+      if make_backup pre-release; then
+        touch "$BASE/state/upload-v3-created"
+      fi
+    elif ls "$BASE/daily"/kasbokar-daily-"$today"T*.dump.cms >/dev/null 2>&1; then
       log "daily already done for $today"
-      if [ "$(cat "$BASE/state/offsite_status" 2>/dev/null)" != "ok" ]; then upload_offsite || true; publish_status
-      elif [ ! -f "$BASE/state/public-status-v2" ]; then publish_status
+      if [ "$(cat "$BASE/state/offsite_status" 2>/dev/null)" != "ok" ]; then
+        # Avoid blocking the deployment watcher with back-to-back retries.
+        if [ -n "$(find "$BASE/state/offsite_status" -mmin -10 2>/dev/null)" ]; then finish; fi
+        upload_offsite || true
+        publish_status
+      elif [ ! -f "$BASE/state/public-status-v2" ]; then
+        publish_status
       fi
       finish
+    else
+      make_backup daily || true
     fi
-    make_backup daily || true
     ;;
   pre-release)
-    recent=$(find "$BASE/daily" "$BASE/pre-release" -name '*.dump.cms' -mmin -10 2>/dev/null | head -1)
-    if [ -n "$recent" ]; then log "recent backup exists, skip pre-release dump"; else make_backup pre-release || true; fi
+    # Every release gets a fresh backup immediately before code changes.
+    if make_backup pre-release; then
+      touch "$BASE/state/upload-v3-created"
+    fi
     ;;
   sync) ;;
   *) log "unknown reason $REASON"; finish ;;
