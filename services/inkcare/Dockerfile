@@ -8,6 +8,7 @@ COPY package.json package-lock.json ./
 RUN sed -i "s#https://registry.npmjs.org#${NPM_REGISTRY}#g" package-lock.json \
   && npm ci --omit=dev && npm cache clean --force
 COPY compiled/server ./dist/server
+COPY compiled/shared ./dist/shared
 COPY compiled/web ./dist/web
 COPY db/migrations ./db/migrations
 RUN mkdir -p /app/.storage/media
