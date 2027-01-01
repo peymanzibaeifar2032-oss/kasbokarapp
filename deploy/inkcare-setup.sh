@@ -13,15 +13,31 @@ BACKUP_BASE="/var/backups/kasbokar-db"
 
 cd "$APP_DIR"
 umask 077
-mkdir -p "$BACKUP_BASE/state"
-mark() { printf '%s' "$1" > "$BACKUP_BASE/state/inkcare_status" 2>/dev/null || true; }
+mkdir -p "$BACKUP_BASE/state" "$BACKUP_BASE/tmp"
+
+STEP="init"
+mark() {
+  STEP="$1"
+  printf '%s' "$1" > "$BACKUP_BASE/state/inkcare_status" 2>/dev/null || true
+}
+on_exit() {
+  rc=$?
+  if [ "$rc" != "0" ]; then
+    printf 'fail_%s_rc%s' "$STEP" "$rc" > "$BACKUP_BASE/state/inkcare_status" 2>/dev/null || true
+  fi
+  if [ -f "$APP_DIR/deploy/db-backup.sh" ]; then
+    sh "$APP_DIR/deploy/db-backup.sh" sync || true
+  fi
+}
+trap on_exit EXIT
 mark "started"
 
 if [ ! -f "$ENV_FILE" ]; then
+  mark "gen_env"
   INK_DB_PASS=$(openssl rand -hex 24)
   INK_SESSION=$(openssl rand -hex 32)
   INK_ADMIN_EMAIL="peyman.zibaeifar2032@gmail.com"
-  INK_ADMIN_PASS="InkCare-$(openssl rand -base64 18 | tr -dc 'A-Za-z0-9' | head -c 16)!"
+  INK_ADMIN_PASS="InkCare-$(openssl rand -hex 8)!"
   INK_RO_PASS=$(openssl rand -hex 24)
 
   cat > "$ENV_FILE" <<EOF
@@ -37,37 +53,29 @@ ADMIN_DEFAULT_PASSWORD=$INK_ADMIN_PASS
 INKCARE_STORAGE_DIR=/app/.storage/media
 EOF
   chmod 600 "$ENV_FILE"
-
-  # Ensure compose sees INKCARE_DB_PASSWORD for inkcare-db
-  if [ -f "$MAIN_ENV" ] && ! grep -q '^INKCARE_DB_PASSWORD=' "$MAIN_ENV"; then
-    printf '
-INKCARE_DB_PASSWORD=%s
-' "$INK_DB_PASS" >> "$MAIN_ENV"
-    chmod 600 "$MAIN_ENV"
-  fi
-
-  # Encrypt admin login with the public backup cert so only the owner's private key can decrypt it
-  if [ -f "$APP_DIR/deploy/backup-cert.pem" ]; then
-    mkdir -p "$BACKUP_BASE/tmp"
-    plain="$BACKUP_BASE/tmp/inkcare-admin-creds.json"
-    enc="$BACKUP_BASE/tmp/inkcare-admin-creds.cms"
-    printf '{"url":"https://kasbokarapp.com/inkcare/admin/","email":"%s","password":"%s"}
-' "$INK_ADMIN_EMAIL" "$INK_ADMIN_PASS" > "$plain"
-    if openssl cms -encrypt -binary -aes-256-cbc -in "$plain" -out "$enc" -outform DER "$APP_DIR/deploy/backup-cert.pem" 2>/dev/null; then
-      mv -f "$enc" "$BACKUP_BASE/inkcare-admin-creds.cms"
-      chmod 600 "$BACKUP_BASE/inkcare-admin-creds.cms"
-    fi
-    rm -f "$plain" "$enc"
-  fi
   echo "INKCARE_ENV_CREATED"
 fi
 
-# Load INKCARE_DB_PASSWORD and INKCARE_BOOKING_RO_PASSWORD without printing
+# Always ensure encrypted admin credentials exist if backup-cert.pem is present
+if [ ! -f "$BACKUP_BASE/inkcare-admin-creds.cms" ] && [ -f "$APP_DIR/deploy/backup-cert.pem" ]; then
+  mark "enc_creds"
+  INK_ADMIN_EMAIL=$(sed -n 's/^ADMIN_DEFAULT_EMAIL=//p' "$ENV_FILE" | head -1)
+  INK_ADMIN_PASS=$(sed -n 's/^ADMIN_DEFAULT_PASSWORD=//p' "$ENV_FILE" | head -1)
+  plain="$BACKUP_BASE/tmp/inkcare-admin-creds.json"
+  enc="$BACKUP_BASE/tmp/inkcare-admin-creds.cms"
+  printf '{"url":"https://kasbokarapp.com/inkcare/admin/","email":"%s","password":"%s"}
+' "$INK_ADMIN_EMAIL" "$INK_ADMIN_PASS" > "$plain"
+  if openssl cms -encrypt -binary -aes-256-cbc -in "$plain" -out "$enc" -outform DER "$APP_DIR/deploy/backup-cert.pem" 2>/dev/null; then
+    mv -f "$enc" "$BACKUP_BASE/inkcare-admin-creds.cms"
+    chmod 600 "$BACKUP_BASE/inkcare-admin-creds.cms"
+  fi
+  rm -f "$plain" "$enc"
+fi
+
 INKCARE_DB_PASSWORD=$(sed -n 's/^INKCARE_DB_PASSWORD=//p' "$ENV_FILE" | head -1)
 INKCARE_BOOKING_RO_PASSWORD=$(sed -n 's/^INKCARE_BOOKING_RO_PASSWORD=//p' "$ENV_FILE" | head -1)
 export INKCARE_DB_PASSWORD
 
-# Ensure MAIN_ENV has INKCARE_DB_PASSWORD for future compose runs
 if [ -f "$MAIN_ENV" ] && [ -n "$INKCARE_DB_PASSWORD" ] && ! grep -q '^INKCARE_DB_PASSWORD=' "$MAIN_ENV"; then
   printf '
 INKCARE_DB_PASSWORD=%s
@@ -75,8 +83,9 @@ INKCARE_DB_PASSWORD=%s
   chmod 600 "$MAIN_ENV"
 fi
 
-# Idempotent READ-ONLY role on booking DB (SELECT on 8 columns of public.bookings only, no schema/data changes)
+# Idempotent READ-ONLY role on booking DB (SELECT on 8 columns of public.bookings only)
 if [ -n "$INKCARE_BOOKING_RO_PASSWORD" ]; then
+  mark "ro_role"
   $COMPOSE exec -T db psql -U kasbokar -d kasbokar -v ON_ERROR_STOP=1 >/dev/null <<SQL
 DO \$\$
 BEGIN
@@ -95,36 +104,31 @@ GRANT SELECT (id, customer_name, customer_phone, slot_start, note, status, servi
 ALTER ROLE inkcare_booking_reader SET default_transaction_read_only = on;
 SQL
   mark "ro_ok"
-  echo "INKCARE_BOOKING_RO_OK"
 fi
 
-# Start isolated INKCARE Postgres & app container
 mark "db_up"
 $COMPOSE up -d inkcare-db
-mark "building"
-$COMPOSE build inkcare
-mark "starting"
-$COMPOSE up -d --no-deps --force-recreate inkcare
-mark "started_app"
 
-# Wait briefly for INKCARE health
+mark "build_inkcare"
+$COMPOSE build inkcare
+
+mark "up_inkcare"
+$COMPOSE up -d --no-deps --force-recreate inkcare
+
+mark "wait_health"
+HEALTHY=0
 i=0
 while [ "$i" -lt 25 ]; do
   i=$((i + 1))
   if $COMPOSE exec -T inkcare node -e "fetch('http://127.0.0.1:4100/inkcare/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" 2>/dev/null; then
+    HEALTHY=1
     mark "health_ok"
-    echo "INKCARE_HEALTH_OK"
     break
   fi
   sleep 2
 done
+[ "$HEALTHY" = "1" ] || { mark "health_timeout"; exit 1; }
 
-# Reload Caddy cleanly to pick up additive /inkcare* route (zero-downtime)
-# Single-file bind mount (./deploy/Caddyfile.tls:/etc/caddy/Caddyfile) keeps old inode after git pull; recreate picks up the new file cleanly.
+mark "recreate_caddy"
 $COMPOSE up -d --no-deps --force-recreate caddy
-mark "caddy_ok"
-
-# Trigger backup upload so encrypted inkcare-admin-creds.cms + inkcare DB backup sync offsite
-if [ -f deploy/db-backup.sh ]; then
-  sh deploy/db-backup.sh sync || true
-fi
+mark "live_ok"

@@ -1,12 +1,12 @@
 FROM node:22-slim
 WORKDIR /app
-ARG NPM_REGISTRY=https://registry.npmjs.org
-ENV NPM_CONFIG_REGISTRY=$NPM_REGISTRY
+ARG NPM_REGISTRY=https://mirror.abrha.net/repository/npm
 ENV NODE_ENV=production
 ENV PORT=4100
-COPY package.json package-lock.json ./
-RUN sed -i "s#https://registry.npmjs.org#${NPM_REGISTRY}#g" package-lock.json \
-  && npm ci --omit=dev && npm cache clean --force
+COPY package.json ./
+RUN npm install --omit=dev --no-audit --no-fund --registry="$NPM_REGISTRY" \
+  || npm install --omit=dev --no-audit --no-fund --registry=https://registry.npmjs.org
+RUN npm cache clean --force
 COPY compiled/server ./dist/server
 COPY compiled/shared ./dist/shared
 COPY compiled/web ./dist/web

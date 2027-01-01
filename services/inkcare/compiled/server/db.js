@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { PGlite } from "@electric-sql/pglite";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 function normalizeRow(row) {
     const out = {};
