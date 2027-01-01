@@ -27,3 +27,7 @@ else
 fi
 sh deploy/enable-tls.sh || true
 sh deploy/tls-cleanup-once.sh || true
+# Encrypted daily DB backup (read-only pg_dump; never fails the watch).
+if [ -f deploy/db-backup.sh ]; then
+  sh deploy/db-backup.sh daily || true
+fi
