@@ -38,16 +38,17 @@ mkdir -p "$BASE/daily" "$BASE/pre-release" "$BASE/tmp" "$BASE/state" 2>/dev/null
 cd "$APP_DIR" 2>/dev/null || { log "no app dir"; finish; }
 
 exec 8>"$BASE/state/lock"
-if ! flock -w 600 8; then log "locked, skip"; finish; fi
+if ! flock -w 120 8; then log "locked, skip"; finish; fi
 
 COMPOSE="docker compose --profile with-db"
 if [ -f /root/.ssh/github_deploy ]; then
-  DEPLOY_SSH="ssh -i /root/.ssh/github_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
+  DEPLOY_SSH="ssh -i /root/.ssh/github_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes"
 else
-  DEPLOY_SSH="ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
+  DEPLOY_SSH="ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes"
 fi
 
-db_exec() { $COMPOSE exec -T db "$@"; }
+# 8>&- : children must not inherit the lock fd, or a leftover child keeps the lock held.
+db_exec() { $COMPOSE exec -T db "$@" 8>&-; }
 
 counts_json() {
   # exact row counts for every base table in public schema, read-only
@@ -116,19 +117,20 @@ upload_offsite() {
   ensure_offsite_key || { log "no offsite key"; echo "no_key" > "$BASE/state/offsite_status"; return 1; }
   work="$BASE/tmp/offsite-repo"
   rm -rf "$work"
-  OS="ssh -i $BASE/state/offsite_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
-  if ! GIT_SSH_COMMAND="$OS" git clone -q "$PRIVATE_REPO" "$work" 2>"$BASE/state/offsite.err"; then
+  OS="ssh -i $BASE/state/offsite_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes"
+  if ! GIT_SSH_COMMAND="$OS" timeout 300 git clone -q "$PRIVATE_REPO" "$work" 8>&- 2>"$BASE/state/offsite.err"; then
     if grep -qi "empty" "$BASE/state/offsite.err"; then
       mkdir -p "$work" && git -C "$work" init -q
     else
       log "offsite clone failed (key not authorized yet?): $(head -c 200 "$BASE/state/offsite.err" | tr '\n' ' ')"
-      echo "pending_authorization_or_unreachable" > "$BASE/state/offsite_status"
+      echo "pending_authorization_or_unreachable: $(head -c 200 "$BASE/state/offsite.err" | tr '
+' '  ' | tr -cd 'A-Za-z0-9 ._:/@()-')" > "$BASE/state/offsite_status"
       return 1
     fi
   fi
   if [ ! -d "$work/.git" ]; then
     rm -rf "$work"; mkdir -p "$work"
-    GIT_SSH_COMMAND="$OS" git clone -q "$PRIVATE_REPO" "$work" 2>/dev/null || { git -C "$work" init -q; git -C "$work" remote add origin "$PRIVATE_REPO"; }
+    GIT_SSH_COMMAND="$OS" timeout 300 git clone -q "$PRIVATE_REPO" "$work" 8>&- 2>/dev/null || { git -C "$work" init -q; git -C "$work" remote add origin "$PRIVATE_REPO"; }
   fi
   mkdir -p "$work/backups"
   cp -f "$BASE"/daily/*.dump.cms "$BASE"/daily/*.dump.cms.json "$BASE"/pre-release/*.dump.cms "$BASE"/pre-release/*.dump.cms.json "$work/backups/" 2>/dev/null || true
@@ -140,11 +142,12 @@ upload_offsite() {
   fi
   git -C "$work" -c user.name="kasbokar-backup" -c user.email="backup@localhost" commit -q -m "backup $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   branch=$(git -C "$work" symbolic-ref --short HEAD 2>/dev/null || echo main)
-  if GIT_SSH_COMMAND="$OS" git -C "$work" push -q origin "HEAD:$branch" 2>"$BASE/state/offsite.err"; then
+  if GIT_SSH_COMMAND="$OS" timeout 600 git -C "$work" push -q origin "HEAD:$branch" 8>&- 2>"$BASE/state/offsite.err"; then
     echo "ok" > "$BASE/state/offsite_status"; log "offsite upload OK"; rm -rf "$work"; return 0
   fi
   log "offsite push failed: $(head -c 200 "$BASE/state/offsite.err" | tr '\n' ' ')"
-  echo "push_failed" > "$BASE/state/offsite_status"; rm -rf "$work"; return 1
+  echo "push_failed: $(head -c 200 "$BASE/state/offsite.err" | tr '
+' '  ' | tr -cd 'A-Za-z0-9 ._:/@()-')" > "$BASE/state/offsite_status"; rm -rf "$work"; return 1
 }
 
 publish_status() {
@@ -170,7 +173,7 @@ publish_status() {
   ls -l "$BASE/daily" "$BASE/pre-release" > "$work/local-files.txt" 2>/dev/null || true
   git -C "$work" add -A
   git -C "$work" -c user.name="kasbokar-backup" -c user.email="backup@localhost" commit -q -m "backup status $(date -u +%Y-%m-%dT%H:%M:%SZ)" || true
-  GIT_SSH_COMMAND="$DEPLOY_SSH" git -C "$work" push -q -f "$PUBLIC_REPO" "HEAD:$STATUS_BRANCH" 2>"$BASE/state/status.err" \
+  GIT_SSH_COMMAND="$DEPLOY_SSH" timeout 120 git -C "$work" push -q -f "$PUBLIC_REPO" "HEAD:$STATUS_BRANCH" 8>&- 2>"$BASE/state/status.err" \
     && log "status published" || log "status publish failed: $(head -c 200 "$BASE/state/status.err" | tr '\n' ' ')"
   rm -rf "$work"
 }
