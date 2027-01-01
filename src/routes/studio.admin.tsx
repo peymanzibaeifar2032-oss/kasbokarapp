@@ -478,6 +478,14 @@ function StudioAdminPage() {
             مدیریت آموزش تاتو
           </a>
         ) : null}
+        {owner ? (
+          <a
+            href="/inkcare/admin/"
+            className="mt-3 flex min-h-12 w-full items-center justify-center rounded-2xl bg-gradient-to-l from-[#e9407a] to-[#7c3aed] px-5 text-base font-bold text-white shadow-sm"
+          >
+            مدیریت مراقبت تاتو (INKCARE)
+          </a>
+        ) : null}
       </div>
         <div className="admin-tile mt-3 flex w-full gap-1 overflow-x-auto rounded-2xl border border-border bg-white p-1">
           {(
