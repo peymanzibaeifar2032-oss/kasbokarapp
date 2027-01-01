@@ -136,8 +136,46 @@ services:
       - caddy_config:/config
     logging: *default-logging
 
+  inkcare-db:
+    image: postgres:16
+    restart: unless-stopped
+    profiles: ["with-db"]
+    environment:
+      POSTGRES_DB: inkcare
+      POSTGRES_USER: inkcare
+      POSTGRES_PASSWORD: ${INKCARE_DB_PASSWORD:-inkcare-bootstrap}
+    volumes:
+      - inkcare_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inkcare"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *default-logging
+
+  inkcare:
+    build:
+      context: ./services/inkcare
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://mirror.abrha.net/repository/npm}
+    restart: unless-stopped
+    profiles: ["with-db"]
+    depends_on:
+      inkcare-db:
+        condition: service_healthy
+    env_file:
+      - path: ./.inkcare.env
+        required: false
+    expose:
+      - "4100"
+    volumes:
+      - inkcare_media:/app/.storage/media
+    logging: *default-logging
+
 volumes:
   kasbokar_pg:
   kasbokar_backups:
   caddy_data:
   caddy_config:
+  inkcare_pg:
+  inkcare_media:

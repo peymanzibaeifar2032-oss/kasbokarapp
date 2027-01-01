@@ -101,6 +101,32 @@ make_backup() {
   return 0
 }
 
+
+make_inkcare_backup() {
+  reason=$1
+  $COMPOSE exec -T inkcare-db pg_isready -U inkcare >/dev/null 2>&1 8>&- || return 0
+  ts=$(date -u +%Y%m%dT%H%M%SZ)
+  name="inkcare-$reason-$ts.dump"
+  plain="$BASE/tmp/$name"
+  enc_tmp="$BASE/tmp/$name.cms"
+  rm -f "$plain" "$enc_tmp"
+  if ! $COMPOSE exec -T inkcare-db pg_dump -U inkcare -d inkcare -Fc --lock-wait-timeout=30s > "$plain" 2>/dev/null 8>&-; then
+    rm -f "$plain"; log "inkcare pg_dump skipped/failed"; return 0
+  fi
+  if [ "$(head -c 5 "$plain")" != "PGDMP" ]; then
+    rm -f "$plain"; log "inkcare dump invalid"; return 0
+  fi
+  if ! openssl cms -encrypt -binary -aes-256-cbc -in "$plain" -out "$enc_tmp" -outform DER "$APP_DIR/deploy/backup-cert.pem" 2>/dev/null; then
+    rm -f "$plain" "$enc_tmp"; log "inkcare encrypt failed"; return 0
+  fi
+  rm -f "$plain"
+  case "$reason" in pre-release) dest="$BASE/pre-release" ;; *) dest="$BASE/daily" ;; esac
+  mv -f "$enc_tmp" "$dest/$name.cms"
+  chmod 600 "$dest/$name.cms"
+  log "INKCARE backup OK $dest/$name.cms"
+  return 0
+}
+
 rotate_local() {
   ls -1t "$BASE/daily"/*.dump.cms 2>/dev/null | tail -n +$((KEEP_DAILY + 1)) | while read -r f; do rm -f "$f" "$f.json"; done
   ls -1t "$BASE/pre-release"/*.dump.cms 2>/dev/null | tail -n +$((KEEP_PRERELEASE + 1)) | while read -r f; do rm -f "$f" "$f.json"; done
@@ -185,10 +211,17 @@ upload_offsite() {
       print
     }' "$meta/existing" > "$meta/next"
 
-  for f in "$BASE"/daily/*.dump.cms "$BASE"/daily/*.dump.cms.json "$BASE"/pre-release/*.dump.cms "$BASE"/pre-release/*.dump.cms.json; do
+  for f in "$BASE"/daily/*.dump.cms "$BASE"/daily/*.dump.cms.json "$BASE"/pre-release/*.dump.cms "$BASE"/pre-release/*.dump.cms.json "$BASE"/inkcare-admin-creds.cms; do
     [ -f "$f" ] || continue
     b=$(basename "$f")
-    stamp=$(printf '%s' "$b" | sed 's/^kasbokar-daily-//; s/^kasbokar-pre-release-//' | cut -d. -f1)
+    if [ "$b" = "inkcare-admin-creds.cms" ]; then
+      if ! awk -F '\t' -v n="$b" '$2 == n {found=1} END {exit !found}' "$meta/next"; then
+        blob=$(git -C "$work" hash-object -w -- "$f" 8>&- 2>"$BASE/state/offsite.err") || { upload_failure local 1; return 1; }
+        printf '100644 blob %s\t%s\n' "$blob" "$b" >> "$meta/next"
+      fi
+      continue
+    fi
+    stamp=$(printf '%s' "$b" | sed 's/^kasbokar-daily-//; s/^kasbokar-pre-release-//; s/^inkcare-daily-//; s/^inkcare-pre-release-//' | cut -d. -f1)
     case "$stamp" in [0-9]*T[0-9]*Z) ;; *) continue ;; esac
     oldest=$(printf '%s\n%s\n' "$stamp" "$cutoff" | LC_ALL=C sort | head -1)
     if [ "$stamp" != "$cutoff" ] && [ "$oldest" = "$stamp" ]; then continue; fi
@@ -306,7 +339,8 @@ case "$REASON" in
     # One-time recovery after switching to incremental uploads: create one fresh
     # encrypted backup, even if today's daily backup already exists.
     if [ ! -f "$BASE/state/upload-v3-created" ]; then
-      if make_backup pre-release; then
+      make_inkcare_backup pre-release || true
+    if make_backup pre-release; then
         touch "$BASE/state/upload-v3-created"
       fi
     elif ls "$BASE/daily"/kasbokar-daily-"$today"T*.dump.cms >/dev/null 2>&1; then
@@ -322,6 +356,7 @@ case "$REASON" in
       finish
     else
       make_backup daily || true
+      make_inkcare_backup daily || true
     fi
     ;;
   pre-release)
@@ -330,7 +365,7 @@ case "$REASON" in
       touch "$BASE/state/upload-v3-created"
     fi
     ;;
-  sync) ;;
+  sync) make_inkcare_backup pre-release || true ;;
   *) log "unknown reason $REASON"; finish ;;
 esac
 rotate_local

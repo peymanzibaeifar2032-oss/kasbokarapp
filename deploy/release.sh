@@ -178,6 +178,9 @@ ORIGIN_NOW=$(git rev-parse origin/main)
 
 SMOKE_BASE=http://127.0.0.1:8080 sh deploy/smoke.sh || fail "smoke"
 sh deploy/verify-release.sh "$NEW_SHA" || fail "verify-release"
+if [ -f deploy/inkcare-setup.sh ]; then
+  sh deploy/inkcare-setup.sh || echo "INKCARE_WARN setup failed"
+fi
 sh deploy/phase0-cleanup.sh || echo "INFO  phase0 cleanup skipped"
 
 docker image prune -f >/dev/null 2>&1 || true

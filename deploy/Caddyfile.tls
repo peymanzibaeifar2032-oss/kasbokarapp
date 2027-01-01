@@ -9,7 +9,12 @@
 
 http://185.204.197.211 {
   encode gzip zstd
-  reverse_proxy web:8080
+  handle /inkcare* {
+    reverse_proxy inkcare:4100
+  }
+  handle {
+    reverse_proxy web:8080
+  }
   header {
     X-Content-Type-Options "nosniff"
     Referrer-Policy "strict-origin-when-cross-origin"
@@ -18,6 +23,8 @@ http://185.204.197.211 {
   }
   @lingua path /lingua /lingua/*
   header @lingua Permissions-Policy "camera=(), microphone=(self), payment=(), geolocation=(self)"
+  @inkcare_hdr path /inkcare /inkcare/*
+  header @inkcare_hdr Permissions-Policy "camera=(self), microphone=(), payment=(), geolocation=(self)"
   @cached path /api/tiles/* /assets/* *.js *.css *.woff2 *.png *.svg *.jpg
   header @cached Cache-Control "public, max-age=86400"
   @html not path /api/tiles/* /assets/* *.js *.css *.woff2 *.png *.svg *.jpg
@@ -31,7 +38,12 @@ http://{$SITE_HOST}, http://www.{$SITE_HOST} {
 {$SITE_HOST}:443, www.{$SITE_HOST}:443 {
   tls /certs/fullchain.pem /certs/privkey.pem
   encode gzip zstd
-  reverse_proxy web:8080
+  handle /inkcare* {
+    reverse_proxy inkcare:4100
+  }
+  handle {
+    reverse_proxy web:8080
+  }
   header {
     Strict-Transport-Security "max-age=31536000; includeSubDomains"
     X-Content-Type-Options "nosniff"
@@ -41,6 +53,8 @@ http://{$SITE_HOST}, http://www.{$SITE_HOST} {
   }
   @lingua path /lingua /lingua/*
   header @lingua Permissions-Policy "camera=(), microphone=(self), payment=(), geolocation=(self)"
+  @inkcare_hdr path /inkcare /inkcare/*
+  header @inkcare_hdr Permissions-Policy "camera=(self), microphone=(), payment=(), geolocation=(self)"
   @cached path /api/tiles/* /assets/* *.js *.css *.woff2 *.png *.svg *.jpg
   header @cached Cache-Control "public, max-age=86400"
   @html not path /api/tiles/* /assets/* *.js *.css *.woff2 *.png *.svg *.jpg
