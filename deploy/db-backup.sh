@@ -15,8 +15,7 @@
 # the server. The private key is NOT on the server.
 # Off-server copy: private repo kasbokarapp-backups, pushed with a dedicated
 # key generated on this server. Its public half is published on the public
-# branch "backup-status" together with non-sensitive status (file names, sizes,
-# checksums). No backup content is ever pushed to the public repo.
+# branch "backup-status" together with non-sensitive status only. Full manifests with row counts stay on the server and in the private backups repo. No backup content is ever pushed to the public repo.
 # Always exits 0 so it can never break deploy or the watch timer.
 
 APP_DIR=${APP_DIR:-/opt/kasbokarapp}
@@ -157,24 +156,38 @@ publish_status() {
   git -C "$work" init -q
   git -C "$work" checkout -q --orphan "$STATUS_BRANCH"
   if [ -f "$BASE/state/offsite_ed25519.pub" ]; then cp "$BASE/state/offsite_ed25519.pub" "$work/offsite-upload-key.pub"; fi
+
+  # Public branch: publish only fixed, non-sensitive fields.
+  # Full manifests remain on the server and in the private backups repo.
+  daily_count=$(ls -1 "$BASE/daily"/*.dump.cms 2>/dev/null | wc -l | tr -d ' ')
+  pre_count=$(ls -1 "$BASE/pre-release"/*.dump.cms 2>/dev/null | wc -l | tr -d ' ')
+  offsite=$(cut -d: -f1 "$BASE/state/offsite_status" 2>/dev/null | head -1)
+  case "$offsite" in
+    ok|no_key|pending_authorization_or_unreachable|push_failed) ;;
+    *) offsite=unknown ;;
+  esac
+  public_status=failed
+  if [ ! -s "$BASE/state/last_error" ] && [ "$offsite" = ok ] && [ "$((daily_count + pre_count))" -gt 0 ]; then
+    public_status=ok
+  fi
   {
-    echo "kasbokarapp encrypted DB backup status (no backup content, no secrets)"
-    echo "updated_at_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    echo "offsite_status=$(cat "$BASE/state/offsite_status" 2>/dev/null || echo unknown)"
-    echo "last_error=$(cat "$BASE/state/last_error" 2>/dev/null || echo none)"
-    echo "local_daily_files=$(ls -1 "$BASE/daily"/*.dump.cms 2>/dev/null | wc -l | tr -d ' ')"
-    echo "local_prerelease_files=$(ls -1 "$BASE/pre-release"/*.dump.cms 2>/dev/null | wc -l | tr -d ' ')"
-    echo "plaintext_left_in_tmp=$(ls -1 "$BASE/tmp"/*.dump 2>/dev/null | wc -l | tr -d ' ')"
-    echo "disk=$(df -P "$BASE" | awk 'NR==2 {print $4"KB_free "$5}')"
+    echo "updated_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "status=$public_status"
+    echo "offsite_status=$offsite"
+    echo "local_files=$((daily_count + pre_count))"
+    echo "disk_free_kb=$(df -P "$BASE" | awk 'NR==2 {print $4}')"
   } > "$work/status.txt"
-  for f in "$BASE"/daily/*.dump.cms.json "$BASE"/pre-release/*.dump.cms.json; do
-    [ -f "$f" ] && cat "$f"
-  done > "$work/manifests.jsonl" 2>/dev/null || true
-  ls -l "$BASE/daily" "$BASE/pre-release" > "$work/local-files.txt" 2>/dev/null || true
-  git -C "$work" add -A
+
+  rm -f "$BASE/state/public-status-v2"
+  git -C "$work" add status.txt 2>/dev/null
+  if [ -f "$work/offsite-upload-key.pub" ]; then git -C "$work" add offsite-upload-key.pub; fi
   git -C "$work" -c user.name="kasbokar-backup" -c user.email="backup@localhost" commit -q -m "backup status $(date -u +%Y-%m-%dT%H:%M:%SZ)" || true
-  GIT_SSH_COMMAND="$DEPLOY_SSH" timeout 120 git -C "$work" push -q -f "$PUBLIC_REPO" "HEAD:$STATUS_BRANCH" 8>&- 2>"$BASE/state/status.err" \
-    && log "status published" || log "status publish failed: $(head -c 200 "$BASE/state/status.err" | tr '\n' ' ')"
+  if GIT_SSH_COMMAND="$DEPLOY_SSH" timeout 120 git -C "$work" push -q -f "$PUBLIC_REPO" "HEAD:$STATUS_BRANCH" 8>&- 2>"$BASE/state/status.err"; then
+    touch "$BASE/state/public-status-v2"
+    log "status published"
+  else
+    log "status publish failed: $(head -c 200 "$BASE/state/status.err" | tr '\n' ' ')"
+  fi
   rm -rf "$work"
 }
 
@@ -183,7 +196,9 @@ case "$REASON" in
   daily)
     if ls "$BASE/daily"/kasbokar-daily-"$today"T*.dump.cms >/dev/null 2>&1; then
       log "daily already done for $today"
-      if [ "$(cat "$BASE/state/offsite_status" 2>/dev/null)" != "ok" ]; then upload_offsite || true; publish_status; fi
+      if [ "$(cat "$BASE/state/offsite_status" 2>/dev/null)" != "ok" ]; then upload_offsite || true; publish_status
+      elif [ ! -f "$BASE/state/public-status-v2" ]; then publish_status
+      fi
       finish
     fi
     make_backup daily || true
