@@ -123,7 +123,12 @@ wait_health() {
 }
 
 echo "=== release $OLD_SHA -> $NEW_SHA image=$CURRENT_IMAGE force=${FORCE_DEPLOY:-0} ==="
-echo "BACKUP_SKIPPED live data stays in the database; no dump until the studio is ready"
+# Encrypted pre-release DB backup (read-only pg_dump + encrypt). Never blocks a release.
+if [ -f deploy/db-backup.sh ]; then
+  sh deploy/db-backup.sh pre-release || echo "BACKUP_WARN pre-release backup failed"
+else
+  echo "BACKUP_WARN deploy/db-backup.sh missing"
+fi
 
 preflight_sql || fail "preflight"
 
