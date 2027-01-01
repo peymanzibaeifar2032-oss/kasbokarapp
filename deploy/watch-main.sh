@@ -27,6 +27,13 @@ else
 fi
 sh deploy/enable-tls.sh || true
 sh deploy/tls-cleanup-once.sh || true
+# Idempotent isolated INKCARE service bootstrap (skips in <10ms once live on Postgres; never fails the watch).
+if [ -f deploy/inkcare-setup.sh ]; then
+  INK_HEALTH=$(curl -sS -m 5 --resolve kasbokarapp.com:443:127.0.0.1 "https://kasbokarapp.com/inkcare/api/health" 2>/dev/null || true)
+  if ! echo "$INK_HEALTH" | grep -q '"db_backend":"postgres"'; then
+    sh deploy/inkcare-setup.sh || true
+  fi
+fi
 # Encrypted daily DB backup (read-only pg_dump; never fails the watch).
 if [ -f deploy/db-backup.sh ]; then
   sh deploy/db-backup.sh daily || true
