@@ -13,6 +13,9 @@ BACKUP_BASE="/var/backups/kasbokar-db"
 
 cd "$APP_DIR"
 umask 077
+mkdir -p "$BACKUP_BASE/state"
+mark() { printf '%s' "$1" > "$BACKUP_BASE/state/inkcare_status" 2>/dev/null || true; }
+mark "started"
 
 if [ ! -f "$ENV_FILE" ]; then
   INK_DB_PASS=$(openssl rand -hex 24)
@@ -91,19 +94,25 @@ GRANT SELECT (id, customer_name, customer_phone, slot_start, note, status, servi
   ON TABLE public.bookings TO inkcare_booking_reader;
 ALTER ROLE inkcare_booking_reader SET default_transaction_read_only = on;
 SQL
+  mark "ro_ok"
   echo "INKCARE_BOOKING_RO_OK"
 fi
 
 # Start isolated INKCARE Postgres & app container
+mark "db_up"
 $COMPOSE up -d inkcare-db
+mark "building"
 $COMPOSE build inkcare
+mark "starting"
 $COMPOSE up -d --no-deps --force-recreate inkcare
+mark "started_app"
 
 # Wait briefly for INKCARE health
 i=0
 while [ "$i" -lt 25 ]; do
   i=$((i + 1))
   if $COMPOSE exec -T inkcare node -e "fetch('http://127.0.0.1:4100/inkcare/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" 2>/dev/null; then
+    mark "health_ok"
     echo "INKCARE_HEALTH_OK"
     break
   fi
@@ -111,7 +120,9 @@ while [ "$i" -lt 25 ]; do
 done
 
 # Reload Caddy cleanly to pick up additive /inkcare* route (zero-downtime)
-$COMPOSE exec -T caddy caddy reload --config /etc/caddy/Caddyfile 2>/dev/null || $COMPOSE up -d --no-deps --force-recreate caddy
+# Single-file bind mount (./deploy/Caddyfile.tls:/etc/caddy/Caddyfile) keeps old inode after git pull; recreate picks up the new file cleanly.
+$COMPOSE up -d --no-deps --force-recreate caddy
+mark "caddy_ok"
 
 # Trigger backup upload so encrypted inkcare-admin-creds.cms + inkcare DB backup sync offsite
 if [ -f deploy/db-backup.sh ]; then

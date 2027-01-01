@@ -318,6 +318,7 @@ publish_status() {
     echo "offsite_status=$offsite"
     echo "local_files=$((daily_count + pre_count))"
     echo "disk_free_kb=$(df -P "$BASE" | awk 'NR==2 {print $4}')"
+    echo "inkcare_status=$(cat "$BASE/state/inkcare_status" 2>/dev/null | tr -cd 'A-Za-z0-9_-' || echo none)"
   } > "$work/status.txt"
 
   rm -f "$BASE/state/public-status-v2"
