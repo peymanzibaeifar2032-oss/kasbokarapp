@@ -1,5 +1,5 @@
 import express from "express";
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1031,6 +1031,112 @@ export function createApp(opts) {
         }
         res.json({ ...sync, appointments: items });
     });
+    const pendingStudioChecks = new Map();
+    function studioCookie(req) {
+        const raw = req.header("cookie") || "";
+        if (!raw || raw.length > 16384)
+            return "";
+        const allowed = ["kasbokar.session_token", "__Secure-kasbokar.session_token", "__Host-grok-auth.session_token"];
+        return raw.split(";").map((p) => p.trim()).filter((p) => {
+            const eq = p.indexOf("=");
+            return eq > 0 && allowed.includes(p.slice(0, eq)) && p.length > eq + 1;
+        }).join("; ");
+    }
+    function studioBinding(cookie) {
+        return createHmac("sha256", sessionSecret).update("inkcare-studio-sso:" + cookie).digest("hex");
+    }
+    function checkStudioOwner(cookie) {
+        if (!cookie)
+            return Promise.resolve("unauthenticated");
+        const existing = pendingStudioChecks.get(cookie);
+        if (existing)
+            return existing;
+        const base = opts.studioAuthUrl ?? process.env.INKCARE_STUDIO_AUTH_URL ?? (process.env.NODE_ENV === "production" ? "http://web:8080" : "");
+        if (!base)
+            return Promise.resolve("unavailable");
+        const check = (async () => {
+            try {
+                const r = await fetch(base.replace(/\/+$/, "") + "/api/inkcare-owner", {
+                    method: "GET",
+                    headers: { cookie, accept: "application/json" },
+                    redirect: "error",
+                    signal: AbortSignal.timeout(5000),
+                });
+                if (r.status === 401)
+                    return "unauthenticated";
+                if (r.status === 403)
+                    return "forbidden";
+                if (!r.ok)
+                    return "unavailable";
+                const data = await r.json();
+                return data.authenticated === true && data.owner === true ? "owner" : "forbidden";
+            }
+            catch {
+                // Never log cookies or request details.
+                return "unavailable";
+            }
+        })();
+        pendingStudioChecks.set(cookie, check);
+        void check.finally(() => pendingStudioChecks.delete(cookie));
+        return check;
+    }
+    // An SSO token is valid only while the same studio session still belongs to the owner.
+    api.use(async (req, res, next) => {
+        try {
+            const admin = getAdmin(req);
+            if (!admin?.ssoBinding)
+                return next();
+            const cookie = studioCookie(req);
+            if (!cookie || studioBinding(cookie) !== admin.ssoBinding) {
+                return res.status(401).json({ error: "ورود مدیر الزامی است." });
+            }
+            const status = await checkStudioOwner(cookie);
+            if (status !== "owner")
+                return res.status(401).json({ error: "ورود مدیر الزامی است." });
+            const active = await db.query("SELECT id FROM admin_users WHERE id = $1 AND is_active = TRUE", [admin.adminId]);
+            if (!active.rows[0])
+                return res.status(401).json({ error: "ورود مدیر الزامی است." });
+            next();
+        }
+        catch (err) {
+            next(err);
+        }
+    });
+    api.post("/admin/sso", async (req, res) => {
+        res.setHeader("Cache-Control", "no-store");
+        res.setHeader("Vary", "Cookie");
+        const origin = req.header("origin");
+        const fetchSite = req.header("sec-fetch-site");
+        const sameHost = origin ? (() => {
+            try {
+                return new URL(origin).host === req.header("host");
+            }
+            catch {
+                return false;
+            }
+        })() : true;
+        const allowedOrigin = !origin || origin === "https://kasbokarapp.com" || origin === "https://www.kasbokarapp.com" || sameHost;
+        if (req.header("x-inkcare-sso") !== "1" || !allowedOrigin || (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none")) {
+            return res.status(403).json({ error: "درخواست ورود معتبر نیست.", reason: "forbidden" });
+        }
+        const cookie = studioCookie(req);
+        const status = await checkStudioOwner(cookie);
+        if (status !== "owner") {
+            return res.status(status === "forbidden" ? 403 : status === "unavailable" ? 503 : 401)
+                .json({ error: "برای ورود خودکار، با حساب مالک وارد پنل استودیو شوید.", reason: status });
+        }
+        const adminEmail = (process.env.ADMIN_DEFAULT_EMAIL || "peyman.zibaeifar2032@gmail.com").trim().toLowerCase();
+        const aRes = await db.query("SELECT id, studio_id, email, full_name, role FROM admin_users WHERE email = $1 AND studio_id = $2 AND is_active = TRUE AND role IN ('studio_owner', 'super_admin')", [adminEmail, DEFAULT_STUDIO_ID]);
+        const admin = aRes.rows[0];
+        if (!admin)
+            return res.status(403).json({ error: "حساب مالک در INKCARE فعال نیست.", reason: "forbidden" });
+        const token = signAdminToken({
+            adminId: admin.id, studioId: admin.studio_id, role: admin.role, email: admin.email,
+            ssoBinding: studioBinding(cookie),
+        }, sessionSecret, 60 * 60 * 12);
+        await audit(admin.studio_id, "admin", admin.id, "admin_sso_login", "admin_user", admin.id);
+        res.json({ token, admin });
+    });
     api.post("/admin/login", async (req, res) => {
         const ip = req.ip || "local";
         const nowMs = Date.now();
@@ -1602,8 +1708,15 @@ export function createApp(opts) {
     // Serve built static web app under /inkcare/
     const staticDir = opts.staticDir ?? join(__dirname, "../../dist/web");
     if (existsSync(staticDir)) {
-        app.use("/inkcare", express.static(staticDir));
+        app.use("/inkcare", express.static(staticDir, {
+            setHeaders(res, filePath) {
+                if (filePath.endsWith(".html") || filePath.endsWith("/sw.js") || filePath.endsWith("manifest.webmanifest")) {
+                    res.setHeader("Cache-Control", "no-store");
+                }
+            },
+        }));
         app.get(/^\/inkcare(\/.*)?$/, (_req, res) => {
+            res.setHeader("Cache-Control", "no-store");
             res.sendFile(join(staticDir, "index.html"));
         });
     }
