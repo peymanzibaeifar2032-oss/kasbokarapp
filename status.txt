@@ -1,0 +1,10 @@
+updated_at=2027-01-02T00:35:14Z
+backup_error=none
+last_backup_result=created
+offsite_error=none
+offsite_stage=none
+status=ok
+offsite_status=ok
+local_files=10
+disk_free_kb=40679124
+inkcare_status=live_ok
